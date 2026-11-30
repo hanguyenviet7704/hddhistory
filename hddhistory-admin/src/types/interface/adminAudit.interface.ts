@@ -7,7 +7,7 @@ export interface AdminAuditRow {
   method: string;
   /** Đường dẫn thật, đã bỏ query string: `/api/v1/paywall-config`. */
   path: string;
-  /** Mẫu route có tham số, ví dụ `/coach-situations/:id`. Có thể rỗng. */
+  /** Mẫu route có tham số, ví dụ `/home-banner/:id`. Có thể rỗng. */
   route: string;
   statusCode: number;
   ok: boolean;

@@ -14,7 +14,7 @@ import { Autocomplete, TextField } from "@mui/material";
 
 import NotificationCampaignSection from "./NotificationCampaignSection";
 import NotificationImageField from "../../components/notification/NotificationImageField";
-import ToggleSwitch from "../../components/paywall-config/ToggleSwitch";
+import ToggleSwitch from "../../components/common/ToggleSwitch";
 import { segmentService } from "../../services/segmentService";
 import { SegmentOption } from "../../types/interface/segment.interface";
 import {
@@ -39,7 +39,6 @@ const TYPE_LABELS: Record<NotificationType, string> = {
   new_course: "4. Khoá học mới",
   weekly_recap_ready: "6a. Weekly recap (thứ 2, nhắc lần 1)",
   weekly_recap_reminder: "6b. Weekly recap (thứ 2, nhắc lần 2)",
-  coach_plan_reminder: "7. Nhắc hẹn AI Coach",
   onboarding_study_reminder: "8. Nhắc học theo giờ đã chọn (onboarding)",
 };
 
@@ -55,8 +54,6 @@ const TYPE_HINTS: Partial<Record<NotificationType, string>> = {
     "Chỉ gửi vào thứ 2 (theo giờ địa phương). Gửi cho tất cả user — recap tự sinh khi user mở.",
   weekly_recap_reminder:
     "Chỉ gửi vào thứ 2. Chỉ gửi cho user CHƯA MỞ recap tuần này (viewedAt còn trống; bấm \"Để sau\" vẫn tính là chưa mở).",
-  coach_plan_reminder:
-    "Giờ gửi do CHÍNH USER chọn lúc chốt nhắc hẹn, nên ô \"giờ\" ở đây không có tác dụng. Nội dung là chữ của user điền vào khung câu bên dưới. Tối đa 1 lần/ngày; nhiều nhắc hẹn trùng giờ thì gộp thành một.",
   onboarding_study_reminder:
     "Giờ gửi do USER chọn ở màn Nhắc nhở của onboarding (bước 15 phút), nên ô \"giờ\" ở đây không có tác dụng. Chỉ gửi cho user có đặt giờ; tối đa 1 lần/ngày và chịu trần 4 noti/ngày chung.",
 };
@@ -78,8 +75,6 @@ const TYPE_VARIABLES: Record<NotificationType, string> = {
   new_course: "{user_name}, {course_name}, {topic_name}",
   weekly_recap_ready: "{user_name}",
   weekly_recap_reminder: "{user_name}",
-  // The reader's own words, not a lookup. Nothing else in this table is.
-  coach_plan_reminder: "{context}, {action}",
   onboarding_study_reminder: "{user_name}, {course_name}",
 };
 
@@ -91,7 +86,7 @@ const DEEPLINK_LABELS: Record<NotificationDeeplink, string> = {
   new_course: "new_course — Roadmap khoá mới",
   explore: "explore — Tab Khám phá (cần bản app mới)",
   week_recap: "week_recap — Poster Hành trình tuần qua (cần bản app mới)",
-  coach: "coach — Sheet AI Coach (cần bản app mới)",
+  coach: "coach — Sheet Coach lịch sử (cần bản app mới)",
 };
 
 const DEEPLINK_OPTIONS = Object.keys(
@@ -231,10 +226,14 @@ const ContentSection: React.FC = () => {
     setLoading(true);
     try {
       const list = await notificationService.getTemplates();
-      const ordered = [...list].sort(
-        (left, right) =>
-          TYPE_ORDER.indexOf(left.type) - TYPE_ORDER.indexOf(right.type)
-      );
+      // Chỉ những loại bản admin này biết: DB có thể còn bản ghi của loại đã
+      // gỡ (vd nhắc hẹn của coach cũ), và thẻ của nó sẽ hiện tiêu đề trống.
+      const ordered = list
+        .filter((template) => TYPE_ORDER.includes(template.type))
+        .sort(
+          (left, right) =>
+            TYPE_ORDER.indexOf(left.type) - TYPE_ORDER.indexOf(right.type)
+        );
       setTemplates(ordered);
       setDrafts(
         Object.fromEntries(

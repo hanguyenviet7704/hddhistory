@@ -13,38 +13,21 @@ import KeypointList from "../pages/keypoints/KeypointList";
 import UserProgressSummaryList from "../pages/user-progress/UserProgressSummaryList";
 import UserProgressDetail from "../pages/user-progress/UserProgressDetail";
 import TheoryList from "../pages/theories/TheoryList";
-import RoleplayList from "../pages/roleplays/RoleplayList";
-import RoleplayCreate from "../pages/roleplays/RoleplayCreate";
-import RoleplayDetail from "../pages/roleplays/RoleplayDetail";
-import OutputList from "../pages/output/OutputList";
-import OutputCreate from "../pages/output/OutputCreate";
-import OutputDetail from "../pages/output/OutputDetail";
 import TheoryDocumentList from "../pages/theories/TheoryDetail";
 import TheoryCreate from "../pages/theories/TheoryCreate";
 import ExerciseList from "../pages/exercises/ExerciseList";
 import ExerciseCreate from "../pages/exercises/ExerciseCreate";
 import ExerciseDetail from "../pages/exercises/ExerciseDetail";
-import OnboardingManagement from "../pages/onboardings/OnboardingManagemant";
-import OnboardingManagemantScenarioBranching from "../pages/onboardings/OnboardingManagemantScenarioBranching";
 import KeypointDetail from "../pages/keypoints/KeypointDetail";
 import SettingsPage from "../pages/setting/Setting";
 import CategoryList from "../pages/categories/categoryList";
 import LearningImportList from "../pages/learning-imports/LearningImportList";
 import LearningImportDetail from "../pages/learning-imports/LearningImportDetail";
-import DownloadLinkList from "../pages/download-links/DownloadLinkList";
-import DeeplinkGenerator from "../pages/deeplinks/DeeplinkGenerator";
 import StreakConfigPage from "../pages/streak-config/StreakConfigPage";
-import CoachConfigPage from "../pages/coach/CoachConfigPage";
-import CoachSituationList from "../pages/coach/CoachSituationList";
-import CoachRatingList from "../pages/coach/CoachRatingList";
-import CoachContentList from "../pages/coach/CoachContentList";
-import CoachUserThread from "../pages/coach/CoachUserThread";
+import SpacedReviewConfigPage from "../pages/spaced-review-config/SpacedReviewConfigPage";
+import GeneratedQuestionsPage from "../pages/generated-questions/GeneratedQuestionsPage";
+import CoachPage from "../pages/coach/CoachPage";
 import AdminAuditPage from "../pages/admin-audit/AdminAuditPage";
-import CoachAiUsagePage from "../pages/coach/CoachAiUsagePage";
-import CoachStatsPage from "../pages/coach/CoachStatsPage";
-import CollectionsPage from "../pages/collections/CollectionsPage";
-import HomeBannerPage from "../pages/home-banner/HomeBannerPage";
-import HomePopupPage from "../pages/home-popup/HomePopupPage";
 import CommunityChatGuidePage from "../pages/community/CommunityChatGuidePage";
 import CommunityModerationPage from "../pages/community/CommunityModerationPage";
 import CommunityRoomSuggestionList from "../pages/community/CommunityRoomSuggestionList";
@@ -53,26 +36,12 @@ import CommunityOfficialProfilePage from "../pages/community/CommunityOfficialPr
 import CommunityTopicList from "../pages/community/CommunityTopicList";
 import CommunityWeeklyPage from "../pages/community/CommunityWeeklyPage";
 import ReanchorReasonList from "../pages/reanchor-reasons/ReanchorReasonList";
-import PaymentDashboard from "../pages/payments/PaymentDashboard";
 import StatisticsPage from "../pages/statistics/Statistics";
-import VideoList from "../pages/video/VideoList";
-import VideoCreate from "../pages/video/VideoCreate";
-import VideoDetail from "../pages/video/VideoDetail";
 import DriveUploadPage from "../pages/drive-upload/DriveUploadPage";
 import CourseImportJobDetail from "../pages/imports/CourseImportJobDetail";
-import ReportList from "../pages/reports/ReportList";
-import LessonFeedbackAnalytics from "../pages/lesson-feedback/LessonFeedbackAnalytics";
-import ImageCompressionPage from "../pages/image-compression/ImageCompressionPage";
 import VoiceoverBatch from "../pages/voiceover/VoiceoverBatch";
 import StudyThemeList from "../pages/study-themes/StudyThemeList";
-import OnboardingConfigPage from "../pages/onboarding-config/OnboardingConfigPage";
-import OnboardingTaxonomyPage from "../pages/onboarding-taxonomy/OnboardingTaxonomyPage";
-import ResetOnboardingPage from "../pages/users/ResetOnboardingPage";
 import NotificationsPage from "../pages/notifications/NotificationsPage";
-import PaywallConfigPage from "../pages/paywall-config/PaywallConfigPage";
-import SegmentsPage from "../pages/segments/SegmentsPage";
-import ContentExperimentsPage from "../pages/content-experiments/ContentExperimentsPage";
-import VersionComparisonPage from "../pages/version-comparison/VersionComparisonPage";
 
 export default function AppRouter() {
   return (
@@ -104,32 +73,11 @@ export default function AppRouter() {
               />
 
               <Route path="study-themes" element={<StudyThemeList />} />
-              <Route path="download-links" element={<DownloadLinkList />} />
-              <Route path="deeplinks" element={<DeeplinkGenerator />} />
               <Route path="streak-config" element={<StreakConfigPage />} />
-              <Route path="coach-config" element={<CoachConfigPage />} />
-              <Route path="coach-situations" element={<CoachSituationList />} />
-              <Route path="coach-ratings" element={<CoachRatingList />} />
-              <Route path="coach-contents" element={<CoachContentList />} />
-              <Route
-                path="coach-contents/users/:userId"
-                element={<CoachUserThread />}
-              />
-              <Route path="coach-stats" element={<CoachStatsPage />} />
-              <Route
-                path="content-experiments"
-                element={<ContentExperimentsPage />}
-              />
-              <Route
-                path="version-comparison"
-                element={<VersionComparisonPage />}
-              />
-              <Route path="coach-ai-usage" element={<CoachAiUsagePage />} />
+              <Route path="spaced-review-config" element={<SpacedReviewConfigPage />} />
+              <Route path="generated-questions" element={<GeneratedQuestionsPage />} />
+              <Route path="coach" element={<CoachPage />} />
               <Route path="admin-audit" element={<AdminAuditPage />} />
-              <Route path="collections" element={<CollectionsPage />} />
-              <Route path="home-banner" element={<HomeBannerPage />} />
-              <Route path="home-popup" element={<HomePopupPage />} />
-              <Route path="segments" element={<SegmentsPage />} />
 
               <Route
                 path="community/moderation"
@@ -161,13 +109,7 @@ export default function AppRouter() {
               <Route path="lesson/create" element={<LessonCreate />} />
               <Route path="lesson/:lessonId" element={<LessonDetail />} />
 
-              <Route path="video" element={<VideoList />} />
-              <Route path="video/create" element={<VideoCreate />} />
-              <Route path="video/:videoId" element={<VideoDetail />} />
 
-              <Route path="output" element={<OutputList />} />
-              <Route path="output/create" element={<OutputCreate />} />
-              <Route path="output/:lessonId" element={<OutputDetail />} />
 
               <Route path="keypoint" element={<KeypointList />} />
               <Route path="keypoint/:keypointId" element={<KeypointDetail />} />
@@ -180,23 +122,7 @@ export default function AppRouter() {
               <Route path="exercise/:exerciseId" element={<ExerciseDetail />} />
               <Route path="exercise/create" element={<ExerciseCreate />} />
 
-              <Route path="roleplay" element={<RoleplayList />} />
-              <Route path="roleplay/create" element={<RoleplayCreate />} />
-              <Route path="roleplay/:lessonId" element={<RoleplayDetail />} />
 
-              <Route path="onboarding" element={<OnboardingManagement />} />
-              <Route
-                path="onboarding-branching"
-                element={<OnboardingManagemantScenarioBranching />}
-              />
-              <Route
-                path="onboarding-config"
-                element={<OnboardingConfigPage />}
-              />
-              <Route
-                path="onboarding-taxonomy"
-                element={<OnboardingTaxonomyPage />}
-              />
 
               <Route
                 path="progress/user/:userId"
@@ -207,31 +133,21 @@ export default function AppRouter() {
                 element={<UserProgressDetail />}
               />
 
-              <Route path="reports" element={<ReportList />} />
-              <Route path="lesson-feedback" element={<LessonFeedbackAnalytics />} />
 
-              <Route
-                path="image-compression"
-                element={<ImageCompressionPage />}
-              />
-
-              <Route
-                path="reset-onboarding"
-                element={<ResetOnboardingPage />}
-              />
 
               <Route path="settings" element={<SettingsPage />} />
 
               <Route path="statistics" element={<StatisticsPage />} />
 
-              <Route path="payment" element={<PaymentDashboard />} />
-              <Route path="paywall-config" element={<PaywallConfigPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
               <Route path="voiceover" element={<VoiceoverBatch />} />
               <Route
                 path="course-import-jobs/:jobId"
                 element={<CourseImportJobDetail />}
               />
+              {/* Đường dẫn lạ (kể cả trang đã bỏ như /output, /video/*,
+                  /roleplay/*) về trang chủ admin thay vì trang trắng. */}
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Route>
         </Routes>

@@ -46,14 +46,14 @@ export default function Header() {
         const apiLang: LangCode =
           (data?.language as LangCode) ||
           (data?.lang as LangCode) ||
-          LangCode.EN;
+          LangCode.VI;
         if (mounted) {
-          dispatch(setLang(apiLang || LangCode.EN));
+          dispatch(setLang(apiLang || LangCode.VI));
         }
       } catch (error) {
         console.error("Failed to load user lang", error);
         if (mounted) {
-          dispatch(setLang(LangCode.EN));
+          dispatch(setLang(LangCode.VI));
         }
       }
     };

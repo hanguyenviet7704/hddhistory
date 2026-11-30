@@ -779,21 +779,18 @@ const RoadmapPage: React.FC = () => {
   };
 
   // ---------- Render helpers ----------
+  // Roleplay / Output / Video không còn trang sửa trong admin (đã bỏ khỏi menu
+  // và route) — hiện chúng như mục không bấm được thay vì dẫn tới trang trống.
+  const NON_EDITABLE_NOTE = "không sửa trong admin";
+  const isAdminEditable = (lesson: ILessonBrief | null | undefined) =>
+    !!lesson &&
+    lesson.type !== LessonType.ROLEPLAY &&
+    lesson.type !== LessonType.OUTPUT &&
+    lesson.type !== LessonType.VIDEO;
+
   const handleLessonNavigate = (lesson: ILessonBrief | null | undefined) => {
-    if (!lesson?._id) return;
-    switch (lesson.type) {
-      case LessonType.ROLEPLAY:
-        navigate(`/roleplay/${lesson._id}`);
-        return;
-      case LessonType.OUTPUT:
-        navigate(`/output/${lesson._id}`);
-        return;
-      case LessonType.VIDEO:
-        navigate(`/video/${lesson._id}`);
-        return;
-      default:
-        navigate(`/lesson/${lesson._id}`);
-    }
+    if (!lesson?._id || !isAdminEditable(lesson)) return;
+    navigate(`/lesson/${lesson._id}`);
   };
 
   const renderLessonBadge = (
@@ -823,7 +820,8 @@ const RoadmapPage: React.FC = () => {
     }
     const title =
       getTranslationValue(lesson.title, lang) || "(Không có tiêu đề)";
-    const clickable = options.clickable ?? false;
+    const editable = isAdminEditable(lesson);
+    const clickable = (options.clickable ?? false) && editable;
     return (
       <div
         className={`flex items-center px-3 py-2 rounded-lg ${color} mb-2 ${
@@ -836,6 +834,11 @@ const RoadmapPage: React.FC = () => {
       >
         <span className="mr-2">{icon}</span>
         <span>{title}</span>
+        {!editable && (
+          <span className="ml-2 text-xs italic opacity-70">
+            ({NON_EDITABLE_NOTE})
+          </span>
+        )}
       </div>
     );
   };
@@ -1396,7 +1399,16 @@ const RoadmapPage: React.FC = () => {
                                       {node.lessons.map((l) => (
                                         <li
                                           key={l._id}
-                                          className="flex items-center cursor-pointer hover:text-brand-600 transition-colors"
+                                          className={`flex items-center transition-colors ${
+                                            isAdminEditable(l)
+                                              ? "cursor-pointer hover:text-brand-600"
+                                              : "text-gray-500"
+                                          }`}
+                                          title={
+                                            isAdminEditable(l)
+                                              ? undefined
+                                              : NON_EDITABLE_NOTE
+                                          }
                                           onClick={() =>
                                             handleLessonNavigate(l)
                                           }
@@ -1408,6 +1420,11 @@ const RoadmapPage: React.FC = () => {
                                               lang,
                                             ) || "Bài học chưa đặt tên"}
                                           </span>
+                                          {!isAdminEditable(l) && (
+                                            <span className="ml-2 text-xs italic">
+                                              ({NON_EDITABLE_NOTE})
+                                            </span>
+                                          )}
                                         </li>
                                       ))}
                                     </ul>

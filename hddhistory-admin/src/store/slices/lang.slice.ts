@@ -4,7 +4,7 @@ import { LangCode } from "../../types/enum/common.enum";
 // Slice gọn nhẹ, chỉ để quản lý lang
 const langSlice = createSlice({
   name: "lang",
-  initialState: { code: LangCode.EN },
+  initialState: { code: LangCode.VI },
   reducers: {
     setLang: (state, action: PayloadAction<LangCode>) => {
       state.code = action.payload;

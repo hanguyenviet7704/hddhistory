@@ -106,7 +106,13 @@ export default function UserProgressDetail() {
         courseId
       );
       setDetail(normalizeResponse(res));
-    } catch (error) {
+    } catch (error: any) {
+      // API trả 404 "Learning result not found" khi user chưa học khoá này:
+      // đó là "chưa có tiến độ", không phải lỗi -> hiện empty state.
+      if (error?.response?.status === 404) {
+        setDetail(null);
+        return;
+      }
       console.error("Failed to fetch progress detail", error);
       showError("Không tải được chi tiết tiến độ");
     } finally {
@@ -193,7 +199,7 @@ export default function UserProgressDetail() {
           </div>
         ) : lessons.length === 0 ? (
           <div className="bg-white rounded-lg border border-gray-200 p-10 text-center text-gray-500">
-            Chưa có dữ liệu chi tiết.
+            Người dùng chưa có tiến độ cho khoá học này.
           </div>
         ) : (
           <div className="space-y-4">

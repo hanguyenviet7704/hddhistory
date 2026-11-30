@@ -62,18 +62,19 @@ const DEEPLINK_PARAM_VALUE_LABELS: Record<string, Record<string, string>> = {
 /**
  * Đích của các loại noti CÓ LỊCH, không nằm trong danh mục deeplink.
  *
- * Chỉ `resume_lesson` được mời chọn: bốn cái còn lại chỉ có nghĩa khi bộ gửi
- * bơm thêm dữ liệu vào payload (`new_course` cần courseId, `week_recap` cần
- * recapId, `coach` cần planId) — campaign không có gì để bơm, chọn là gửi ra
- * một cú chạm rơi về Trang chủ. Vẫn giữ nhãn của chúng ở đây để một campaign cũ
- * đang mang giá trị đó còn hiện đúng tên thay vì hiện khoá trơ.
+ * Chỉ `resume_lesson` được mời chọn: `new_course` và `week_recap` chỉ có nghĩa
+ * khi bộ gửi bơm thêm dữ liệu vào payload (courseId, recapId) — campaign không
+ * có gì để bơm, chọn là gửi ra một cú chạm rơi về Trang chủ. `coach` (Coach
+ * lịch sử) đã có trong danh mục deeplink nên được mời chọn từ đó. Vẫn giữ nhãn
+ * của chúng ở đây để một campaign cũ đang mang giá trị đó còn hiện đúng tên
+ * thay vì hiện khoá trơ.
  */
 const LEGACY_DEEPLINK_LABELS: Record<string, string> = {
   resume_lesson: "Roadmap khoá đang học dở",
   habit_tracker: "Thói quen",
   new_course: "Roadmap khoá mới",
   week_recap: "Poster Hành trình tuần qua",
-  coach: "Sheet AI Coach",
+  coach: "Sheet Coach lịch sử",
 };
 
 /** Đích cũ duy nhất còn mời chọn — xem ghi chú trên. */

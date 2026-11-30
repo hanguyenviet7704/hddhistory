@@ -11,7 +11,7 @@ export interface IHabit {
    * showing the category's logo, which is what every habit did before.
    */
   image?: string;
-  /** What the habit is and when it applies — grounds the Coach's scenes. */
+  /** What the habit is and when it applies. */
   description?: ITranslation;
   /** Moments the habit comes up, one per line per locale. */
   contexts?: ITranslation;

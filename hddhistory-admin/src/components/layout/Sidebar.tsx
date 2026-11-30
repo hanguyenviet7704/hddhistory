@@ -1,43 +1,27 @@
 import {
-  BeakerIcon,
   BookOpenIcon,
-  ChartBarSquareIcon,
   ClipboardDocumentListIcon,
   PencilSquareIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronDownIcon,
   StarIcon,
-  ArrowRightOnRectangleIcon,
   CheckBadgeIcon,
   DocumentTextIcon,
-  HandThumbDownIcon,
   LightBulbIcon,
   SparklesIcon,
   Cog6ToothIcon,
   PuzzlePieceIcon,
-  CreditCardIcon,
-  ChartBarIcon,
-  PlayCircleIcon,
-  ExclamationTriangleIcon,
   BellAlertIcon,
-  PhotoIcon,
   SpeakerWaveIcon,
   SwatchIcon,
-  AdjustmentsHorizontalIcon,
-  BugAntIcon,
   ClockIcon,
-  ChatBubbleLeftRightIcon,
-  RocketLaunchIcon,
-  LinkIcon,
   FireIcon as StreakIcon,
-  MegaphoneIcon,
-  UserGroupIcon,
-  PresentationChartLineIcon,
   ChatBubbleOvalLeftEllipsisIcon,
   HashtagIcon,
   CalendarDaysIcon,
   NoSymbolIcon,
+  AcademicCapIcon,
 } from "@heroicons/react/24/outline";
 import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
@@ -56,63 +40,19 @@ const menuGroups = [
     items: [
       { name: "Category", icon: PuzzlePieceIcon, path: "/category" },
       { name: "Course", icon: BookOpenIcon, path: "/course" },
-      {
-        // A/B nội dung khoá học: cấu hình đợt + bảng kết quả phễu theo người.
-        name: "A/B nội dung",
-        icon: BeakerIcon,
-        path: "/content-experiments",
-      },
-      {
-        // Đối chiếu các tag nội dung của MỘT khoá theo cửa sổ phát hành —
-        // khác trang trên: chỗ kia là một đợt A/B đang chạy, chỗ này là lịch
-        // sử phiên bản của khoá.
-        name: "So sánh phiên bản",
-        icon: ChartBarSquareIcon,
-        path: "/version-comparison",
-      },
       { name: "Lesson", icon: ClipboardDocumentListIcon, path: "/lesson" },
       { name: "Keypoint", icon: StarIcon, path: "/keypoint" },
       { name: "Theory", icon: DocumentTextIcon, path: "/theory" },
       { name: "Exercise", icon: PencilSquareIcon, path: "/exercise" },
-      { name: "Roleplay", icon: ArrowRightOnRectangleIcon, path: "/roleplay" },
-      { name: "Video", icon: PlayCircleIcon, path: "/video" },
-      { name: "Output", icon: CheckBadgeIcon, path: "/output" },
+      // Ở Content chứ không ở Operations: việc chính của trang là đọc các câu
+      // "chưa có tư liệu" để bổ sung đồ thị tri thức — tức là việc nội dung.
+      { name: "Coach lịch sử", icon: AcademicCapIcon, path: "/coach" },
     ],
   },
   {
     title: "Personalization",
     items: [
       { name: "Study Themes", icon: SwatchIcon, path: "/study-themes" },
-    ],
-  },
-  {
-    title: "Onboarding",
-    items: [
-      // { name: "Onboarding", icon: SparklesIcon, path: "/onboarding" },
-      // { name: "Onboarding Branching", icon: SparklesIcon, path: "/onboarding-branching" },
-      { name: "Onboarding Config", icon: AdjustmentsHorizontalIcon, path: "/onboarding-config" },
-      { name: "Onboarding Taxonomy", icon: AdjustmentsHorizontalIcon, path: "/onboarding-taxonomy" },
-      // { name: "Reset Onboarding (QA)", icon: BugAntIcon, path: "/reset-onboarding" },
-    ],
-  },
-  {
-    // Feedback surfaces gathered in one place (navigation grouping). Reported
-    // Issues + In-App Survey feedback are routable; the per-user keypoint-drop
-    // feedback stays under User Progress (it needs a userId, so it can't be a
-    // standalone link). Survey Feedback deep-links to the settings survey tab.
-    title: "Feedback",
-    items: [
-      { name: "Reported Issues", icon: ExclamationTriangleIcon, path: "/reports" },
-      {
-        name: "Lesson Feedback",
-        icon: ChartBarIcon,
-        path: "/lesson-feedback",
-      },
-      {
-        name: "Survey Feedback",
-        icon: ChatBubbleLeftRightIcon,
-        path: "/settings?tab=inAppSurvey",
-      },
     ],
   },
   {
@@ -157,61 +97,18 @@ const menuGroups = [
     ],
   },
   {
-    // The Coach's own section rather than three rows inside Operations. It is a
-    // product surface with three moving parts — the switch that turns it on, the
-    // cache an editor fixes after the fact, and the queue of turns a reader said
-    // were wrong — and buried in a list of twelve unrelated tools they read as
-    // three settings pages that happen to share a word.
-    //
-    // Items drop the "Coach" suffix now the header carries it, the same way
-    // nothing under Confession repeats "Confession".
-    title: "AI Coach",
-    items: [
-      { name: "Cấu hình", icon: ChatBubbleLeftRightIcon, path: "/coach-config" },
-      { name: "Tình huống", icon: SparklesIcon, path: "/coach-situations" },
-      { name: "Đánh giá", icon: HandThumbDownIcon, path: "/coach-ratings" },
-      {
-        name: "Nội dung user",
-        icon: ChatBubbleLeftRightIcon,
-        path: "/coach-contents",
-      },
-      {
-        // The Coach's numbers live with the Coach, so the people who author it
-        // read them without leaving the section they work in.
-        name: "Thống kê",
-        icon: PresentationChartLineIcon,
-        path: "/coach-stats",
-      },
-      { name: "Chi phí AI", icon: SparklesIcon, path: "/coach-ai-usage" },
-    ],
-  },
-  {
     title: "Operations",
     items: [
-      { name: "Payment", icon: CreditCardIcon, path: "/payment" },
-      { name: "Cấu hình paywall", icon: RocketLaunchIcon, path: "/paywall-config" },
       { name: "Lồng tiếng", icon: SpeakerWaveIcon, path: "/voiceover" },
-      { name: "Link tải app", icon: LinkIcon, path: "/download-links" },
-      // Cạnh "Link tải app" là có chủ đích: hai việc khác nhau (link tải app vs
-      // link dẫn vào một màn trong app) mà tên gần nhau thì thấy được khác biệt
-      // ngay tại chỗ chọn, khỏi vào sai trang. Tên khớp tiêu đề trang.
-      { name: "Link Builder", icon: LinkIcon, path: "/deeplinks" },
       { name: "Popup streak", icon: StreakIcon, path: "/streak-config" },
-      // Beside the other Explore-surface editors: a collection IS a strip on
-      // the Khám phá tab, and it targets by the same `segmentIds` as the two
-      // below it.
-      { name: "Bộ sưu tập khoá học", icon: MegaphoneIcon, path: "/collections" },
-      { name: "Banner Home", icon: MegaphoneIcon, path: "/home-banner" },
-      { name: "Popup Home", icon: MegaphoneIcon, path: "/home-popup" },
-      // Audience groups that Banner Home / Popup Home target via `segmentIds`
-      // — kept right beside them so the relationship reads at a glance.
-      { name: "Phân khúc user", icon: UserGroupIcon, path: "/segments" },
+      { name: "Lịch ôn", icon: CalendarDaysIcon, path: "/spaced-review-config" },
+      // Cạnh "Lịch ôn": câu đã duyệt ở đây thành câu hỏi của phiên ôn.
+      { name: "Câu hỏi sinh tự động", icon: SparklesIcon, path: "/generated-questions" },
       // Read-only: what users imported (PDF / YouTube) and the lesson the model
       // wrote back. Named to match its page title rather than the Vietnamese
       // labels around it, so nav and heading agree.
       { name: "User imports", icon: SparklesIcon, path: "/learning-imports" },
       { name: "Thông báo định kỳ", icon: BellAlertIcon, path: "/notifications" },
-      { name: "Compress Images", icon: PhotoIcon, path: "/image-compression" },
       // Cuối nhóm, và chỉ đọc: đây là chỗ để TRA khi có gì đó vừa đổi mà không
       // ai nhận, chứ không phải một việc người ta vào đây để làm.
       { name: "Nhật ký thao tác", icon: ClockIcon, path: "/admin-audit" },

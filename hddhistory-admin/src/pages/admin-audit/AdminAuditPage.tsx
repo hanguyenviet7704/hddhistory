@@ -35,9 +35,7 @@ import {
  */
 const SECTION_LABELS: Array<[string, string]> = [
   ["/paywall-config", "Cấu hình paywall"],
-  ["/coach-config", "Cấu hình Coach"],
-  ["/coach-situations", "Coach · tình huống"],
-  ["/coach-content", "Coach · nội dung"],
+  ["/coach/admin", "Coach lịch sử"],
   ["/onboarding-config", "Cấu hình onboarding"],
   ["/streak-config", "Cấu hình chuỗi ngày"],
   ["/home-banner", "Banner trang chủ"],

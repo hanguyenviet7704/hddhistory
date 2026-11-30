@@ -7,7 +7,6 @@ export type NotificationType =
   | "new_course"
   | "weekly_recap_ready"
   | "weekly_recap_reminder"
-  | "coach_plan_reminder"
   | "onboarding_study_reminder";
 
 export type NotificationLogStatus = "sent" | "failed" | "skipped";
@@ -29,9 +28,8 @@ export type NotificationDeeplink =
    */
   | "week_recap"
   /**
-   * The AI Coach sheet, opened on the commitment a ④ push is about. Same
-   * caveat again — an older build logs it and just opens the app, which is the
-   * right degradation here since the bubble is on Home anyway.
+   * The Coach lịch sử sheet (free Q&A, no context). Same caveat again — an
+   * older build logs it and just opens the app.
    */
   | "coach";
 
