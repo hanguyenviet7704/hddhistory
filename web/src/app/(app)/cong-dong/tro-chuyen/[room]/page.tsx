@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { PAGE } from '@/components/ui-classes';
 
 import { ChatRoom } from '@/components/community/chat-room';
 import { ApiError } from '@/lib/api';
@@ -39,33 +40,35 @@ export default async function CommunityChatPage({
   ]);
 
   return (
-    <div className="pt-5">
-      <Link
-        href="/cong-dong"
-        className="text-sm font-semibold text-brand-700 hover:underline"
-      >
-        ← Cộng đồng
-      </Link>
-      <div className="mt-3 mb-3">
-        <h1 className="text-2xl font-bold tracking-tight text-brand-900">
-          {header.name || 'Hội bàn tròn'}
-        </h1>
-        <p className="text-sm text-ink-faint">
-          {header.onlineCount ?? 0} đang online
-        </p>
+    <div className={`${PAGE} pt-6 pb-10`}>
+      <div className="mx-auto max-w-3xl">
+        <Link
+          href="/cong-dong"
+          className="text-xs font-semibold tracking-wide text-brand-700 uppercase hover:underline"
+        >
+          ← Cộng đồng
+        </Link>
+        <div className="mt-3 mb-3">
+          <h1 className="text-2xl font-bold tracking-tight text-brand-900">
+            {header.name || 'Hội bàn tròn'}
+          </h1>
+          <p className="text-sm text-ink-faint">
+            {header.onlineCount ?? 0} đang online
+          </p>
+        </div>
+        <ChatRoom
+          room={header.slug || room}
+          initial={messages}
+          guide={guide}
+          canSend={status.canPost}
+          closedReason={
+            status.canPost
+              ? undefined
+              : status.reason?.trim() ||
+                'Quyền đăng của bạn đang tạm khoá do vi phạm nội quy cộng đồng.'
+          }
+        />
       </div>
-      <ChatRoom
-        room={header.slug || room}
-        initial={messages}
-        guide={guide}
-        canSend={status.canPost}
-        closedReason={
-          status.canPost
-            ? undefined
-            : status.reason?.trim() ||
-              'Quyền đăng của bạn đang tạm khoá do vi phạm nội quy cộng đồng.'
-        }
-      />
     </div>
   );
 }

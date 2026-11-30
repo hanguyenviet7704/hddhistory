@@ -29,6 +29,7 @@ const TYPES = new Set([
   'multiple_choice',
   'single_choice_no_correct_answer',
   'drag_drop',
+  'record',
 ]);
 const FORMS = new Set([
   'Text Gap Filling',
@@ -91,6 +92,14 @@ function cleanExercise(input: ExerciseProgressData): ExerciseProgressData | null
       .filter((item): item is ProgressDragDropOption => !!item);
     if (list.length) out.dragDropAnswer = list;
   }
+  // Câu nói: URL ghi âm (R2) và/hoặc chữ gõ, như `recordAnswer` của app.
+  if (input.type === 'record' && input.recordAnswer) {
+    const record = String(input.recordAnswer.record ?? '');
+    out.recordAnswer = {
+      record: /^https:\/\//.test(record) ? record.slice(0, 1000) : '',
+      review: String(input.recordAnswer.review ?? '').slice(0, 4000),
+    };
+  }
   return out;
 }
 
@@ -144,10 +153,11 @@ export async function saveExerciseProgress(input: {
 
 /**
  * Gửi kết quả phiên ôn ngắt quãng — `SpacedReviewRepository.submitAnswers`:
- * `{ results: [{ keypointId, correct }] }`.
+ * `{ results: [{ keypointId, correct, responseTimeMs? }] }` — `responseTimeMs`
+ * là thời gian trung bình mỗi câu của keypoint (ms), tuỳ chọn.
  */
 export async function submitSpacedReview(
-  results: { keypointId: string; correct: boolean }[],
+  results: { keypointId: string; correct: boolean; responseTimeMs?: number }[],
 ): Promise<ActionResult> {
   if (!Array.isArray(results)) return { ok: false, error: 'Dữ liệu không hợp lệ.' };
   const clean = results
@@ -158,7 +168,16 @@ export async function submitSpacedReview(
         item.keypointId.trim() !== '' &&
         item.keypointId.length <= 64,
     )
-    .map((item) => ({ keypointId: item.keypointId, correct: item.correct === true }))
+    .map((item) => {
+      const ms = item.responseTimeMs;
+      // Giới hạn của DTO: số nguyên 0…3 600 000.
+      const valid = typeof ms === 'number' && Number.isFinite(ms) && ms >= 0;
+      return {
+        keypointId: item.keypointId,
+        correct: item.correct === true,
+        ...(valid ? { responseTimeMs: Math.min(Math.round(ms), 3_600_000) } : {}),
+      };
+    })
     // Giới hạn của DTO (`ArrayMaxSize(50)`).
     .slice(0, 50);
   if (clean.length === 0) return { ok: true, data: undefined };

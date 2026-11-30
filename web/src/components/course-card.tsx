@@ -49,7 +49,7 @@ export function CourseCard({ course }: { course: Course }) {
         />
       ) : null}
       <div className="min-w-0 flex-1">
-        <h3 className="font-semibold text-ink">{title || 'Khoá học'}</h3>
+        <h3 className="line-clamp-2 font-semibold text-ink">{title || 'Khoá học'}</h3>
         {text(course.description) ? (
           <p className="mt-1 line-clamp-2 text-sm text-ink-muted">
             {text(course.description)}
@@ -65,9 +65,18 @@ export function CourseCard({ course }: { course: Course }) {
   );
 }
 
-export function CourseGrid({ courses }: { courses: Course[] }) {
+export function CourseGrid({
+  courses,
+  wide = false,
+}: {
+  courses: Course[];
+  /** Khung rộng toàn trang: thêm cột thứ ba trên màn lớn. */
+  wide?: boolean;
+}) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div
+      className={`grid gap-3 sm:grid-cols-2 ${wide ? 'xl:grid-cols-3' : ''}`}
+    >
       {courses.map((course) => (
         <CourseCard key={course._id} course={course} />
       ))}

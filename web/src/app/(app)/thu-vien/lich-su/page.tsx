@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { PageHeader } from '@/components/page-header';
+import { PAGE } from '@/components/ui-classes';
 
 import { CourseGrid } from '@/components/course-card';
 import { ClearHistoryButton } from '@/components/learning/clear-history-button';
@@ -21,7 +23,7 @@ export default async function LibraryHistoryPage({
   const [mine, recent] = await Promise.all([
     getMyCourses(1, 100).then(
       (p) => p.items,
-      () => null,
+      () => null
     ),
     getRecentlyViewed().catch(() => null),
   ]);
@@ -32,20 +34,19 @@ export default async function LibraryHistoryPage({
     (c.numberOfLesson ?? 0) > 0 &&
     (c.numberOfLessonPassed ?? 0) >= (c.numberOfLesson ?? 0);
   const visible = mine?.filter((c) =>
-    finished ? isFinished(c) : !isFinished(c),
+    finished ? isFinished(c) : !isFinished(c)
   );
 
   return (
-    <div className="pt-5">
-      <Link
-        href="/thu-vien"
-        className="text-sm font-semibold text-brand-700 hover:underline"
-      >
-        ← Thư viện
-      </Link>
-      <h1 className="mt-3 text-2xl font-bold tracking-tight text-brand-900">
-        Lịch sử học
-      </h1>
+    <div className={`${PAGE} pt-6 pb-10`}>
+      <PageHeader
+        eyebrow={
+          <Link href="/thu-vien" className="hover:underline">
+            ← Thư viện
+          </Link>
+        }
+        title="Lịch sử học"
+      />
 
       <nav aria-label="Lọc lịch sử học" className="mt-4">
         <ul className="flex gap-2">

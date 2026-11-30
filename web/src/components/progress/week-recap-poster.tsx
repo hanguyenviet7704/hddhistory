@@ -4,6 +4,7 @@ import { SectionHeader } from '@/components/section';
 import type { WeekRecapDetail } from '@/lib/progress';
 
 import { WEEKDAY_SHORT, formatWeekRange } from './format';
+import { WeekRecapShare } from './week-recap-share';
 
 /**
  * Câu động viên chọn theo số ngày có mặt — cùng ngưỡng và lời của app
@@ -70,6 +71,19 @@ export function WeekRecapPoster({ recap }: { recap: WeekRecapDetail }) {
             </div>
           ))}
         </dl>
+
+        <WeekRecapShare
+          fileName={`hddhistory-tong-ket-tuan-${recap.weekStart.slice(0, 10)}.png`}
+          data={{
+            range: formatWeekRange(recap.weekStart, recap.weekEnd),
+            message: encouragement(recap.stats.activeDays),
+            days: WEEKDAY_SHORT.map((label, index) => ({
+              label,
+              active: recap.days[index]?.active ?? false,
+            })),
+            stats,
+          }}
+        />
       </div>
 
       {recap.lessons.length > 0 ? (

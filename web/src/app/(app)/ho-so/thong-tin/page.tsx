@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { PageHeader } from '@/components/page-header';
+import { PAGE } from '@/components/ui-classes';
 
 import { AvatarEditor } from '@/components/account/avatar-editor';
 import { NameForm } from '@/components/account/name-form';
@@ -18,23 +20,22 @@ export default async function ProfileInfoPage() {
   ]);
 
   return (
-    <div className="pt-5">
-      <Link
-        href="/ho-so"
-        className="text-sm font-semibold text-brand-700 hover:underline"
-      >
-        ← Hồ sơ
-      </Link>
-      <h1 className="mt-2 text-2xl font-bold tracking-tight text-brand-900">
-        Thông tin cá nhân
-      </h1>
+    <div className={`${PAGE} pt-6 pb-10`}>
+      <PageHeader
+        eyebrow={
+          <Link href="/ho-so" className="hover:underline">
+            ← Hồ sơ
+          </Link>
+        }
+        title="Thông tin cá nhân"
+      />
 
       {me === null ? (
-        <div className="mt-4">
+        <div className="mt-6">
           <Notice>Không tải được hồ sơ. Tải lại trang để thử lại.</Notice>
         </div>
       ) : (
-        <div className="mt-4 space-y-6 rounded-xl border border-hairline bg-surface p-4">
+        <div className="mt-6 max-w-2xl space-y-6 rounded-2xl border border-hairline bg-surface p-4">
           <AvatarEditor avatar={me.avatar} name={me.name || session?.name} />
           <NameForm
             name={me.name || session?.name || ''}

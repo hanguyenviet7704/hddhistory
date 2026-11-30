@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import type { Era } from '@/lib/eras-link';
 import { TYPE_COLORS, TYPE_LABELS, type KgEntityType } from '@/lib/kg';
 
 /**
@@ -82,5 +83,35 @@ export function EntityTile({
         {trailing}
       </Link>
     </li>
+  );
+}
+
+/** Thẻ thời kỳ đang lọc — lối sang trang thời kỳ. */
+export function EraCard({ era }: { era: Era }) {
+  return (
+    <Link
+      href={`/thoi-ky/${era.slug}`}
+      className="block overflow-hidden rounded-2xl border border-hairline bg-surface transition hover:border-brand-200"
+    >
+      {era.image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={era.image}
+          alt=""
+          className="block aspect-[16/7] w-full object-cover"
+        />
+      ) : null}
+      <span className="block p-4">
+        <span className="block text-xs font-semibold tracking-wide text-brand-700 uppercase">
+          Thời kỳ {era.order} · {era.start} – {era.end}
+        </span>
+        <span className="mt-1 block font-semibold text-brand-900">
+          {era.name}
+        </span>
+        <span className="mt-1 block text-sm font-semibold text-brand-700">
+          Xem thời kỳ →
+        </span>
+      </span>
+    </Link>
   );
 }

@@ -4,7 +4,7 @@
  * Chuỗi câu khởi động/ôn tập: chấm từng câu, "Tiếp tục" sang câu sau, câu
  * cuối thì báo hoàn thành kèm toàn bộ kết quả (`continueFromResult`).
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { buttonClass } from '@/components/ui-classes';
 import type { Question } from '@/lib/practice';
@@ -51,6 +51,7 @@ export function WarmUpSession({
 }) {
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<WarmUpResult[]>([]);
+  const elapsed = useQuestionTimer(index);
   const question = questions[index];
   if (!question) return null;
 
@@ -74,7 +75,9 @@ export function WarmUpSession({
         key={index}
         question={question}
         questionIndex={index}
-        onChecked={(result) => setResults((current) => [...current, result])}
+        onChecked={(result) =>
+          setResults((current) => [...current, { ...result, responseTimeMs: elapsed() }])
+        }
         onContinue={() => {
           if (index >= questions.length - 1) onComplete(results);
           else setIndex(index + 1);
@@ -82,4 +85,43 @@ export function WarmUpSession({
       />
     </div>
   );
+}
+
+/** Trần thời gian một câu — quá thì coi như bỏ đi làm việc khác. */
+const MAX_RESPONSE_MS = 120_000;
+
+/**
+ * Đồng hồ đơn điệu từ lúc câu `index` hiện ra; không đếm lúc tab bị ẩn.
+ * Trả về hàm đọc số ms đã trôi (làm tròn, tối đa 120 s).
+ */
+function useQuestionTimer(index: number): () => number {
+  const startRef = useRef(0);
+  const hiddenAtRef = useRef<number | null>(null);
+  const hiddenMsRef = useRef(0);
+
+  useEffect(() => {
+    startRef.current = performance.now();
+    hiddenMsRef.current = 0;
+    hiddenAtRef.current = document.hidden ? performance.now() : null;
+  }, [index]);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden) hiddenAtRef.current = performance.now();
+      else if (hiddenAtRef.current !== null) {
+        hiddenMsRef.current += performance.now() - hiddenAtRef.current;
+        hiddenAtRef.current = null;
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  return () => {
+    const now = performance.now();
+    const hidden =
+      hiddenMsRef.current + (hiddenAtRef.current !== null ? now - hiddenAtRef.current : 0);
+    const ms = Math.round(now - startRef.current - hidden);
+    return Math.min(Math.max(ms, 0), MAX_RESPONSE_MS);
+  };
 }

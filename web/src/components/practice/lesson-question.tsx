@@ -62,11 +62,11 @@ import {
   QuestionPrompt,
   ResultBox,
   SentenceAnswer,
-  SpeakingSkip,
   UnsupportedSkip,
   WordBank,
   WordPicker,
 } from './question-parts';
+import { SpeakingAnswer } from './speaking-answer';
 
 export interface LessonCheck {
   isCorrect: boolean;
@@ -114,13 +114,7 @@ export function LessonQuestion(props: Props) {
     case 'arrange':
       return <LessonArrange {...props} />;
     case 'speaking':
-      return (
-        <SpeakingSkip
-          speechBubble={question.speechBubble}
-          documents={question.document}
-          onSkip={onNext}
-        />
-      );
+      return <SpeakingAnswer {...props} />;
     default:
       return <UnsupportedSkip onSkip={onNext} />;
   }
@@ -191,10 +185,17 @@ function LessonChoice({ question, onChecked, onNext, nextLabel }: Props) {
         // Phương án có nhóm tài liệu riêng thì hiện tài liệu đó (app mở một
         // tấm riêng); không có thì báo xong như tấm kết quả của app.
         group && group.documents.length ? (
-          <div className="mt-4 rounded-xl border border-hairline bg-surface-alt p-4">
+          <section
+            aria-label="Giải thích"
+            className="mt-4 rounded-xl border border-hairline bg-surface-alt p-4"
+          >
+            {/* Tiêu đề của trang tài liệu trong app (`exerciseExplanationTitle`). */}
+            <p className="text-xs font-bold tracking-wide text-brand-700 uppercase">
+              Giải thích
+            </p>
             <DocumentList documents={group.documents} />
             <NextButton onNext={onNext} label={nextLabel} />
-          </div>
+          </section>
         ) : (
           <ResultBox
             verdict="neutral"

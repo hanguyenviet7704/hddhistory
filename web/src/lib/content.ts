@@ -34,6 +34,8 @@ export interface Category {
   description?: MultiLang;
   image?: string;
   icon?: string;
+  /** Vị trí trên dòng thời gian, bắt đầu từ 0. */
+  index?: number;
 }
 
 export interface Course {
@@ -66,6 +68,20 @@ export interface Quote {
 export function getCategories(): Promise<PageBreak<Category>> {
   return request<PageBreak<Category>>(
     '/api/v1/categories?page=1&take=20&orderBy=createdAt&order=asc',
+  );
+}
+
+/**
+ * Khoá học của một chủ đề. `categoryIds` (số nhiều, kiểu mảng) mới là tham số
+ * API nhận — `categoryId` số ít bị BỎ QUA lặng lẽ và trả về toàn bộ khoá học
+ * thay vì báo lỗi. Xem `GetListCourseDto` phía API.
+ */
+export function getCoursesByCategory(
+  categoryId: string,
+  take = 30,
+): Promise<PageBreak<Course>> {
+  return request<PageBreak<Course>>(
+    `/api/v1/courses?categoryIds=${encodeURIComponent(categoryId)}&page=1&take=${take}&orderBy=createdAt&order=desc`,
   );
 }
 
@@ -231,6 +247,99 @@ export function roadmapStops(roadmap: Roadmap | null): RoadmapStop[] {
     }
   }
   return stops;
+}
+
+/** Một dòng của nút lộ trình: bài đọc thường, hoặc một chặng đặc biệt. */
+export type RoadmapRow =
+  | { kind: 'lesson'; lesson: RoadmapLesson }
+  | {
+      kind: 'video' | 'roleplay' | 'output';
+      lesson: RoadmapLesson & { learningItemId?: string };
+      href: string;
+    };
+
+/**
+ * Các dòng của một nút theo đúng thứ tự app (`lessonsList`): video mở đầu,
+ * nhập vai, các bài, luyện nói, video kết. Chặng đặc biệt mang sẵn đường dẫn
+ * tới trang riêng của nó:
+ * - video → `/video/{courseId}/{nodeId}/{lessonId}`
+ * - nhập vai → `/nhap-vai/{learningItemId}?bai={lessonId}` (thiếu item thì id bài)
+ * - luyện nói → `/luyen-noi/{nodeId}?khoa={courseId}` — API gọi id nút là
+ *   `sectionId`, giống `resolveOutputPracticeSectionId` của app.
+ * Nút không có id thì bỏ các chặng cần id nút (không mở được).
+ */
+export function roadmapNodeRows(
+  node: RoadmapNode,
+  courseId: string,
+): RoadmapRow[] {
+  const nodeId = node.id ?? '';
+  const course = encodeURIComponent(courseId);
+  const enc = encodeURIComponent;
+  const rows: RoadmapRow[] = [];
+  const video = (lesson: RoadmapLesson | null | undefined) => {
+    if (lesson?._id && nodeId) {
+      rows.push({
+        kind: 'video',
+        lesson,
+        href: `/video/${course}/${enc(nodeId)}/${enc(lesson._id)}`,
+      });
+    }
+  };
+
+  video(node.openingVideo);
+  const roleplay = node.roleplay as
+    | (RoadmapLesson & { learningItemId?: string })
+    | null
+    | undefined;
+  if (roleplay?._id) {
+    rows.push({
+      kind: 'roleplay',
+      lesson: roleplay,
+      href: `/nhap-vai/${enc(roleplay.learningItemId || roleplay._id)}?bai=${enc(roleplay._id)}`,
+    });
+  }
+  for (const lesson of node.lessons ?? []) {
+    rows.push({ kind: 'lesson', lesson });
+  }
+  if (node.output?._id && nodeId) {
+    rows.push({
+      kind: 'output',
+      lesson: node.output,
+      href: `/luyen-noi/${enc(nodeId)}?khoa=${course}`,
+    });
+  }
+  video(node.closingVideo);
+  return rows;
+}
+
+/** Cấp độ và nút lộ trình chứa một keypoint; `null` khi không thấy. */
+export function locateKeypoint(
+  roadmap: Roadmap | null,
+  keypointId: string,
+): { level: RoadmapLevel; node: RoadmapNode } | null {
+  for (const level of roadmap?.levels ?? []) {
+    for (const node of level.nodes ?? []) {
+      for (const lesson of node.lessons ?? []) {
+        if (lesson.keypoints?.some((k) => k._id === keypointId)) {
+          return { level, node };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/** Tìm nút lộ trình theo id (dùng cho tiêu đề trang luyện nói). */
+export function findRoadmapNode(
+  roadmap: Roadmap | null,
+  nodeId: string,
+): RoadmapNode | null {
+  for (const level of roadmap?.levels ?? []) {
+    for (const node of level.nodes ?? []) {
+      if (node.id === nodeId) return node;
+    }
+  }
+  return null;
 }
 
 /**

@@ -5,15 +5,20 @@ import { text, type BadgeProgress } from '@/lib/content';
 export function Badges({
   badges,
   title = 'Huy hiệu',
+  narrow = false,
 }: {
   badges: BadgeProgress[];
   title?: string;
+  /** Nằm trong cột phụ hẹp: một cột trên màn rộng. */
+  narrow?: boolean;
 }) {
   if (badges.length === 0) return null;
   return (
     <section>
       <SectionHeader title={title} />
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul
+        className={`grid gap-3 sm:grid-cols-2 ${narrow ? 'lg:grid-cols-1' : 'lg:grid-cols-3'}`}
+      >
         {badges.map((badge, index) => {
           const total = badge.totalKeypoints ?? 0;
           const done = badge.completedKeypoints ?? 0;

@@ -1,9 +1,11 @@
 import Link from 'next/link';
 
-import { CourseGrid } from '@/components/course-card';
+import { CourseCard, CourseGrid } from '@/components/course-card';
 import { ClearHistoryButton } from '@/components/learning/clear-history-button';
 import { SearchField } from '@/components/search-field';
+import { PageHeader } from '@/components/page-header';
 import { Notice, SectionHeader } from '@/components/section';
+import { PAGE } from '@/components/ui-classes';
 import { recordSearch } from '@/lib/actions/learning';
 import { ApiError } from '@/lib/api';
 import {
@@ -26,18 +28,22 @@ export default async function ExplorePage({
   const query = q.trim();
 
   return (
-    <div className="pt-5">
-      <h1 className="mb-4 text-2xl font-bold tracking-tight text-brand-900">
-        Khám phá
-      </h1>
-
-      <SearchField
-        initialQuery={q}
-        basePath="/kham-pha"
-        label="Tìm kiếm khoá học"
-        placeholder="Nhập tiêu đề, từ khoá,..."
-        onSubmitQuery={recordSearch}
+    <div className={`${PAGE} pt-6 pb-10`}>
+      <PageHeader
+        eyebrow="Khoá học"
+        title="Khám phá"
+        description="Tìm khoá học theo tiêu đề, chủ đề hoặc bộ sưu tập."
       />
+
+      <div className="mt-5 max-w-2xl">
+        <SearchField
+          initialQuery={q}
+          basePath="/kham-pha"
+          label="Tìm kiếm khoá học"
+          placeholder="Nhập tiêu đề, từ khoá,..."
+          onSubmitQuery={recordSearch}
+        />
+      </div>
 
       {query ? <SearchResults query={query} /> : <ExploreHome />}
     </div>
@@ -62,7 +68,7 @@ async function SearchResults({ query }: { query: string }) {
           Không tìm thấy kết quả cho “{query}”. Thử từ khoá hoặc tiêu đề khác.
         </Notice>
       ) : (
-        <CourseGrid courses={courses} />
+        <CourseGrid courses={courses} wide />
       )}
     </div>
   );
@@ -93,60 +99,74 @@ async function ExploreHome() {
     ? explore
     : [{ type: 'topicChips' }];
 
+  const side = history.length > 0 || recent.length > 0;
+
   return (
-    <>
-      {history.length > 0 ? (
-        <section>
-          <div className="mt-5 flex items-center justify-between gap-3">
-            <h2 className="text-sm font-bold tracking-wide text-brand-900 uppercase">
-              Tìm kiếm gần đây
-            </h2>
-            <ClearHistoryButton kind="search" label="Xoá tất cả" />
-          </div>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {history.slice(0, 10).map((entry) => (
-              <li key={entry.query}>
-                <Link
-                  href={`/kham-pha?q=${encodeURIComponent(entry.query)}`}
-                  className="inline-block rounded-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink transition hover:bg-brand-100"
-                >
-                  {entry.query}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+    <div
+      className={`mt-2 grid gap-x-8 ${side ? 'lg:grid-cols-[minmax(0,1fr)_20rem]' : ''}`}
+    >
+      <div className="min-w-0">
+        {sections.map((section, index) => (
+          <ExploreStrip
+            key={section.id ?? `${section.type}-${index}`}
+            section={section}
+            categories={categories}
+          />
+        ))}
+
+        <SectionHeader title="Tất cả khoá học" />
+        {all === null ? (
+          <Notice>Không tải được danh sách khoá học.</Notice>
+        ) : all.length === 0 ? (
+          <Notice>Chưa có khoá học nào.</Notice>
+        ) : (
+          <CourseGrid courses={all} />
+        )}
+      </div>
+
+      {side ? (
+        <aside className="min-w-0 lg:order-none">
+          {history.length > 0 ? (
+            <section>
+              <div className="mt-7 mb-2 flex items-center justify-between gap-3">
+                <h2 className="text-sm font-bold tracking-wide text-brand-900 uppercase">
+                  Tìm kiếm gần đây
+                </h2>
+                <ClearHistoryButton kind="search" label="Xoá tất cả" />
+              </div>
+              <ul className="flex flex-wrap gap-2">
+                {history.slice(0, 10).map((entry) => (
+                  <li key={entry.query} className="max-w-full">
+                    <Link
+                      href={`/kham-pha?q=${encodeURIComponent(entry.query)}`}
+                      className="inline-block max-w-full truncate rounded-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink transition hover:bg-brand-100"
+                    >
+                      {entry.query}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {recent.length > 0 ? (
+            <section>
+              <div className="mt-7 mb-2 flex items-center justify-between gap-3">
+                <h2 className="text-sm font-bold tracking-wide text-brand-900 uppercase">
+                  Xem gần đây
+                </h2>
+                <ClearHistoryButton kind="recent" label="Xoá tất cả" />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                {recent.slice(0, 4).map((course) => (
+                  <CourseCard key={course._id} course={course} />
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </aside>
       ) : null}
-
-      {recent.length > 0 ? (
-        <section>
-          <div className="mt-7 mb-2 flex items-center justify-between gap-3">
-            <h2 className="text-sm font-bold tracking-wide text-brand-900 uppercase">
-              Xem gần đây
-            </h2>
-            <ClearHistoryButton kind="recent" label="Xoá tất cả" />
-          </div>
-          <CourseGrid courses={recent.slice(0, 4)} />
-        </section>
-      ) : null}
-
-      {sections.map((section, index) => (
-        <ExploreStrip
-          key={section.id ?? `${section.type}-${index}`}
-          section={section}
-          categories={categories}
-        />
-      ))}
-
-      <SectionHeader title="Tất cả khoá học" />
-      {all === null ? (
-        <Notice>Không tải được danh sách khoá học.</Notice>
-      ) : all.length === 0 ? (
-        <Notice>Chưa có khoá học nào.</Notice>
-      ) : (
-        <CourseGrid courses={all} />
-      )}
-    </>
+    </div>
   );
 }
 
@@ -170,7 +190,7 @@ function ExploreStrip({
               <li key={category._id}>
                 <Link
                   href={`/chu-de/${encodeURIComponent(category._id)}`}
-                  className="inline-block rounded-full bg-surface-alt px-3 py-1.5 text-sm text-ink transition hover:bg-brand-100"
+                  className="inline-block rounded-full border border-hairline bg-surface px-3.5 py-1.5 text-sm font-medium text-ink transition hover:border-brand-200 hover:bg-brand-100"
                 >
                   {text(category.title) || 'Chủ đề'}
                 </Link>

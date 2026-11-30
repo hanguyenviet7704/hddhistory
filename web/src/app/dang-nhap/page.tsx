@@ -10,14 +10,19 @@ export default async function LoginPage({
   searchParams: Promise<{ email?: string | string[] }>;
 }) {
   // Đã đăng nhập thì không có lý do gì đứng ở đây.
-  if (await getSessionUser()) redirect('/');
+  // Khách (phiên ẩn danh) vẫn vào được để đăng nhập/giữ tiến độ.
+  const session = await getSessionUser();
+  if (session && !session.anonymous) redirect('/');
   // Đăng ký tạo được tài khoản nhưng hụt bước đăng nhập thì quay về đây với
   // email điền sẵn.
   const { email } = await searchParams;
 
   return (
     <AuthShell>
-      <LoginForm defaultEmail={typeof email === 'string' ? email : ''} />
+      <LoginForm
+        defaultEmail={typeof email === 'string' ? email : ''}
+        guest={!!session?.anonymous}
+      />
     </AuthShell>
   );
 }

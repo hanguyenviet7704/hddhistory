@@ -29,11 +29,10 @@ export function QuotaWall({ keypointId }: { keypointId: string }) {
   return (
     <section className="rounded-xl border border-brand-200 bg-brand-100/50 p-5 text-center">
       <h2 className="text-lg font-bold text-brand-900">
-        Hết lượt học miễn phí hôm nay
+        Bạn đã học hết lượt hôm nay
       </h2>
       <p className="mt-1 text-sm text-ink-muted">
-        Quay lại vào ngày mai, hoặc nâng cấp Premium trên ứng dụng để học tiếp
-        ngay.
+        Quay lại vào ngày mai để học tiếp nhé.
       </p>
       <button
         type="button"

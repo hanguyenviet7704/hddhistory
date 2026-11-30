@@ -1,175 +1,68 @@
 /**
- * HDDhistory Coach — cuộc trò chuyện có kịch bản phía server.
+ * Coach lịch sử — hỏi đáp dựa trên đồ thị tri thức (API `coach/`).
  *
- * Hình dạng lấy từ `coach-response.interface.ts` của API và dò lại trên API
- * local. Hợp đồng i18n quan trọng nhất: một lượt mang HOẶC `reply` (câu model
- * viết sẵn bằng tiếng của người đọc, hiện nguyên văn) HOẶC `promptKey` (câu cố
- * định, client tự dịch từ bảng chữ của mình) — không bao giờ cả hai.
+ * Hình dạng chép từ `coach-response.dto.ts` của API và trùng
+ * `hddhistory-flutter/lib/src/coach/domain/entities/coach_entity.dart`. Không
+ * streaming: một câu hỏi là một request, câu trả lời mang marker `[n]` khớp
+ * `facts[].n`.
+ *
+ * Module thường (không `server-only`): client component cần các kiểu này;
+ * lời gọi API thật nằm ở `actions/coach.ts` và `getCoachStatus` dưới đây chỉ
+ * được gọi từ server component.
  */
-import 'server-only';
+import type { KgEntityType } from './kg';
 
-import { request } from './api';
+export type CoachTurnStatus =
+  | 'answered'
+  | 'no_data'
+  | 'out_of_scope'
+  | 'fallback'
+  | 'error';
 
-export type CoachPersona = 'friend' | 'direct' | 'guide';
-
-export type CoachUiKind =
-  | 'chips'
-  | 'text'
-  | 'text_skippable'
-  | 'hub'
-  | 'depth'
-  | 'two_cols'
-  | 'next_action'
-  | 'closing'
-  | 'shrink'
-  | 'plan'
-  | 'schedule'
-  | 'course_card'
-  | 'scene_score'
-  | 'rating'
-  | 'next_session'
-  | 'end'
-  | 'safety';
-
-/** Một lựa chọn. `label` chỉ có với lựa chọn dựng từ DỮ LIỆU (tên habit…). */
-export interface CoachChoice {
-  value: string;
-  label?: string | null;
-  /** Câu trả lời app đã biết — chip được thắp sẵn, người đọc xác nhận hoặc đổi. */
-  selected?: boolean;
+export interface CoachEntityRef {
+  id: string;
+  type: KgEntityType;
+  name: string;
 }
 
-export interface CoachSceneOption {
-  key: string;
-  label: string;
+export interface CoachFact {
+  n: number;
   text: string;
-}
-
-export interface CoachScene {
-  habit?: string | null;
-  setup: string;
-  question?: string | null;
-  options?: CoachSceneOption[];
-  optionsLead?: string | null;
-}
-
-export interface CoachHotline {
-  locale?: string;
-  country?: string | null;
-  label: string;
-  number: string;
-}
-
-export interface CoachCourseCard {
-  courseId: string;
-  title: string;
-  image?: string | null;
-  habitTitle?: string | null;
-  author?: string | null;
-  viewCount?: number | null;
-  reasonKey?: string | null;
-  reasonArgs?: Record<string, string> | null;
-}
-
-export interface CoachScore {
-  criteria: { key: string; label: string; score: number; note?: string | null }[];
-  overall: number;
-  strength?: string | null;
-  improve?: string | null;
-  tip?: string | null;
-  betterPhrasing?: string | null;
-  level: number;
-  retryAvailable?: boolean;
-  skill?: {
-    score: number | null;
-    scenes: number;
-    level: number;
-    trend: number | null;
-  } | null;
-}
-
-export interface CoachUi {
-  kind: CoachUiKind;
-  choices?: CoachChoice[];
-  columns?: { left: string[]; right: string[] };
-  rejectAvailable?: boolean;
-  habit?: { id: string; title: string } | null;
-  scope?: { kind: 'keypoint' | 'course'; title: string } | null;
-  situation?: string | null;
-  scene?: CoachScene | null;
-  samples?: string[];
-  hotlines?: CoachHotline[];
-  keypoints?: {
-    id: string;
-    title: string;
-    courseId?: string | null;
-    courseTitle?: string | null;
-  }[];
-  escapeAvailable?: boolean;
-  quizRemaining?: number;
-  action?: string | null;
-  onboard?: { step: number; total: number; skippable: boolean } | null;
-  course?: CoachCourseCard | null;
-  allowNewSession?: boolean;
-  suggested?: { context: string; action: string } | null;
-  score?: CoachScore | null;
-}
-
-export interface CoachReplayItem {
-  at: string;
-  step?: string | null;
-  userLine?: string | null;
-  reply?: string | null;
-  speaker?: string | null;
-  noteKey?: string | null;
-  promptKey?: string | null;
-  promptArgs?: Record<string, string> | null;
-  situation?: string | null;
-  scene?: CoachScene | null;
-  divider?: { at: string; entry: string } | null;
+  sources: string[];
 }
 
 export interface CoachTurn {
-  sessionId: string;
-  step: string;
-  reply: string | null;
-  promptKey: string | null;
-  promptArgs?: Record<string, string> | null;
-  noteKey?: string | null;
-  speaker?: string | null;
-  persona?: CoachPersona | null;
-  ui: CoachUi;
-  courseInvite?: { courseId: string; title: string } | null;
-  replay?: CoachReplayItem[];
-  resumed?: boolean;
-  ended: boolean;
-  exitPlea?: boolean;
-  exitFeedback?: boolean;
-  sessionKind?: 'story' | 'scene' | 'recap' | 'onboard' | 'hub';
+  id: string;
+  question: string;
+  answer: string;
+  status: CoachTurnStatus;
+  facts: CoachFact[];
+  entities: CoachEntityRef[];
+  followUps: CoachEntityRef[];
+  suggestions: string[];
+  createdAt: string;
 }
 
-/** Cửa mở ra mà các chốt bảo "im" — kết quả bình thường, không phải lỗi. */
-export interface CoachSilent {
-  silent: true;
-  reasonKey: string;
+export interface CoachConversation {
+  id: string;
+  context: {
+    kind: 'free' | 'entity' | 'keypoint';
+    title: string | null;
+    entities: CoachEntityRef[];
+  };
+  suggestions: string[];
+  turns: CoachTurn[];
+  createdAt: string;
 }
 
-export interface CoachBubble {
-  visible: boolean;
-  dot: boolean;
-  /** Lời hẹn của chính người đọc, trích lại. */
-  teaser: string | null;
-  /** Hoặc một câu cố định, dạng khoá. */
-  teaserKey?: string | null;
-}
+/** Lỗi của một lời gọi coach, theo mã HTTP của API (xem coach.controller). */
+export type CoachFailure =
+  | 'paused' // 403 — admin tắt coach
+  | 'quota' // 429 — hết lượt hỏi hôm nay
+  | 'unavailable' // 503 — đồ thị chưa truy cập được
+  | 'notFound' // 404 — cuộc trò chuyện không còn / không của bạn
+  | 'invalid' // 400
+  | 'network'
+  | 'unknown';
 
-/** Múi giờ Việt Nam — máy chủ Next không biết múi giờ của trình duyệt. */
-export const VN_TZ_OFFSET_MINUTES = 420;
-
-export function getCoachBubble(): Promise<CoachBubble> {
-  return request<CoachBubble>(
-    `/api/v1/coach/bubble?entry=home&tzOffsetMinutes=${VN_TZ_OFFSET_MINUTES}`,
-    // Chấm đỏ đổi theo lời hẹn đang chờ — cũ 30 giây là nói sai.
-    { revalidate: 0 },
-  );
-}
+export const COACH_QUESTION_MAX_LENGTH = 500;

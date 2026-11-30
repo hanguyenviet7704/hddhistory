@@ -1,17 +1,23 @@
-import { SpacedReviewFlow } from '@/components/practice/spaced-review-flow';
-import { Notice } from '@/components/section';
-import { getSpacedReviewToday, type Question, type SpacedReviewToday } from '@/lib/practice';
-import { filterUsableWarmUpQuestions } from '@/lib/practice-scoring';
+import { SpacedReviewFlow } from "@/components/practice/spaced-review-flow";
+import { Notice } from "@/components/section";
+import {
+  getSpacedReviewToday,
+  type Question,
+  type SpacedReviewToday,
+} from "@/lib/practice";
+import { filterUsableWarmUpQuestions } from "@/lib/practice-scoring";
+import { PAGE } from "@/components/ui-classes";
+import { PageHeader } from "@/components/page-header";
 
 /** "thứ Năm, 6/11" — ngày ôn kế tiếp theo giờ Việt Nam. */
 function formatDue(iso: string): string {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat('vi-VN', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'numeric',
-    timeZone: 'Asia/Ho_Chi_Minh',
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("vi-VN", {
+    weekday: "long",
+    day: "numeric",
+    month: "numeric",
+    timeZone: "Asia/Ho_Chi_Minh",
   }).format(date);
 }
 
@@ -34,24 +40,30 @@ export default async function SpacedReviewPage() {
     }
   }
 
-  const nextDue = today?.nextDueAt ? formatDue(today.nextDueAt) : '';
+  const nextDue = today?.nextDueAt ? formatDue(today.nextDueAt) : "";
 
   return (
-    <div className="pt-5">
-      <h1 className="text-2xl font-bold tracking-tight text-brand-900">Ôn tập</h1>
-      <p className="mt-1 text-sm text-ink-muted">
-        Củng cố bài học trước khi quên — mỗi phần được hỏi lại thưa dần khi bạn đã nhớ.
-      </p>
-      <div className="mt-4">
+    <div className={`${PAGE} pt-6 pb-10`}>
+      <PageHeader
+        eyebrow="Ôn tập ngắt quãng"
+        title="Ôn tập"
+        description="Củng cố bài học trước khi quên — mỗi phần được hỏi lại thưa dần khi bạn đã nhớ."
+      />
+      <div className="mt-6 max-w-3xl">
         {today === null ? (
           <Notice>Không tải được phần ôn tập hôm nay.</Notice>
         ) : questions.length === 0 ? (
           <Notice>
             Hôm nay không có gì cần ôn.
-            {nextDue ? ` Lần ôn tiếp theo: ${nextDue}.` : ' Học thêm bài để có phần ôn tập.'}
+            {nextDue
+              ? ` Lần ôn tiếp theo: ${nextDue}.`
+              : " Học thêm bài để có phần ôn tập."}
           </Notice>
         ) : (
-          <SpacedReviewFlow questions={questions} questionKeypointIds={keypointIds} />
+          <SpacedReviewFlow
+            questions={questions}
+            questionKeypointIds={keypointIds}
+          />
         )}
       </div>
     </div>

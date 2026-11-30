@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { PageHeader } from '@/components/page-header';
+import { PAGE } from '@/components/ui-classes';
 
 import { mondayIndex, formatDayTitle } from '@/components/progress/format';
 import { StudyJournalCalendar } from '@/components/progress/study-journal-calendar';
@@ -25,7 +27,10 @@ const DATE_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 export default async function ProgressPage({
   searchParams,
 }: {
-  searchParams: Promise<{ thang?: string | string[]; ngay?: string | string[] }>;
+  searchParams: Promise<{
+    thang?: string | string[];
+    ngay?: string | string[];
+  }>;
 }) {
   const params = await searchParams;
   const today = localToday();
@@ -53,63 +58,89 @@ export default async function ProgressPage({
   ]);
 
   return (
-    <div className="pt-5">
-      <h1 className="text-2xl font-bold tracking-tight text-brand-900">
-        Tiến độ
-      </h1>
+    <div className={`${PAGE} pt-6 pb-10`}>
+      <PageHeader
+        eyebrow="Hành trình của bạn"
+        title="Tiến độ"
+        description="Chuỗi ngày học, hành trình tuần, nhật ký và thành tích."
+        actions={
+          <Link
+            href="/tien-do/tuan"
+            className="text-sm font-semibold text-brand-700 hover:underline"
+          >
+            Sổ hành trình →
+          </Link>
+        }
+      />
 
-      <SectionHeader title="Chuỗi ngày học" />
-      {streak === null ? (
-        <Notice>Không tải được chuỗi ngày học.</Notice>
-      ) : (
-        <StreakCard streak={streak} todayIndex={mondayIndex(today)} />
-      )}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-8">
+        <div className="min-w-0">
+          <SectionHeader title="Hành trình tuần qua" />
+          {recap === null ? (
+            <Notice>Không tải được hành trình của bạn.</Notice>
+          ) : (
+            <WeekRecapCard current={recap} today={today} />
+          )}
 
-      <SectionHeader title="Hành trình tuần qua" />
-      {recap === null ? (
-        <Notice>Không tải được hành trình của bạn.</Notice>
-      ) : (
-        <WeekRecapCard current={recap} today={today} />
-      )}
+          <section id="nhat-ky" className="scroll-mt-4">
+            <SectionHeader title="Nhật ký học tập" />
+            {journal === null ? (
+              <Notice>Không tải được nhật ký.</Notice>
+            ) : (
+              <StudyJournalCalendar
+                journal={journal}
+                month={month}
+                today={today}
+                selected={selectedDay}
+              />
+            )}
+            {selectedDay ? (
+              <DayDetail date={selectedDay} day={day ?? null} />
+            ) : null}
+          </section>
+        </div>
 
-      <section id="nhat-ky" className="scroll-mt-4">
-        <SectionHeader title="Nhật ký học tập" />
-        {journal === null ? (
-          <Notice>Không tải được nhật ký.</Notice>
-        ) : (
-          <StudyJournalCalendar
-            journal={journal}
-            month={month}
-            today={today}
-            selected={selectedDay}
-          />
-        )}
-        {selectedDay ? <DayDetail date={selectedDay} day={day ?? null} /> : null}
-      </section>
+        <aside className="min-w-0">
+          <SectionHeader title="Chuỗi ngày học" />
+          {streak === null ? (
+            <Notice>Không tải được chuỗi ngày học.</Notice>
+          ) : (
+            <StreakCard streak={streak} todayIndex={mondayIndex(today)} />
+          )}
 
-      <SectionHeader title="Thành tích theo chủ đề" />
-      {achievements === null ? (
-        <Notice>Không tải được thành tích.</Notice>
-      ) : achievements.length === 0 ? (
-        <Notice>Chưa có thành tích nào — hãy bắt đầu một khoá học.</Notice>
-      ) : (
-        <ul className="space-y-2">
-          {achievements.map((item, index) => (
-            <AchievementRow key={item.categoryId ?? index} item={item} />
-          ))}
-        </ul>
-      )}
+          <SectionHeader title="Thành tích theo chủ đề" />
+          {achievements === null ? (
+            <Notice>Không tải được thành tích.</Notice>
+          ) : achievements.length === 0 ? (
+            <Notice>Chưa có thành tích nào — hãy bắt đầu một khoá học.</Notice>
+          ) : (
+            <ul className="space-y-2">
+              {achievements.map((item, index) => (
+                <AchievementRow key={item.categoryId ?? index} item={item} />
+              ))}
+            </ul>
+          )}
+        </aside>
+      </div>
     </div>
   );
 }
 
-function StreakCard({ streak, todayIndex }: { streak: Streak; todayIndex: number }) {
+function StreakCard({
+  streak,
+  todayIndex,
+}: {
+  streak: Streak;
+  todayIndex: number;
+}) {
   const checkedIn = streak.weekStudy?.[todayIndex] ?? false;
   return (
-    <div className="rounded-xl border border-hairline bg-surface p-4">
+    <div className="rounded-2xl border border-hairline bg-surface p-4">
       <div className="flex gap-6">
         <div>
-          <p className="text-2xl font-bold text-brand">{streak.currentStreak}</p>
+          <p className="text-2xl font-bold text-brand">
+            {streak.currentStreak}
+          </p>
           <p className="text-xs text-ink-faint">ngày liên tiếp</p>
         </div>
         <div>
@@ -131,12 +162,14 @@ function StreakCard({ streak, todayIndex }: { streak: Streak; todayIndex: number
             <li key={day} className="flex-1 text-center">
               <span
                 className={`mx-auto flex size-8 items-center justify-center rounded-full text-xs font-bold ${
-                  studied ? 'bg-brand text-white' : 'bg-surface-alt text-ink-faint'
+                  studied
+                    ? 'bg-brand text-white'
+                    : 'bg-surface-alt text-ink-faint'
                 } ${index === todayIndex ? 'ring-2 ring-brand-300' : ''}`}
                 // Màu không đứng một mình: có/chưa học đọc được bằng chữ.
-                aria-label={`${day}${index === todayIndex ? ' (hôm nay)' : ''}: ${
-                  studied ? 'đã học' : 'chưa học'
-                }`}
+                aria-label={`${day}${
+                  index === todayIndex ? ' (hôm nay)' : ''
+                }: ${studied ? 'đã học' : 'chưa học'}`}
               >
                 {day}
               </span>
@@ -257,7 +290,10 @@ function AchievementRow({ item }: { item: Achievement }) {
         aria-valuemin={0}
         aria-valuemax={100}
       >
-        <div className="h-full rounded-full bg-brand" style={{ width: `${percent}%` }} />
+        <div
+          className="h-full rounded-full bg-brand"
+          style={{ width: `${percent}%` }}
+        />
       </div>
       {courses.length > 0 ? (
         <p className="mt-2 text-xs text-ink-muted">

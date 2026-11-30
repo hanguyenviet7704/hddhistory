@@ -84,6 +84,11 @@ export interface Question {
   mainQuestion: number;
   /** `keypoint.id` của câu — rỗng thì dùng keypoint đang mở (như app). */
   keypointId: string;
+  /** Câu nói: tiêu chí chấm của AI (`scoringCriteria` của app). */
+  scoringCriteria: { criteria: MultiLang; maxScore: number }[];
+  /** Keypoint của câu — câu nói gửi làm `theory` cho AI. */
+  keypointTitle: MultiLang;
+  keypointDescription: MultiLang;
 }
 
 // ---------------------------------------------------------------------------
@@ -212,6 +217,12 @@ export function toQuestion(raw: unknown): Question {
     maxScore: num(source.maxScore),
     mainQuestion: num(source.mainQuestion),
     keypointId: str(obj(source.keypoint)._id ?? obj(source.keypoint).id),
+    scoringCriteria: arr(source.scoringCriteria).map((item) => {
+      const c = obj(item);
+      return { criteria: ml(c.criteria), maxScore: num(c.maxScore) };
+    }),
+    keypointTitle: ml(obj(source.keypoint).title),
+    keypointDescription: ml(obj(source.keypoint).description),
   };
 }
 

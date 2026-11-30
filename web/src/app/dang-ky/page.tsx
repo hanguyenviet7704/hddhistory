@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { GoogleSignInButton } from '@/components/google-sign-in-button';
 import { AuthShell } from '@/components/account/auth-shell';
 import { linkButton } from '@/components/account/link-classes';
+import { GuestProgressNote } from '@/components/login-form';
 import { APP_DOWNLOAD_URL } from '@/lib/account';
 import { getSessionUser } from '@/lib/session';
 
@@ -15,16 +17,24 @@ import { getSessionUser } from '@/lib/session';
  * nên chỉ người dùng tới đó cho tới khi API cho tự đặt mật khẩu.
  */
 export default async function RegisterPage() {
-  if (await getSessionUser()) redirect('/');
+  // Khách (phiên ẩn danh) vẫn vào được để đăng nhập/giữ tiến độ.
+  const session = await getSessionUser();
+  if (session && !session.anonymous) redirect('/');
 
   return (
     <AuthShell subtitle="Tạo tài khoản">
+      {session?.anonymous ? <GuestProgressNote /> : null}
+      <GoogleSignInButton label="Đăng ký với Google" />
+      <div className="my-5 flex items-center gap-3 text-xs text-ink-muted">
+        <span className="h-px flex-1 bg-hairline" />
+        hoặc
+        <span className="h-px flex-1 bg-hairline" />
+      </div>
       <div className="rounded-xl border border-hairline bg-surface p-4 text-sm text-ink-muted">
-        <p className="font-semibold text-ink">Tạo tài khoản trên ứng dụng</p>
+        <p className="font-semibold text-ink">Đăng ký bằng email</p>
         <p className="mt-2">
-          Hiện bạn tạo tài khoản HDDhistory bằng Apple hoặc Google trên ứng dụng
-          di động. Web sẽ mở đăng ký bằng email khi máy chủ hỗ trợ tự đặt mật
-          khẩu.
+          Web sẽ mở đăng ký bằng email khi máy chủ hỗ trợ tự đặt mật khẩu. Hiện
+          bạn có thể dùng Google ở trên, hoặc Apple trên ứng dụng di động.
         </p>
       </div>
 

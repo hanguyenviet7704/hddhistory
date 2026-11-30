@@ -29,7 +29,7 @@ const ERROR_TEXT: Record<string, string> = {
   AI_NOT_CONFIGURED: 'Có trục trặc khi soạn bài. Thử lại nhé.',
   SOURCE_FETCH_FAILED: 'Có trục trặc khi soạn bài. Thử lại nhé.',
   INTERNAL: 'Có trục trặc khi soạn bài. Thử lại nhé.',
-  NOT_PREMIUM: 'Tạo bài học từ tài liệu của bạn là tính năng Premium.',
+  NOT_PREMIUM: 'Bạn đã dùng hết lượt tạo bài, quay lại vào tuần sau nhé.',
   QUOTA_EXCEEDED: 'Bạn đã dùng hết lượt tạo bài trong tuần này.',
   JOB_ALREADY_RUNNING:
     'Bạn đang có một bài đang được tạo. Đợi xong rồi tạo tiếp nhé.',

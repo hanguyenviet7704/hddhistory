@@ -19,3 +19,6 @@ export const buttonClass = {
 
 export const inputClass =
   'w-full rounded-xl border border-hairline bg-surface px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/30';
+
+/** Khung nội dung của trang web mới: rộng, căn giữa, lề theo màn hình. */
+export const PAGE = 'mx-auto w-full max-w-7xl px-4 md:px-8';

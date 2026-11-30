@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { PageHeader } from '@/components/page-header';
+import { PAGE } from '@/components/ui-classes';
 
 import { SavedCardList } from '@/components/learning/saved-card-list';
 import { Notice } from '@/components/section';
@@ -9,16 +11,15 @@ export default async function SavedCardsPage() {
   const cards = page?.items ?? null;
 
   return (
-    <div className="pt-5">
-      <Link
-        href="/thu-vien"
-        className="text-sm font-semibold text-brand-700 hover:underline"
-      >
-        ← Thư viện
-      </Link>
-      <h1 className="mt-3 text-2xl font-bold tracking-tight text-brand-900">
-        Thẻ đã lưu
-      </h1>
+    <div className={`${PAGE} pt-6 pb-10`}>
+      <PageHeader
+        eyebrow={
+          <Link href="/thu-vien" className="hover:underline">
+            ← Thư viện
+          </Link>
+        }
+        title="Thẻ đã lưu"
+      />
       {cards ? (
         <p className="mt-1 text-sm text-ink-faint">{cards.length} thẻ</p>
       ) : null}

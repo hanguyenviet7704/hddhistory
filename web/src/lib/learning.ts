@@ -57,6 +57,21 @@ export interface Keypoint {
   index?: number;
   estimateCompleTimeNumber?: number;
   image?: string;
+  /** Thuyết minh (TTS) của keypoint — `IKeypointAudio` của API. */
+  audio?: {
+    url?: MultiLang;
+    merged?: Record<string, { url?: string; durationMs?: number }>;
+  } | null;
+}
+
+/**
+ * Tệp đọc cả keypoint bằng tiếng Việt, hoặc `null` khi không có. Ưu tiên bản
+ * gộp (`merged.vi`, một tệp cho toàn bộ lý thuyết) như app, rồi tới `url.vi`.
+ */
+export function keypointAudioUrl(keypoint: Keypoint): string | null {
+  const merged = keypoint.audio?.merged?.vi?.url?.trim();
+  if (merged) return merged;
+  return keypoint.audio?.url?.vi?.trim() || null;
 }
 
 export function getKeypoint(id: string): Promise<Keypoint> {

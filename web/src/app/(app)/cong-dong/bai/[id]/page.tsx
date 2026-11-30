@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { PAGE } from '@/components/ui-classes';
 
 import { CommentThread } from '@/components/community/comment-thread';
 import { PostCard } from '@/components/community/post-card';
@@ -33,34 +34,36 @@ export default async function CommunityPostPage({
   const closedReason = post.commentsLocked
     ? 'Bài này đã đóng bình luận.'
     : !status.canPost
-      ? status.reason?.trim() ||
-        'Quyền đăng của bạn đang tạm khoá do vi phạm nội quy cộng đồng.'
-      : undefined;
+    ? status.reason?.trim() ||
+      'Quyền đăng của bạn đang tạm khoá do vi phạm nội quy cộng đồng.'
+    : undefined;
 
   return (
-    <div className="pt-5">
-      <Link
-        href="/cong-dong"
-        className="text-sm font-semibold text-brand-700 hover:underline"
-      >
-        ← Cộng đồng
-      </Link>
+    <div className={`${PAGE} pt-6 pb-10`}>
+      <div className="mx-auto max-w-3xl">
+        <Link
+          href="/cong-dong"
+          className="text-xs font-semibold tracking-wide text-brand-700 uppercase hover:underline"
+        >
+          ← Cộng đồng
+        </Link>
 
-      <div className="mt-3">
-        <PostCard post={post} variant="detail" />
+        <div className="mt-3">
+          <PostCard post={post} variant="detail" />
+        </div>
+
+        <CommentThread
+          postId={post.id}
+          initial={comments}
+          canWrite={!closedReason}
+          closedReason={closedReason}
+          placeholder={
+            post.type === 'WEEKLY_QUESTION'
+              ? 'Trả lời câu hỏi tuần này…'
+              : 'Viết bình luận…'
+          }
+        />
       </div>
-
-      <CommentThread
-        postId={post.id}
-        initial={comments}
-        canWrite={!closedReason}
-        closedReason={closedReason}
-        placeholder={
-          post.type === 'WEEKLY_QUESTION'
-            ? 'Trả lời câu hỏi tuần này…'
-            : 'Viết bình luận…'
-        }
-      />
     </div>
   );
 }

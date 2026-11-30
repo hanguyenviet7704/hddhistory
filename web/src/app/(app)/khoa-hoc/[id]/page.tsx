@@ -9,7 +9,7 @@ import {
 import { RecordCourseView } from '@/components/learning/record-course-view';
 import { SaveCourseButton } from '@/components/learning/save-course-button';
 import { Notice, SectionHeader } from '@/components/section';
-import { buttonClass } from '@/components/ui-classes';
+import { buttonClass, PAGE } from '@/components/ui-classes';
 import { getCourseWarmUp } from '@/lib/practice';
 import { filterUsableWarmUpQuestions } from '@/lib/practice-scoring';
 import { ApiError } from '@/lib/api';
@@ -21,12 +21,13 @@ import {
   getSavedCourseIds,
   keypointHref,
   nextUnfinished,
+  roadmapNodeRows,
   roadmapStops,
   text,
   type BadgeProgress,
   type Lesson,
-  type RoadmapLesson,
   type RoadmapLevel,
+  type RoadmapRow,
 } from '@/lib/content';
 
 export default async function CoursePage({
@@ -78,95 +79,139 @@ export default async function CoursePage({
   const description =
     text(roadmap?.courseDescription) || text(course.description);
 
+  const lessonCount = course.numberOfLesson ?? lessons?.length ?? 0;
+
   return (
-    <article className="pt-5">
+    <article className={`${PAGE} pt-6 pb-10`}>
       <RecordCourseView courseId={id} />
 
-      <Link
-        href="/kham-pha"
-        className="text-sm font-semibold text-brand-700 hover:underline"
-      >
-        ← Khám phá
-      </Link>
-
-      <header className="mt-3 flex flex-wrap items-start gap-4">
+      <header className="flex flex-wrap items-start gap-4 border-b border-hairline pb-5 sm:flex-nowrap sm:items-end">
         {course.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={course.image}
             alt=""
-            className="size-20 shrink-0 rounded-xl border border-hairline object-cover"
+            className="size-20 shrink-0 rounded-2xl border border-hairline object-cover md:size-28"
           />
         ) : null}
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-bold tracking-tight text-brand-900">
+          <Link
+            href="/kham-pha"
+            className="text-xs font-semibold tracking-wide text-brand-700 uppercase hover:underline"
+          >
+            ← Khám phá · Khoá học
+          </Link>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight break-words text-brand-900 md:text-3xl">
             {text(course.title) || 'Khoá học'}
           </h1>
           <p className="mt-1 text-sm text-ink-faint">
-            {course.numberOfLesson ?? lessons?.length ?? 0} bài học
+            {lessonCount} bài học
             {course.author ? ` · ${course.author}` : ''}
           </p>
         </div>
         {savedIds ? (
-          <SaveCourseButton courseId={id} saved={savedIds.includes(id)} />
+          <div className="basis-full sm:basis-auto sm:shrink-0">
+            <SaveCourseButton courseId={id} saved={savedIds.includes(id)} />
+          </div>
         ) : null}
       </header>
 
-      {description ? (
-        <p className="mt-3 leading-relaxed text-ink">{description}</p>
-      ) : null}
+      <div className="mt-2 grid gap-x-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <aside className="min-w-0 lg:col-start-2 lg:row-start-1">
+          <div className="mt-5 space-y-4 lg:sticky lg:top-20">
+            {hasRoadmap ? (
+              <div className="rounded-2xl border border-hairline bg-surface p-4">
+                <CourseProgress done={doneCount} total={stops.length} />
+                {next && warmUpDue ? (
+                  <Link
+                    href={`/khoi-dong/khoa-hoc/${encodeURIComponent(id)}`}
+                    className={`${buttonClass.primary} mt-4 w-full flex-wrap`}
+                  >
+                    Khởi động ngay
+                    <span className="font-normal opacity-90">
+                      · ôn lại bài trước
+                    </span>
+                  </Link>
+                ) : next ? (
+                  <Link
+                    href={keypointHref(next.keypoint._id, next.lesson._id)}
+                    className={`${buttonClass.primary} mt-4 w-full flex-wrap text-center`}
+                  >
+                    {started ? 'Tiếp tục học' : 'Bắt đầu học'}
+                    <span className="font-normal opacity-90">
+                      · {text(next.keypoint.title) || text(next.lesson.title)}
+                    </span>
+                  </Link>
+                ) : (
+                  <p className="mt-3 font-semibold text-emerald-700">
+                    Bạn đã hoàn thành khoá học này.
+                  </p>
+                )}
+              </div>
+            ) : null}
 
-      {hasRoadmap ? (
-        <div className="mt-5 rounded-xl border border-hairline bg-surface p-4">
-          <CourseProgress done={doneCount} total={stops.length} />
-          {next && warmUpDue ? (
-            <Link
-              href={`/khoi-dong/khoa-hoc/${encodeURIComponent(id)}`}
-              className={`${buttonClass.primary} mt-4 w-full`}
-            >
-              Khởi động ngay
-              <span className="font-normal opacity-90">
-                · ôn lại bài trước
-              </span>
-            </Link>
-          ) : next ? (
-            <Link
-              href={keypointHref(next.keypoint._id, next.lesson._id)}
-              className={`${buttonClass.primary} mt-4 w-full`}
-            >
-              {started ? 'Tiếp tục học' : 'Bắt đầu học'}
-              <span className="font-normal opacity-90">
-                · {text(next.keypoint.title) || text(next.lesson.title)}
-              </span>
-            </Link>
-          ) : (
-            <p className="mt-3 font-semibold text-emerald-700">
-              Bạn đã hoàn thành khoá học này.
+            <dl className="hidden grid-cols-2 gap-3 rounded-2xl lg:grid border border-hairline bg-surface p-4 text-sm">
+              <div>
+                <dt className="text-ink-faint">Bài học</dt>
+                <dd className="mt-0.5 text-lg font-bold text-brand-900">
+                  {lessonCount}
+                </dd>
+              </div>
+              {hasRoadmap ? (
+                <div>
+                  <dt className="text-ink-faint">Phần đã xong</dt>
+                  <dd className="mt-0.5 text-lg font-bold text-brand-900">
+                    {doneCount}/{stops.length}
+                  </dd>
+                </div>
+              ) : null}
+              {course.author ? (
+                <div className="col-span-2">
+                  <dt className="text-ink-faint">Tác giả</dt>
+                  <dd className="mt-0.5 font-semibold text-ink">
+                    {course.author}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+
+            <div className="hidden lg:block">
+              <Badges badges={badges} narrow />
+            </div>
+          </div>
+        </aside>
+
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+          {description ? (
+            <p className="mt-5 max-w-3xl leading-relaxed text-ink">
+              {description}
             </p>
+          ) : null}
+
+          <SectionHeader title="Lộ trình" />
+          {hasRoadmap ? (
+            <RoadmapView levels={roadmap?.levels ?? []} courseId={id} />
+          ) : lessons === null ? (
+            <Notice>Không tải được danh sách bài học.</Notice>
+          ) : lessons.length === 0 ? (
+            <Notice>Khoá học này chưa có lộ trình.</Notice>
+          ) : (
+            <ol className="divide-y divide-hairline rounded-xl border border-hairline bg-surface">
+              {lessons.map((lesson, index) => (
+                <PlainLessonRow
+                  key={lesson._id}
+                  lesson={lesson}
+                  order={index + 1}
+                />
+              ))}
+            </ol>
           )}
+
+          <div className="lg:hidden">
+            <Badges badges={badges} />
+          </div>
         </div>
-      ) : null}
-
-      <Badges badges={badges} />
-
-      <SectionHeader title="Lộ trình" />
-      {hasRoadmap ? (
-        <RoadmapView levels={roadmap?.levels ?? []} />
-      ) : lessons === null ? (
-        <Notice>Không tải được danh sách bài học.</Notice>
-      ) : lessons.length === 0 ? (
-        <Notice>Khoá học này chưa có lộ trình.</Notice>
-      ) : (
-        <ol className="divide-y divide-hairline rounded-xl border border-hairline bg-surface">
-          {lessons.map((lesson, index) => (
-            <PlainLessonRow
-              key={lesson._id}
-              lesson={lesson}
-              order={index + 1}
-            />
-          ))}
-        </ol>
-      )}
+      </div>
     </article>
   );
 }
@@ -198,14 +243,20 @@ function CourseProgress({ done, total }: { done: number; total: number }) {
   );
 }
 
-function RoadmapView({ levels }: { levels: RoadmapLevel[] }) {
+function RoadmapView({
+  levels,
+  courseId,
+}: {
+  levels: RoadmapLevel[];
+  courseId: string;
+}) {
   // Đánh số bài liên tục qua các cấp độ — tính trước rồi mới vẽ, vì đếm dồn
   // trong lúc render là thứ React Compiler cấm.
   const numbered = levels.map((level) =>
     (level.nodes ?? []).flatMap((node, nodeIndex) =>
-      (node.lessons ?? []).map((lesson) => ({
-        key: `${node.id ?? nodeIndex}-${lesson._id}`,
-        lesson,
+      roadmapNodeRows(node, courseId).map((row) => ({
+        key: `${node.id ?? nodeIndex}-${row.kind}-${row.lesson._id}`,
+        row,
       })),
     ),
   );
@@ -227,7 +278,7 @@ function RoadmapView({ levels }: { levels: RoadmapLevel[] }) {
             {numbered[levelIndex].map((row, rowIndex) => (
               <RoadmapLessonRow
                 key={row.key}
-                lesson={row.lesson}
+                row={row.row}
                 order={offsets[levelIndex] + rowIndex + 1}
               />
             ))}
@@ -243,16 +294,20 @@ function RoadmapView({ levels }: { levels: RoadmapLevel[] }) {
  * giống nút Bắt đầu trên lộ trình của app — thay vì bắt đi qua một trang bài
  * học chỉ có đúng một dòng.
  */
-function RoadmapLessonRow({
-  lesson,
-  order,
-}: {
-  lesson: RoadmapLesson;
-  order: number;
-}) {
+const SPECIAL_LABELS = {
+  video: 'Video',
+  roleplay: 'Nhập vai',
+  output: 'Luyện nói',
+} as const;
+
+function RoadmapLessonRow({ row, order }: { row: RoadmapRow; order: number }) {
+  const { lesson } = row;
   const keypoints = lesson.keypoints ?? [];
-  const readable = !lesson.type || lesson.type === 'lesson';
-  const title = text(lesson.title) || `Bài ${order}`;
+  const special = row.kind === 'lesson' ? null : row;
+  const readable =
+    special !== null || !lesson.type || lesson.type === 'lesson';
+  const title =
+    text(lesson.title) || (special ? SPECIAL_LABELS[special.kind] : `Bài ${order}`);
 
   const body = (
     <>
@@ -265,11 +320,13 @@ function RoadmapLessonRow({
           </span>
         ) : null}
         <span className="mt-1 block text-xs text-ink-faint">
-          {readable
-            ? `${progressLabel(lesson.progess)}${
-                keypoints.length > 1 ? ` · ${keypoints.length} phần` : ''
-              }`
-            : 'Chỉ có trên ứng dụng di động'}
+          {special
+            ? `${SPECIAL_LABELS[special.kind]} · ${progressLabel(lesson.progess)}`
+            : readable
+              ? `${progressLabel(lesson.progess)}${
+                  keypoints.length > 1 ? ` · ${keypoints.length} phần` : ''
+                }`
+              : 'Chỉ có trên ứng dụng di động'}
         </span>
       </span>
     </>
@@ -279,8 +336,9 @@ function RoadmapLessonRow({
     return <li className="flex gap-3 px-4 py-3 opacity-70">{body}</li>;
   }
 
-  const href =
-    keypoints.length === 1
+  const href = special
+    ? special.href
+    : keypoints.length === 1
       ? keypointHref(keypoints[0]._id, lesson._id)
       : `/bai-hoc/${encodeURIComponent(lesson._id)}`;
 

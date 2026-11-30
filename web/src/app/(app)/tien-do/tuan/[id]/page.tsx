@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { PAGE } from '@/components/ui-classes';
 
 import { MarkRecapViewed } from '@/components/progress/mark-recap-viewed';
 import { WeekRecapPoster } from '@/components/progress/week-recap-poster';
@@ -32,30 +33,32 @@ export default async function WeekRecapPage({
     !current.recap.viewedAt;
 
   return (
-    <div className="pt-5">
-      <Link
-        href="/tien-do/tuan"
-        className="text-sm font-semibold text-brand-700 hover:underline"
-      >
-        ← Sổ hành trình
-      </Link>
+    <div className={`${PAGE} pt-6 pb-10`}>
+      <div className="mx-auto max-w-3xl">
+        <Link
+          href="/tien-do/tuan"
+          className="text-xs font-semibold tracking-wide text-brand-700 uppercase hover:underline"
+        >
+          ← Sổ hành trình
+        </Link>
 
-      {recap instanceof Error ? (
-        <div className="mt-4">
-          <Notice>Không tải được hành trình của bạn.</Notice>
-        </div>
-      ) : (
-        <>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-brand-900">
-            Tuần {recap.weekNumber}
-          </h1>
-          <p className="mb-4 text-sm text-ink-muted">
-            Tuần qua của {session?.name || 'bạn'} thế nào?
-          </p>
-          <WeekRecapPoster recap={recap} />
-          {isCurrentUnseen ? <MarkRecapViewed id={recap.id} /> : null}
-        </>
-      )}
+        {recap instanceof Error ? (
+          <div className="mt-4">
+            <Notice>Không tải được hành trình của bạn.</Notice>
+          </div>
+        ) : (
+          <>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-brand-900 md:text-3xl">
+              Tuần {recap.weekNumber}
+            </h1>
+            <p className="mb-4 text-sm text-ink-muted">
+              Tuần qua của {session?.name || 'bạn'} thế nào?
+            </p>
+            <WeekRecapPoster recap={recap} />
+            {isCurrentUnseen ? <MarkRecapViewed id={recap.id} /> : null}
+          </>
+        )}
+      </div>
     </div>
   );
 }

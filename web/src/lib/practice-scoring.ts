@@ -558,13 +558,20 @@ export interface ProgressDragDropOption {
 
 export interface ExerciseProgressData {
   exerciseId: string;
-  type: 'single_choice' | 'multiple_choice' | 'single_choice_no_correct_answer' | 'drag_drop';
+  type:
+    | 'single_choice'
+    | 'multiple_choice'
+    | 'single_choice_no_correct_answer'
+    | 'drag_drop'
+    | 'record';
   form?: string;
   passed: boolean;
   score: number;
   multipleAnswer?: ProgressOption[];
   singleAnswer?: ProgressOption;
   dragDropAnswer?: ProgressDragDropOption[];
+  /** Câu nói: URL ghi âm và chữ gõ. */
+  recordAnswer?: { record: string; review: string };
 }
 
 /** Hình dạng `OptionEntity` mà mapper của app nhận. */
@@ -850,6 +857,8 @@ export interface WarmUpResult {
   correctIndices: number[];
   selectedOptionIds: number[];
   correctOptionIds: number[];
+  /** Thời gian từ lúc câu hiện ra tới lúc chấm (ms) — chỉ phiên có đo. */
+  responseTimeMs?: number;
 }
 
 /** Bài làm đang dở của một câu khởi động — các trường của `DailyWarmUpState`. */
@@ -1061,22 +1070,38 @@ export function spacedCorrectCount(results: readonly WarmUpResult[]): number {
 export function spacedAnsweredKeypointResults(
   results: readonly WarmUpResult[],
   questionKeypointIds: readonly string[],
-): { keypointId: string; correct: boolean }[] {
+): { keypointId: string; correct: boolean; responseTimeMs?: number }[] {
   const answered = new Map<string, number>();
   const wrong = new Set<string>();
+  const timeSum = new Map<string, number>();
+  const timeCount = new Map<string, number>();
   for (let i = 0; i < results.length && i < questionKeypointIds.length; i++) {
     const keypointId = questionKeypointIds[i];
     answered.set(keypointId, (answered.get(keypointId) ?? 0) + 1);
     if (results[i].type === 'incorrect') wrong.add(keypointId);
+    const ms = results[i].responseTimeMs;
+    if (typeof ms === 'number' && Number.isFinite(ms) && ms >= 0) {
+      timeSum.set(keypointId, (timeSum.get(keypointId) ?? 0) + ms);
+      timeCount.set(keypointId, (timeCount.get(keypointId) ?? 0) + 1);
+    }
   }
   const total = new Map<string, number>();
   for (const keypointId of questionKeypointIds) {
     total.set(keypointId, (total.get(keypointId) ?? 0) + 1);
   }
-  const out: { keypointId: string; correct: boolean }[] = [];
+  const out: { keypointId: string; correct: boolean; responseTimeMs?: number }[] = [];
   for (const [keypointId, count] of answered) {
     if (count >= (total.get(keypointId) ?? 0)) {
-      out.push({ keypointId, correct: !wrong.has(keypointId) });
+      const timed = timeCount.get(keypointId) ?? 0;
+      // API nhận thời gian TRUNG BÌNH mỗi câu của keypoint.
+      const responseTimeMs = timed
+        ? Math.round((timeSum.get(keypointId) ?? 0) / timed)
+        : undefined;
+      out.push({
+        keypointId,
+        correct: !wrong.has(keypointId),
+        ...(responseTimeMs !== undefined ? { responseTimeMs } : {}),
+      });
     }
   }
   return out;

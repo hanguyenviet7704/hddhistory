@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { PageHeader } from '@/components/page-header';
+import { PAGE } from '@/components/ui-classes';
 
 import { CourseGrid } from '@/components/course-card';
 import { Notice } from '@/components/section';
@@ -39,20 +41,19 @@ export default async function SavedCoursesPage({
 
   const courses = await getSavedCoursesByStatus(active.value, 1, 100).then(
     (page) => page.items,
-    () => null,
+    () => null
   );
 
   return (
-    <div className="pt-5">
-      <Link
-        href="/thu-vien"
-        className="text-sm font-semibold text-brand-700 hover:underline"
-      >
-        ← Thư viện
-      </Link>
-      <h1 className="mt-3 text-2xl font-bold tracking-tight text-brand-900">
-        Đã lưu
-      </h1>
+    <div className={`${PAGE} pt-6 pb-10`}>
+      <PageHeader
+        eyebrow={
+          <Link href="/thu-vien" className="hover:underline">
+            ← Thư viện
+          </Link>
+        }
+        title="Đã lưu"
+      />
 
       <nav aria-label="Lọc khoá đã lưu" className="mt-4">
         <ul className="flex flex-wrap gap-2">

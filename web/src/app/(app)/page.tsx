@@ -1,12 +1,17 @@
 import Link from 'next/link';
 
-import { CourseGrid } from '@/components/course-card';
+import { CourseCard } from '@/components/course-card';
+import { EraHero } from '@/components/eras/era-hero';
+import { EraTimeline } from '@/components/eras/era-timeline';
+import { InAppSurvey } from '@/components/feedback/in-app-survey';
 import { HomeBannerCarousel } from '@/components/learning/home-banner';
 import { HomePopupDialog } from '@/components/learning/home-popup';
 import { StreakStrip } from '@/components/learning/streak-strip';
 import { Notice, SectionHeader } from '@/components/section';
+import { PAGE } from '@/components/ui-classes';
 import { ApiError } from '@/lib/api';
 import {
+  getCoursesByCategory,
   getHomeBanner,
   getHomePopup,
   getMyCourses,
@@ -18,9 +23,15 @@ import {
   type HomeBanner,
   type Quote,
 } from '@/lib/content';
+import { getEras, type Era } from '@/lib/eras';
 import { getDailyWarmUpCount, getSpacedReviewDueCount } from '@/lib/learning';
 import { getStreak } from '@/lib/progress';
+import { getSurveyConfig } from '@/lib/actions/feedback';
 import { getSessionUser } from '@/lib/session';
+import {
+  getChosenStudyTheme,
+  studyThemeBackground,
+} from '@/lib/study-themes';
 
 export default async function HomePage() {
   const user = await getSessionUser();
@@ -28,6 +39,7 @@ export default async function HomePage() {
   // Mọi lời gọi độc lập — chạy song song, và mỗi cái tự chịu lỗi của mình để
   // một dải hỏng không làm trắng cả trang chủ.
   const [
+    eras,
     myCourses,
     suggested,
     quote,
@@ -36,7 +48,10 @@ export default async function HomePage() {
     popup,
     reviewDue,
     warmUpCount,
+    survey,
+    theme,
   ] = await Promise.all([
+    getEras().catch(() => [] as Era[]),
     getMyCourses().then(
       (page) => page.items,
       (error) => error as ApiError,
@@ -51,95 +66,173 @@ export default async function HomePage() {
     getHomePopup().catch(() => null),
     getSpacedReviewDueCount().catch(() => null),
     getDailyWarmUpCount().catch(() => null),
+    getSurveyConfig(),
+    getChosenStudyTheme().catch(() => null),
   ]);
+  // Nền theo giao diện học người dùng đã chọn (ảnh hoặc dải màu), như app.
+  const themeBg = studyThemeBackground(theme);
 
   const failure = [myCourses, suggested].find(
     (value): value is ApiError => value instanceof Error,
   );
+  const mine = myCourses instanceof Error ? [] : myCourses;
+
+  // Thời kỳ nổi bật = thời kỳ của khoá đang học gần nhất, không thì thời kỳ đầu.
+  const featured =
+    eras.find(
+      (era) => era.categoryId && era.categoryId === mine[0]?.categoryId,
+    ) ?? eras[0];
+  const featuredCourseCount = featured?.categoryId
+    ? await getCoursesByCategory(featured.categoryId).then(
+        (page) => page.items.length,
+        () => undefined,
+      )
+    : undefined;
 
   return (
-    <div className="pt-5">
-      <h1 className="text-2xl font-bold tracking-tight text-brand-900">
-        Xin chào{user?.name ? `, ${user.name}` : ''}!
-      </h1>
-
-      <QuoteLine quote={quote} />
-
-      {streak ? (
-        <div className="mt-4">
-          <StreakStrip streak={streak} />
+    <div className={`${PAGE} pt-6`}>
+      {themeBg ? (
+        <div
+          className="relative overflow-hidden rounded-2xl px-5 py-8 md:px-8 md:py-10"
+          style={{ background: themeBg }}
+        >
+          {/* Lớp tối giữ chữ đọc được trên mọi ảnh nền. */}
+          <div aria-hidden className="absolute inset-0 bg-black/45" />
+          <div className="relative">
+            <h1 className="text-2xl font-bold tracking-tight text-white md:text-3xl">
+              Xin chào{user?.name ? `, ${user.name}` : ''}!
+            </h1>
+            <div className="text-white/90 [&_*]:!border-white/40 [&_*]:!text-white/90">
+              <QuoteLine quote={quote} />
+            </div>
+          </div>
         </div>
-      ) : null}
+      ) : (
+        <>
+          <h1 className="text-2xl font-bold tracking-tight text-brand-900 md:text-3xl">
+            Xin chào{user?.name ? `, ${user.name}` : ''}!
+          </h1>
+          <QuoteLine quote={quote} />
+        </>
+      )}
 
-      <HomeBannerCarousel slides={bannerSlides(banner)} />
+      {eras.length ? (
+        <section className="mt-6" aria-labelledby="timeline-title">
+          <h2
+            id="timeline-title"
+            className="mb-3 text-sm font-bold tracking-wide text-brand-900 uppercase"
+          >
+            Dòng thời gian lịch sử Việt Nam
+          </h2>
+          <EraTimeline eras={eras} activeSlug={featured?.slug} />
+        </section>
+      ) : (
+        <div className="mt-6">
+          <Notice>Không tải được các thời kỳ lịch sử.</Notice>
+        </div>
+      )}
+
       {popup?.visible && popup.imageUrl && popup.campaignKey ? (
         <HomePopupDialog popup={popup} />
       ) : null}
 
-      <SectionHeader title="Hôm nay" />
-      <ul className="grid gap-3 sm:grid-cols-2">
-        <EntryCard
-          href="/khoi-dong"
-          title="Khởi động hằng ngày"
-          // Chưa có câu nào nghĩa là người dùng chưa học gì để ôn lại: nói
-          // thẳng điều đó thay vì mời vào một màn trống.
-          subtitle={
-            warmUpCount === null
-              ? 'Vài câu hỏi nhanh từ những gì bạn đã học'
-              : warmUpCount > 0
-                ? `${warmUpCount} câu hỏi nhanh · củng cố bài trước khi quên`
-                : 'Học một bài để mở phần khởi động ngày mai'
-          }
-          muted={warmUpCount === 0}
-        />
-        <EntryCard
-          href="/on-tap"
-          title="Ôn tập hôm nay"
-          subtitle={
-            reviewDue === null
-              ? 'Ôn lại phần kiến thức sắp quên'
-              : reviewDue > 0
-                ? `${reviewDue} phần kiến thức sắp quên · khoảng 3 phút`
-                : 'Chưa có phần nào đến hạn ôn'
-          }
-          badge={reviewDue && reviewDue > 0 ? reviewDue : undefined}
-          muted={reviewDue === 0}
-        />
-        <EntryCard
-          href="/tro-ly"
-          title="Trợ lý AI"
-          subtitle="Hỏi đáp và trò chuyện về những gì bạn đang học"
-        />
-        <EntryCard
-          href="/nhap-bai"
-          title="Tạo bài học từ PDF/YouTube"
-          subtitle="Biến tài liệu của bạn thành một bài học"
-        />
-        <EntryCard
-          href="/tra-cuu"
-          title="Tra cứu lịch sử"
-          subtitle="Hỏi đồ thị tri thức về một nhân vật, sự kiện hay triều đại"
-        />
-      </ul>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr] lg:gap-8">
+        <div className="min-w-0">
+          {featured ? (
+            <EraHero
+              era={featured}
+              courseCount={featuredCourseCount}
+              href={`/thoi-ky/${featured.slug}`}
+            />
+          ) : null}
 
-      {failure ? (
-        <div className="mt-6">
-          <Notice>Không tải được nội dung. {failure.message}</Notice>
+          {failure ? (
+            <div className="mt-6">
+              <Notice>Không tải được nội dung. {failure.message}</Notice>
+            </div>
+          ) : null}
+
+          <CourseSection
+            title="Tiếp tục học"
+            href="/thu-vien"
+            courses={myCourses instanceof Error ? myCourses : mine.slice(0, 4)}
+            empty="Bạn chưa bắt đầu khoá học nào."
+          />
+          <CourseSection
+            title="Gợi ý cho bạn"
+            href="/kham-pha"
+            courses={suggested}
+            empty="Chưa có gợi ý nào."
+          />
         </div>
-      ) : null}
 
-      <CourseSection
-        title="Tiếp tục học"
-        href="/thu-vien"
-        courses={myCourses}
-        empty="Bạn chưa bắt đầu khoá học nào."
-      />
-      <CourseSection
-        title="Gợi ý cho bạn"
-        href="/kham-pha"
-        courses={suggested}
-        empty="Chưa có gợi ý nào."
-      />
+        <aside className="min-w-0 space-y-4" aria-label="Học hôm nay">
+          {mine[0] ? <ContinueCard course={mine[0]} /> : null}
+          {streak ? <StreakStrip streak={streak} /> : null}
+          <ul className="grid gap-3">
+            <EntryCard
+              href="/on-tap"
+              title="Ôn tập hôm nay"
+              subtitle={
+                reviewDue === null
+                  ? 'Ôn lại phần kiến thức sắp quên'
+                  : reviewDue > 0
+                    ? `${reviewDue} phần kiến thức sắp quên · khoảng 3 phút`
+                    : 'Chưa có phần nào đến hạn ôn'
+              }
+              badge={reviewDue && reviewDue > 0 ? reviewDue : undefined}
+              muted={reviewDue === 0}
+            />
+            <EntryCard
+              href="/khoi-dong"
+              title="Khởi động hằng ngày"
+              // Chưa có câu nào nghĩa là người dùng chưa học gì để ôn lại: nói
+              // thẳng điều đó thay vì mời vào một màn trống.
+              subtitle={
+                warmUpCount === null
+                  ? 'Vài câu hỏi nhanh từ những gì bạn đã học'
+                  : warmUpCount > 0
+                    ? `${warmUpCount} câu hỏi nhanh · củng cố bài trước khi quên`
+                    : 'Học một bài để mở phần khởi động ngày mai'
+              }
+              muted={warmUpCount === 0}
+            />
+            <EntryCard
+              href="/nhap-bai"
+              title="Tạo bài học từ PDF/YouTube"
+              subtitle="Biến tài liệu của bạn thành một bài học"
+            />
+          </ul>
+          <HomeBannerCarousel slides={bannerSlides(banner)} />
+          {survey ? <InAppSurvey config={survey} /> : null}
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function ContinueCard({ course }: { course: Course }) {
+  const total = course.numberOfLesson ?? 0;
+  const done = course.numberOfLessonPassed ?? 0;
+  return (
+    <div className="rounded-xl border border-brand-200 bg-surface p-4">
+      <p className="text-xs font-bold tracking-wide text-brand-700 uppercase">
+        Tiếp tục học
+      </p>
+      <p className="mt-1 font-semibold text-ink">
+        {text(course.title) || 'Khoá học'}
+      </p>
+      {total ? (
+        <p className="mt-0.5 text-sm text-ink-muted">
+          {done}/{total} bài học
+        </p>
+      ) : null}
+      <Link
+        href={`/khoa-hoc/${encodeURIComponent(course._id)}`}
+        className="mt-3 inline-flex rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      >
+        Học tiếp →
+      </Link>
     </div>
   );
 }
@@ -230,7 +323,11 @@ function CourseSection({
       {courses.length === 0 ? (
         <Notice>{empty}</Notice>
       ) : (
-        <CourseGrid courses={courses} />
+        <div className="grid gap-3 sm:grid-cols-2">
+          {courses.map((course) => (
+            <CourseCard key={course._id} course={course} />
+          ))}
+        </div>
       )}
     </section>
   );

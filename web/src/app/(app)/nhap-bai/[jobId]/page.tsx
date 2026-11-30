@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { PAGE } from '@/components/ui-classes';
 
 import { JobProgress } from '@/components/import/job-progress';
 import { Notice } from '@/components/section';
@@ -25,7 +26,7 @@ export default async function ImportGeneratingPage({
       notFound();
     }
     return (
-      <div className="pt-5">
+      <div className={`${PAGE} pt-6 pb-10`}>
         <Notice>
           Không tải được tiến trình tạo bài.{' '}
           {error instanceof Error ? error.message : ''}
@@ -35,23 +36,25 @@ export default async function ImportGeneratingPage({
   }
 
   return (
-    <div className="pt-5">
-      <Link
-        href="/bai-cua-toi"
-        className="text-sm font-semibold text-brand-700 hover:underline"
-      >
-        ← Bài tôi tạo
-      </Link>
-      <h1 className="mt-3 text-2xl font-bold tracking-tight text-brand-900">
-        Đang tạo bài học
-      </h1>
-      {job.sourceLabel ? (
-        <p className="mt-1 truncate text-sm text-ink-muted">
-          {job.sourceType === 'pdf' ? 'PDF' : 'YouTube'} · {job.sourceLabel}
-        </p>
-      ) : null}
-      {/* key: một job khác (điều hướng giữa hai màn chờ) phải bắt đầu poll lại từ đầu. */}
-      <JobProgress key={job.id} initial={job} />
+    <div className={`${PAGE} pt-6 pb-10`}>
+      <div className="mx-auto max-w-3xl">
+        <Link
+          href="/bai-cua-toi"
+          className="text-xs font-semibold tracking-wide text-brand-700 uppercase hover:underline"
+        >
+          ← Bài tôi tạo
+        </Link>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-brand-900">
+          Đang tạo bài học
+        </h1>
+        {job.sourceLabel ? (
+          <p className="mt-1 truncate text-sm text-ink-muted">
+            {job.sourceType === 'pdf' ? 'PDF' : 'YouTube'} · {job.sourceLabel}
+          </p>
+        ) : null}
+        {/* key: một job khác (điều hướng giữa hai màn chờ) phải bắt đầu poll lại từ đầu. */}
+        <JobProgress key={job.id} initial={job} />
+      </div>
     </div>
   );
 }

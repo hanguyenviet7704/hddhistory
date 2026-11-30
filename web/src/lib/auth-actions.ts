@@ -1,14 +1,27 @@
 'use server';
 
+import { randomUUID } from 'node:crypto';
+
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { ApiError, request } from './api';
-import { clearSession, saveSession, type SessionUser } from './session';
-import { WEB_DEVICE } from './session-cookies';
+import {
+  clearSession,
+  getSessionUser,
+  saveSession,
+  type SessionUser,
+} from './session';
+import {
+  DEVICE_COOKIE,
+  DEVICE_MAX_AGE,
+  WEB_DEVICE,
+  sessionCookieOptions,
+} from './session-cookies';
 
 interface LoginResponse {
   token: { accessToken: string; refreshToken: string };
-  user: { _id: string; name?: string; email?: string };
+  user: { _id: string; name?: string; email?: string; anonymous?: boolean };
 }
 
 /** Đăng nhập rồi ghi phiên. */
@@ -55,13 +68,61 @@ export async function login(
   redirect('/');
 }
 
+/**
+ * Mã thiết bị của trình duyệt này cho phiên khách — tạo một lần rồi giữ trong
+ * cookie (xem `DEVICE_COOKIE`).
+ */
+async function browserDeviceId(): Promise<string> {
+  const jar = await cookies();
+  const existing = jar.get(DEVICE_COOKIE)?.value;
+  if (existing) return existing;
+  const id = `web-${randomUUID()}`;
+  jar.set(DEVICE_COOKIE, id, { ...sessionCookieOptions, maxAge: DEVICE_MAX_AGE });
+  return id;
+}
+
+/**
+ * Vào học không cần tài khoản: lặng lẽ tạo (hoặc lấy lại) phiên khách, như
+ * `loginAnonymousSilently` của app ở màn làm quen.
+ *
+ * Đã có phiên (khách hay thật) thì không làm gì — gọi lại nhiều lần vô hại.
+ * Trả về id người dùng của phiên.
+ */
+export async function loginAnonymously(name?: string): Promise<string> {
+  const current = await getSessionUser();
+  if (current) return current.id;
+
+  const deviceId = await browserDeviceId();
+  const data = await request<LoginResponse>('/api/v1/users/anonymous', {
+    method: 'POST',
+    anonymous: true,
+    body: {
+      device: { deviceId, deviceName: WEB_DEVICE.deviceName },
+      language: 'vi',
+      ...(name ? { name } : {}),
+    },
+  });
+  await saveSession(data.token.accessToken, data.token.refreshToken, {
+    id: data.user._id,
+    name: data.user.name && data.user.name !== 'Guest' ? data.user.name : '',
+    email: '',
+    anonymous: true,
+    deviceId,
+  });
+  return data.user._id;
+}
+
 export async function logout(): Promise<void> {
   // Báo API gỡ thiết bị "Web" khỏi tài khoản: AuthGuard kiểm tra thiết bị ở mỗi
   // request, nên token cũ (nếu bị lộ) cũng hết hiệu lực, và chỗ thiết bị được
   // trả lại. Lỗi ở đây không được chặn việc đăng xuất khỏi trình duyệt.
+  const user = await getSessionUser();
+  const device = user?.deviceId
+    ? { deviceId: user.deviceId, deviceName: WEB_DEVICE.deviceName }
+    : WEB_DEVICE;
   await request('/api/v1/users/logout', {
     method: 'POST',
-    body: { device: WEB_DEVICE },
+    body: { device },
   }).catch(() => undefined);
   await clearSession();
   redirect('/dang-nhap');

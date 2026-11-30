@@ -340,7 +340,7 @@ export function ChatRoom({
         role="log"
         aria-live="polite"
         aria-label="Tin nhắn trong phòng"
-        className="h-[60dvh] min-h-72 overflow-y-auto rounded-xl border border-hairline bg-surface p-3"
+        className="h-[calc(100dvh-20rem)] min-h-72 overflow-y-auto rounded-xl border border-hairline bg-surface p-3"
       >
         {hasOlder ? (
           <div className="mb-3 text-center">

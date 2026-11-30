@@ -20,6 +20,13 @@ export interface SessionUser {
   id: string;
   name: string;
   email: string;
+  /** Phiên khách tạo ở màn làm quen (`POST /users/anonymous`). */
+  anonymous?: boolean;
+  /**
+   * `deviceId` đã dùng khi đăng nhập. Làm mới token và đăng xuất phải gửi
+   * đúng id này; thiếu (phiên email cũ) nghĩa là `WEB_DEVICE`.
+   */
+  deviceId?: string;
 }
 
 export async function getAccessToken(): Promise<string | null> {
@@ -56,4 +63,29 @@ export async function saveSession(
 export async function clearSession(): Promise<void> {
   const jar = await cookies();
   for (const name of [ACCESS, REFRESH, USER]) jar.delete(name);
+}
+
+/**
+ * Id của khách đang đăng nhập, hoặc null nếu phiên là tài khoản thật.
+ *
+ * Đăng nhập bằng Google/Apple gửi id này (`anonymousUserId`) để API nâng cấp
+ * đúng khách đó tại chỗ — cùng `_id`, nên tiến độ, chuỗi ngày học… được giữ —
+ * giống `_anonymousUserIdForUpgrade` trong auth_bloc của app.
+ */
+export async function getAnonymousUserId(): Promise<string | null> {
+  const user = await getSessionUser();
+  return user?.anonymous && user.id ? user.id : null;
+}
+
+/** Sửa thông tin hiển thị của phiên (vd. tên vừa đặt ở màn làm quen). */
+export async function updateSessionUser(
+  patch: Partial<Omit<SessionUser, 'id'>>,
+): Promise<void> {
+  const user = await getSessionUser();
+  if (!user) return;
+  (await cookies()).set(
+    USER,
+    JSON.stringify({ ...user, ...patch }),
+    sessionCookieOptions,
+  );
 }

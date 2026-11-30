@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { PageHeader } from '@/components/page-header';
+import { PAGE } from '@/components/ui-classes';
 
 import { rowCard } from '@/components/account/link-classes';
 import { formatWeekRange } from '@/components/progress/format';
@@ -16,25 +18,24 @@ export default async function WeekRecapArchivePage({
   const archive = await getWeekRecapArchive(page).catch(() => null);
 
   return (
-    <div className="pt-5">
-      <Link
-        href="/tien-do"
-        className="text-sm font-semibold text-brand-700 hover:underline"
-      >
-        ← Tiến độ
-      </Link>
-      <h1 className="mt-2 text-2xl font-bold tracking-tight text-brand-900">
-        Sổ hành trình
-      </h1>
-      <p className="mt-1 text-sm text-ink-muted">Những tuần bạn đã đi qua</p>
+    <div className={`${PAGE} pt-6 pb-10`}>
+      <PageHeader
+        eyebrow={
+          <Link href="/tien-do" className="hover:underline">
+            ← Tiến độ
+          </Link>
+        }
+        title="Sổ hành trình"
+        description="Những tuần bạn đã đi qua"
+      />
 
-      <div className="mt-4">
+      <div className="mt-6">
         {archive === null ? (
           <Notice>Không tải được hành trình của bạn.</Notice>
         ) : archive.items.length === 0 ? (
           <Notice>Chưa có tuần nào trong sổ tay của bạn.</Notice>
         ) : (
-          <ul className="space-y-2">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {archive.items.map((week) => (
               <li key={week.id}>
                 <Link href={`/tien-do/tuan/${week.id}`} className={rowCard}>

@@ -1,7 +1,9 @@
 import Link from 'next/link';
 
-import { EntityTile } from '@/components/entity-tile';
+import { EntityTile, EraCard } from '@/components/entity-tile';
+import { PageHeader } from '@/components/page-header';
 import { SearchField } from '@/components/search-field';
+import { PAGE } from '@/components/ui-classes';
 import { ApiError } from '@/lib/api';
 import {
   ENTITY_TYPES,
@@ -12,16 +14,25 @@ import {
   type KgEntitySummary,
   type KgOverview,
 } from '@/lib/kg';
+import { getEras, type Era } from '@/lib/eras';
 import { getOverview, searchEntities } from '@/lib/knowledge-graph';
 
 type Params = { q?: string; loai?: string; 'thoi-ky'?: string };
+type RawParams = Params & { periodId?: string; type?: string };
 
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: Promise<Params>;
+  searchParams: Promise<RawParams>;
 }) {
-  const params = await searchParams;
+  // `?periodId=&type=` (tên của API, dùng ở các liên kết mới) là bí danh của
+  // `?thoi-ky=&loai=`; gom về một bộ để các chip giữ đúng tham số còn lại.
+  const raw = await searchParams;
+  const params: Params = {
+    q: raw.q,
+    loai: raw.loai ?? raw.type,
+    'thoi-ky': raw['thoi-ky'] ?? raw.periodId,
+  };
   const q = typeof params.q === 'string' ? params.q : '';
   // Tham số URL gõ tay được: loại lạ thì bỏ qua thay vì để API trả 400.
   const type = ENTITY_TYPES.find((t) => t === params.loai);
@@ -30,59 +41,128 @@ export default async function SearchPage({
   const browsing = Boolean(q.trim() || type || periodId);
 
   // Mục lục luôn tải (rẻ, cache 5 phút): cần cho chip thời kỳ ở cả hai chế độ.
-  const [overview, results] = await Promise.all([
+  const [overview, eras, results] = await Promise.all([
     getOverview().catch(() => null),
+    getEras().catch(() => [] as Era[]),
     browsing
       ? // Duyệt một thời kỳ/loại thì lấy trọn (trần 300 của API); tìm theo
         // chữ thì 50 kết quả đầu là đủ — kết quả xa hơn hiếm khi đúng ý.
         searchEntities(q, { type, periodId }, q.trim() ? 50 : 300).catch(
           (error: unknown) =>
-            error instanceof ApiError ? error : new ApiError(String(error), 0),
+            error instanceof ApiError ? error : new ApiError(String(error), 0)
         )
       : Promise.resolve(null),
   ]);
 
   const period = overview?.periods.find((p) => p.id === periodId);
+  const era = eras.find((e) => e.id === periodId);
 
   return (
-    <div className="pt-6">
-      <h1 className="text-2xl font-bold tracking-tight text-brand-900">
-        Tra cứu lịch sử
-      </h1>
-      <p className="mt-1 mb-5 text-sm text-ink-muted">
-        Gõ tên một nhân vật, sự kiện, triều đại hay địa danh — cả tên gọi khác
-        như &ldquo;Đức Thánh Trần&rdquo;. Không dấu vẫn ra.
-      </p>
-
-      <SearchField
-        initialQuery={q}
-        basePath="/tra-cuu"
-        label="Tìm nhân vật, sự kiện, địa danh"
-        placeholder="Tìm nhân vật, sự kiện, địa danh…"
+    <div className={`${PAGE} pt-6 pb-10`}>
+      <PageHeader
+        eyebrow="Đồ thị tri thức"
+        title="Tra cứu lịch sử"
+        description={
+          <>
+            Gõ tên một nhân vật, sự kiện, triều đại hay địa danh — cả tên gọi
+            khác như &ldquo;Đức Thánh Trần&rdquo;. Không dấu vẫn ra.
+          </>
+        }
       />
 
-      <TypeChips current={type} params={params} overview={overview} />
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-8">
+        <div className="min-w-0">
+          <SearchField
+            initialQuery={q}
+            basePath="/tra-cuu"
+            label="Tìm nhân vật, sự kiện, địa danh"
+            placeholder="Tìm nhân vật, sự kiện, địa danh…"
+          />
 
-      {!browsing ? (
-        overview ? (
-          <Overview overview={overview} />
-        ) : (
-          <Notice>
-            Không tải được đồ thị tri thức. Kiểm tra API và Neo4j đã chạy chưa.
-          </Notice>
-        )
-      ) : results instanceof Error ? (
-        <Notice>Không tải được dữ liệu. {results.message}</Notice>
-      ) : (
-        <Results
-          q={q}
-          results={results ?? []}
-          filterLabel={[period?.name, type ? TYPE_LABELS[type] : undefined]
-            .filter(Boolean)
-            .join(' · ')}
-        />
-      )}
+          <EraChips eras={eras} current={periodId} params={params} />
+          <TypeChips current={type} params={params} overview={overview} />
+
+          {!browsing ? (
+            overview ? (
+              <Overview overview={overview} />
+            ) : (
+              <Notice>
+                Không tải được đồ thị tri thức. Kiểm tra API và Neo4j đã chạy
+                chưa.
+              </Notice>
+            )
+          ) : results instanceof Error ? (
+            <Notice>Không tải được dữ liệu. {results.message}</Notice>
+          ) : (
+            <Results
+              q={q}
+              results={results ?? []}
+              filterLabel={[period?.name, type ? TYPE_LABELS[type] : undefined]
+                .filter(Boolean)
+                .join(' · ')}
+            />
+          )}
+        </div>
+
+        <aside className="min-w-0 space-y-4">
+          {era ? <EraCard era={era} /> : null}
+          {overview && browsing ? (
+            <div className="rounded-2xl border border-hairline bg-surface p-4 text-sm text-ink-muted">
+              Đồ thị đang có{' '}
+              <strong className="text-ink">{overview.totals.entities}</strong>{' '}
+              mục, nối với nhau bằng{' '}
+              <strong className="text-ink">{overview.totals.relations}</strong>{' '}
+              quan hệ.
+            </div>
+          ) : null}
+        </aside>
+      </div>
     </div>
+  );
+}
+
+/** Chip 12 thời kỳ — cuộn ngang bên trong dải trên màn hẹp. */
+function EraChips({
+  eras,
+  current,
+  params,
+}: {
+  eras: Era[];
+  current?: string;
+  params: Params;
+}) {
+  if (eras.length === 0) return null;
+  const chip = (active: boolean) =>
+    `inline-block rounded-full px-3 py-1.5 text-sm whitespace-nowrap transition ${
+      active
+        ? 'bg-brand font-semibold text-white'
+        : 'border border-hairline bg-surface text-ink hover:border-brand-200'
+    }`;
+  return (
+    <nav aria-label="Lọc theo thời kỳ" className="mt-4">
+      <ul className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]">
+        <li className="shrink-0">
+          <Link
+            href={hrefWith(params, 'thoi-ky')}
+            aria-current={!current ? 'page' : undefined}
+            className={chip(!current)}
+          >
+            Mọi thời kỳ
+          </Link>
+        </li>
+        {eras.map((era) => (
+          <li key={era.id} className="shrink-0">
+            <Link
+              href={hrefWith(params, 'thoi-ky', era.id)}
+              aria-current={current === era.id ? 'page' : undefined}
+              className={chip(current === era.id)}
+            >
+              {era.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
@@ -158,9 +238,8 @@ function Overview({ overview }: { overview: KgOverview }) {
   return (
     <>
       <p className="mt-6 text-sm text-ink-muted">
-        Đồ thị đang có{' '}
-        <strong className="text-ink">{totals.entities}</strong> nhân vật, sự
-        kiện, triều đại và địa danh, nối với nhau bằng{' '}
+        Đồ thị đang có <strong className="text-ink">{totals.entities}</strong>{' '}
+        nhân vật, sự kiện, triều đại và địa danh, nối với nhau bằng{' '}
         <strong className="text-ink">{totals.relations}</strong> quan hệ
         {totals.claims ? (
           <>
@@ -184,7 +263,7 @@ function Overview({ overview }: { overview: KgOverview }) {
             />
             <Link
               href={`/tra-cuu?thoi-ky=${encodeURIComponent(p.id)}`}
-              className="flex items-center gap-3 rounded-xl border border-hairline bg-surface px-4 py-3 transition hover:border-brand-200 hover:bg-brand-50"
+              className="flex items-center gap-3 rounded-2xl border border-hairline bg-surface px-4 py-3 transition hover:border-brand-200 hover:bg-brand-50"
             >
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold text-ink">{p.name}</span>
@@ -221,7 +300,9 @@ function Results({
     return (
       <Notice>
         {q.trim()
-          ? `Không tìm thấy gì khớp với “${q}”${filterLabel ? ` trong ${filterLabel}` : ''}. Thử một tên khác, hoặc bỏ bớt bộ lọc.`
+          ? `Không tìm thấy gì khớp với “${q}”${
+              filterLabel ? ` trong ${filterLabel}` : ''
+            }. Thử một tên khác, hoặc bỏ bớt bộ lọc.`
           : 'Chưa có mục nào trong phần này.'}
       </Notice>
     );
@@ -231,7 +312,7 @@ function Results({
       <p className="mt-6 mb-1 text-xs font-semibold tracking-wide text-ink-faint uppercase">
         {results.length} kết quả{filterLabel ? ` · ${filterLabel}` : ''}
       </p>
-      <ul className="divide-y divide-hairline rounded-xl border border-hairline bg-surface">
+      <ul className="divide-y divide-hairline rounded-2xl border border-hairline bg-surface">
         {results.map((entity) => (
           <EntityTile
             key={entity.id}
@@ -248,7 +329,7 @@ function Results({
 
 function Notice({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mt-6 rounded-xl border border-hairline bg-surface p-4 text-sm text-ink-muted">
+    <p className="mt-6 rounded-2xl border border-hairline bg-surface p-4 text-sm text-ink-muted">
       {children}
     </p>
   );

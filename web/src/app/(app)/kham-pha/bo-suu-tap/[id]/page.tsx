@@ -2,7 +2,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { CourseGrid } from '@/components/course-card';
+import { PageHeader } from '@/components/page-header';
 import { Notice } from '@/components/section';
+import { PAGE } from '@/components/ui-classes';
 import { getExplore, text } from '@/lib/content';
 
 /**
@@ -30,17 +32,20 @@ export default async function CollectionPage({
   if (sections && !collection) notFound();
 
   return (
-    <div className="pt-5">
-      <Link
-        href="/kham-pha"
-        className="text-sm font-semibold text-brand-700 hover:underline"
-      >
-        ← Khám phá
-      </Link>
-
-      <h1 className="mt-3 text-2xl font-bold tracking-tight text-brand-900">
-        {text(collection?.title) || 'Bộ sưu tập'}
-      </h1>
+    <div className={`${PAGE} pt-6 pb-10`}>
+      <PageHeader
+        eyebrow={
+          <Link href="/kham-pha" className="hover:underline">
+            ← Khám phá · Bộ sưu tập
+          </Link>
+        }
+        title={text(collection?.title) || 'Bộ sưu tập'}
+        description={
+          collection?.courses?.length
+            ? `${collection.courses.length} khoá học`
+            : undefined
+        }
+      />
 
       <div className="mt-5">
         {!collection ? (
@@ -48,7 +53,7 @@ export default async function CollectionPage({
         ) : (collection.courses ?? []).length === 0 ? (
           <Notice>Bộ sưu tập này chưa có khoá học nào.</Notice>
         ) : (
-          <CourseGrid courses={collection.courses ?? []} />
+          <CourseGrid courses={collection.courses ?? []} wide />
         )}
       </div>
     </div>

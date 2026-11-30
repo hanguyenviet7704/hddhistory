@@ -6,9 +6,10 @@
  */
 import 'server-only';
 
+import { API_BASE_URL } from './api-base';
 import { getAccessToken } from './session';
 
-const BASE_URL = process.env.API_BASE_URL ?? 'http://localhost:4098';
+const BASE_URL = API_BASE_URL;
 
 /** Bao ngoài phần `data` mà ResponseInterceptor của NestJS thêm vào. */
 interface BaseResponse<T> {

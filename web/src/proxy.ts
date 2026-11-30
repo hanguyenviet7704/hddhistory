@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
+import { API_BASE_URL } from '@/lib/api-base';
 import {
   ACCESS_COOKIE,
   REFRESH_COOKIE,
@@ -8,7 +9,7 @@ import {
   sessionCookieOptions,
 } from '@/lib/session-cookies';
 
-const BASE_URL = process.env.API_BASE_URL ?? 'http://localhost:4000';
+const BASE_URL = API_BASE_URL;
 
 /** Làm mới khi token còn dưới một ngày — access token của API sống 7 ngày. */
 const REFRESH_BEFORE_SECONDS = 60 * 60 * 24;
@@ -53,8 +54,13 @@ export async function proxy(request: NextRequest) {
   }
 
   let userId: string | undefined;
+  // Phiên khách đăng nhập bằng mã thiết bị riêng của trình duyệt; làm mới
+  // phải gửi lại đúng mã đó, không thì API báo thiết bị không khớp.
+  let deviceId: string | undefined;
   try {
-    userId = (JSON.parse(rawUser) as { id?: string }).id;
+    const parsed = JSON.parse(rawUser) as { id?: string; deviceId?: string };
+    userId = parsed.id;
+    deviceId = parsed.deviceId;
   } catch {
     return NextResponse.next();
   }
@@ -67,7 +73,12 @@ export async function proxy(request: NextRequest) {
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', lang: 'vi' },
-        body: JSON.stringify({ refreshToken: refresh, device: WEB_DEVICE }),
+        body: JSON.stringify({
+          refreshToken: refresh,
+          device: deviceId
+            ? { deviceId, deviceName: WEB_DEVICE.deviceName }
+            : WEB_DEVICE,
+        }),
         cache: 'no-store',
       },
     );
@@ -98,9 +109,9 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Bỏ qua tài nguyên tĩnh và trang đăng nhập/đăng xuất: chúng không gọi API
-  // bằng token nên không có gì để làm mới.
+  // Bỏ qua tài nguyên tĩnh, trang đăng nhập/đăng xuất và màn làm quen
+  // (`bat-dau`): chúng không gọi API bằng token nên không có gì để làm mới.
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|fonts/|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$|dang-nhap|dang-xuat).*)',
+    '/((?!_next/static|_next/image|favicon.ico|fonts/|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$|dang-nhap|dang-xuat|bat-dau).*)',
   ],
 };

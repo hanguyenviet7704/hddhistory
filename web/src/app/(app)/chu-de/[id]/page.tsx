@@ -1,9 +1,11 @@
 import Link from 'next/link';
 
 import { CourseGrid } from '@/components/course-card';
+import { PageHeader } from '@/components/page-header';
 import { Notice } from '@/components/section';
-import { request, type PageBreak } from '@/lib/api';
-import { text, type Course } from '@/lib/content';
+import { buttonClass, PAGE } from '@/components/ui-classes';
+import { getCoursesByCategory, text } from '@/lib/content';
+import { getEras, type Era } from '@/lib/eras';
 import { getCategoryList } from '@/lib/learning';
 
 export default async function CategoryPage({
@@ -15,41 +17,45 @@ export default async function CategoryPage({
 
   // API không có endpoint lấy một chủ đề theo id, nên tìm trong danh sách —
   // danh sách chỉ vài chục bản ghi nên rẻ hơn là thêm một route mới ở server.
-  const [categories, courses] = await Promise.all([
+  const [categories, courses, eras] = await Promise.all([
     getCategoryList().then((page) => page.items, () => []),
-    // `categoryIds` (số nhiều, kiểu mảng) mới là tham số API nhận — tôi đã
-    // thử `categoryId` số ít và nó bị BỎ QUA lặng lẽ, trả về toàn bộ khoá học
-    // thay vì báo lỗi. Xem `GetListCourseDto` phía API.
-    request<PageBreak<Course>>(
-      `/api/v1/courses?categoryIds=${encodeURIComponent(id)}&page=1&take=30&orderBy=createdAt&order=desc`,
-    ).then((page) => page.items, () => null),
+    getCoursesByCategory(id).then(
+      (page) => page.items,
+      () => null,
+    ),
+    getEras().catch(() => [] as Era[]),
   ]);
 
   const category = categories.find((item) => item._id === id);
+  // Chủ đề gắn với một thời kỳ thì dẫn sang trang thời kỳ đó.
+  const era = eras.find((item) => item.categoryId === id) ?? null;
 
   return (
-    <div className="pt-5">
-      <Link
-        href="/kham-pha"
-        className="text-sm font-semibold text-brand-700 hover:underline"
-      >
-        ← Khám phá
-      </Link>
+    <div className={`${PAGE} pt-6 pb-10`}>
+      <PageHeader
+        eyebrow={
+          <Link href="/kham-pha" className="hover:underline">
+            ← Khám phá · Chủ đề
+          </Link>
+        }
+        title={text(category?.title) || 'Chủ đề'}
+        description={text(category?.description) || undefined}
+        actions={
+          era ? (
+            <Link href={`/thoi-ky/${era.slug}`} className={buttonClass.secondary}>
+              Thời kỳ {era.name} · {era.start} – {era.end}
+            </Link>
+          ) : undefined
+        }
+      />
 
-      <h1 className="mt-3 text-2xl font-bold tracking-tight text-brand-900">
-        {text(category?.title) || 'Chủ đề'}
-      </h1>
-      {text(category?.description) ? (
-        <p className="mt-2 text-ink-muted">{text(category?.description)}</p>
-      ) : null}
-
-      <div className="mt-5">
+      <div className="mt-6">
         {courses === null ? (
           <Notice>Không tải được khoá học của chủ đề này.</Notice>
         ) : courses.length === 0 ? (
           <Notice>Chủ đề này chưa có khoá học nào.</Notice>
         ) : (
-          <CourseGrid courses={courses} />
+          <CourseGrid courses={courses} wide />
         )}
       </div>
     </div>
