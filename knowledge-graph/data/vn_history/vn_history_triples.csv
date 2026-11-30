@@ -162,9 +162,8 @@ phong_trao_dong_du,Phong trào Đông Du,preceded,preceded,viet_nam_quang_phuc_h
 dong_kinh_nghia_thuc,Đông Kinh Nghĩa Thục,contemporary_with,contemporary_with,phong_trao_dong_du,Phong trào Đông Du
 dang_cong_san_vn,Đảng Cộng sản Việt Nam,led,led,xo_viet_nghe_tinh,Xô viết Nghệ Tĩnh
 le_duan,Lê Duẩn,led,led,khang_chien_chong_my,Kháng chiến chống Mỹ
-su_kien_vinh_bac_bo,Sự kiện Vịnh Bắc Bộ,preceded,preceded,khang_chien_chong_my,Kháng chiến chống Mỹ
+su_kien_vinh_bac_bo,Sự kiện Vịnh Bắc Bộ,part_of,part_of,khang_chien_chong_my,Kháng chiến chống Mỹ
 tong_tien_cong_tet_mau_than_1968,Tổng tiến công và nổi dậy Tết Mậu Thân,part_of,part_of,khang_chien_chong_my,Kháng chiến chống Mỹ
-vo_nguyen_giap,Võ Nguyên Giáp,led,led,dien_bien_phu_tren_khong,Chiến dịch Điện Biên Phủ trên không
 dien_bien_phu_tren_khong,Chiến dịch Điện Biên Phủ trên không,part_of,part_of,khang_chien_chong_my,Kháng chiến chống Mỹ
 dien_bien_phu_tren_khong,Chiến dịch Điện Biên Phủ trên không,resulted_in,resulted_in,hiep_dinh_paris_1973,Hiệp định Paris
 gia_nhap_lhq_1977,Việt Nam gia nhập Liên Hợp Quốc,followed,followed,giai_phong_mien_nam_1975,"Giải phóng miền Nam, thống nhất đất nước"
@@ -680,6 +679,178 @@ trung_quang_de,Trùng Quang Đế (Trần Quý Khoáng),opposed,opposed,nha_minh
 luu_vinh_phuc,Lưu Vĩnh Phúc,served,served,nha_nguyen,Nhà Nguyễn
 cao_thang,Cao Thắng,served,served,phan_dinh_phung,Phan Đình Phùng
 nguyen_huu_canh,Nguyễn Hữu Cảnh,defeated,defeated,chiem_thanh,Chiêm Thành (Champa)
+lac_long_quan,Lạc Long Quân,participated_in,participated_in,truyen_thuyet_con_rong_chau_tien,Truyền thuyết Lạc Long Quân – Âu Cơ (Con Rồng cháu Tiên)
+au_co,Âu Cơ,participated_in,participated_in,truyen_thuyet_con_rong_chau_tien,Truyền thuyết Lạc Long Quân – Âu Cơ (Con Rồng cháu Tiên)
+truyen_thuyet_con_rong_chau_tien,Truyền thuyết Lạc Long Quân – Âu Cơ (Con Rồng cháu Tiên),led_to,led_to,lap_nuoc_van_lang,Hùng Vương lập nước Văn Lang
+hung_vuong,Hùng Vương,led,led,lap_nuoc_van_lang,Hùng Vương lập nước Văn Lang
+lap_nuoc_van_lang,Hùng Vương lập nước Văn Lang,resulted_in,resulted_in,van_lang,Nước Văn Lang
+an_duong_vuong,An Dương Vương (Thục Phán),led,led,khang_chien_chong_tan,Kháng chiến chống quân Tần
+khang_chien_chong_tan,Kháng chiến chống quân Tần,led_to,led_to,lap_nuoc_au_lac,Thục Phán lập nước Âu Lạc
+an_duong_vuong,An Dương Vương (Thục Phán),led,led,lap_nuoc_au_lac,Thục Phán lập nước Âu Lạc
+lap_nuoc_au_lac,Thục Phán lập nước Âu Lạc,resulted_in,resulted_in,au_lac,Nước Âu Lạc
+an_duong_vuong,An Dương Vương (Thục Phán),led,led,xay_thanh_co_loa,An Dương Vương xây thành Cổ Loa
+xay_thanh_co_loa,An Dương Vương xây thành Cổ Loa,occurred_at,occurred_at,thanh_co_loa,Thành Cổ Loa
+trieu_da,Triệu Đà,led,led,mat_nuoc_au_lac,Nước Âu Lạc rơi vào tay Triệu Đà
+nam_viet,Nước Nam Việt,participated_in,participated_in,mat_nuoc_au_lac,Nước Âu Lạc rơi vào tay Triệu Đà
+an_duong_vuong,An Dương Vương (Thục Phán),participated_in,participated_in,mat_nuoc_au_lac,Nước Âu Lạc rơi vào tay Triệu Đà
+trong_thuy,Trọng Thủy,participated_in,participated_in,mat_nuoc_au_lac,Nước Âu Lạc rơi vào tay Triệu Đà
+my_chau,Mỵ Châu,participated_in,participated_in,mat_nuoc_au_lac,Nước Âu Lạc rơi vào tay Triệu Đà
+mat_nuoc_au_lac,Nước Âu Lạc rơi vào tay Triệu Đà,occurred_at,occurred_at,thanh_co_loa,Thành Cổ Loa
+mat_nuoc_au_lac,Nước Âu Lạc rơi vào tay Triệu Đà,ended,ended,au_lac,Nước Âu Lạc
+ly_nam_de,Lý Nam Đế (Lý Bí),led,led,khoi_nghia_ly_bi,Khởi nghĩa Lý Bí và nước Vạn Xuân
+khoi_nghia_ly_bi,Khởi nghĩa Lý Bí và nước Vạn Xuân,opposed,opposed,nha_luong,Nhà Lương (Trung Quốc)
+khoi_nghia_ly_bi,Khởi nghĩa Lý Bí và nước Vạn Xuân,resulted_in,resulted_in,van_xuan,Nước Vạn Xuân
+trieu_quang_phuc,Triệu Quang Phục,led,led,khang_chien_da_trach,Kháng chiến ở đầm Dạ Trạch
+khang_chien_da_trach,Kháng chiến ở đầm Dạ Trạch,opposed,opposed,nha_luong,Nhà Lương (Trung Quốc)
+khang_chien_da_trach,Kháng chiến ở đầm Dạ Trạch,followed,followed,khoi_nghia_ly_bi,Khởi nghĩa Lý Bí và nước Vạn Xuân
+phung_hung,Phùng Hưng (Bố Cái Đại Vương),led,led,khoi_nghia_phung_hung,Khởi nghĩa Phùng Hưng
+khoi_nghia_phung_hung,Khởi nghĩa Phùng Hưng,opposed,opposed,nha_duong,Nhà Đường (Trung Quốc)
+khoi_nghia_phung_hung,Khởi nghĩa Phùng Hưng,occurred_at,occurred_at,thang_long,Thăng Long
+khuc_thua_du,Khúc Thừa Dụ,led,led,khuc_thua_du_gianh_quyen_tu_chu,Khúc Thừa Dụ giành quyền tự chủ
+khuc_hao,Khúc Hạo,participated_in,participated_in,khuc_thua_du_gianh_quyen_tu_chu,Khúc Thừa Dụ giành quyền tự chủ
+khuc_thua_du_gianh_quyen_tu_chu,Khúc Thừa Dụ giành quyền tự chủ,opposed,opposed,nha_duong,Nhà Đường (Trung Quốc)
+khuc_thua_du_gianh_quyen_tu_chu,Khúc Thừa Dụ giành quyền tự chủ,occurred_at,occurred_at,thang_long,Thăng Long
+duong_dinh_nghe,Dương Đình Nghệ,led,led,duong_dinh_nghe_danh_nam_han,Dương Đình Nghệ đánh đuổi quân Nam Hán
+duong_dinh_nghe_danh_nam_han,Dương Đình Nghệ đánh đuổi quân Nam Hán,opposed,opposed,nam_han,Nước Nam Hán
+duong_dinh_nghe_danh_nam_han,Dương Đình Nghệ đánh đuổi quân Nam Hán,occurred_at,occurred_at,thang_long,Thăng Long
+ngo_quyen,Ngô Quyền,led,led,ngo_quyen_xung_vuong,"Ngô Quyền xưng vương, đóng đô ở Cổ Loa"
+ngo_quyen_xung_vuong,"Ngô Quyền xưng vương, đóng đô ở Cổ Loa",resulted_in,resulted_in,nha_ngo,Nhà Ngô
+ngo_quyen_xung_vuong,"Ngô Quyền xưng vương, đóng đô ở Cổ Loa",occurred_at,occurred_at,thanh_co_loa,Thành Cổ Loa
+ngo_quyen_xung_vuong,"Ngô Quyền xưng vương, đóng đô ở Cổ Loa",followed,followed,tran_bach_dang_938,Trận Bạch Đằng năm 938
+dinh_bo_linh,Đinh Bộ Lĩnh,led,led,dinh_bo_linh_len_ngoi,"Đinh Bộ Lĩnh lên ngôi, đặt quốc hiệu Đại Cồ Việt"
+dinh_bo_linh_len_ngoi,"Đinh Bộ Lĩnh lên ngôi, đặt quốc hiệu Đại Cồ Việt",resulted_in,resulted_in,nha_dinh,Nhà Đinh
+dinh_bo_linh_len_ngoi,"Đinh Bộ Lĩnh lên ngôi, đặt quốc hiệu Đại Cồ Việt",resulted_in,resulted_in,dai_co_viet,Quốc hiệu Đại Cồ Việt
+dinh_bo_linh_len_ngoi,"Đinh Bộ Lĩnh lên ngôi, đặt quốc hiệu Đại Cồ Việt",occurred_at,occurred_at,hoa_lu,Hoa Lư
+dinh_bo_linh_len_ngoi,"Đinh Bộ Lĩnh lên ngôi, đặt quốc hiệu Đại Cồ Việt",followed,followed,loan_12_su_quan,Loạn 12 sứ quân
+le_dai_hanh,Lê Đại Hành (Lê Hoàn),led,led,le_hoan_len_ngoi,"Lê Hoàn lên ngôi, lập nhà Tiền Lê"
+duong_van_nga,Dương Vân Nga (Đại Thắng Minh Hoàng hậu),participated_in,participated_in,le_hoan_len_ngoi,"Lê Hoàn lên ngôi, lập nhà Tiền Lê"
+le_hoan_len_ngoi,"Lê Hoàn lên ngôi, lập nhà Tiền Lê",resulted_in,resulted_in,nha_tien_le,Nhà Tiền Lê
+le_hoan_len_ngoi,"Lê Hoàn lên ngôi, lập nhà Tiền Lê",occurred_at,occurred_at,hoa_lu,Hoa Lư
+le_dai_hanh,Lê Đại Hành (Lê Hoàn),led,led,le_hoan_danh_chiem_thanh,Lê Hoàn đánh Chiêm Thành
+le_hoan_danh_chiem_thanh,Lê Hoàn đánh Chiêm Thành,opposed,opposed,chiem_thanh,Chiêm Thành (Champa)
+ly_thai_to,Lý Thái Tổ (Lý Công Uẩn),led,led,ly_cong_uan_len_ngoi,"Lý Công Uẩn lên ngôi, lập nhà Lý"
+van_hanh,Thiền sư Vạn Hạnh,participated_in,participated_in,ly_cong_uan_len_ngoi,"Lý Công Uẩn lên ngôi, lập nhà Lý"
+ly_cong_uan_len_ngoi,"Lý Công Uẩn lên ngôi, lập nhà Lý",resulted_in,resulted_in,nha_ly,Nhà Lý
+ly_cong_uan_len_ngoi,"Lý Công Uẩn lên ngôi, lập nhà Lý",ended,ended,nha_tien_le,Nhà Tiền Lê
+ly_thai_to,Lý Thái Tổ (Lý Công Uẩn),led,led,doi_do_thang_long,Dời đô từ Hoa Lư ra Thăng Long
+doi_do_thang_long,Dời đô từ Hoa Lư ra Thăng Long,occurred_at,occurred_at,thang_long,Thăng Long
+doi_do_thang_long,Dời đô từ Hoa Lư ra Thăng Long,followed,followed,ly_cong_uan_len_ngoi,"Lý Công Uẩn lên ngôi, lập nhà Lý"
+ly_thai_tong,Lý Thái Tông,led,led,ban_hanh_hinh_thu,Ban hành bộ Hình thư
+nha_ly,Nhà Lý,initiated,initiated,ban_hanh_hinh_thu,Ban hành bộ Hình thư
+ly_thanh_tong,Lý Thánh Tông,led,led,ly_danh_chiem_thanh_1069,Nhà Lý đánh Chiêm Thành năm 1069
+ly_thuong_kiet,Lý Thường Kiệt,participated_in,participated_in,ly_danh_chiem_thanh_1069,Nhà Lý đánh Chiêm Thành năm 1069
+ly_danh_chiem_thanh_1069,Nhà Lý đánh Chiêm Thành năm 1069,opposed,opposed,chiem_thanh,Chiêm Thành (Champa)
+ly_nhan_tong,Lý Nhân Tông,led,led,khoa_thi_dau_tien_1075,Khoa thi Nho học đầu tiên
+nha_ly,Nhà Lý,initiated,initiated,khoa_thi_dau_tien_1075,Khoa thi Nho học đầu tiên
+khoa_thi_dau_tien_1075,Khoa thi Nho học đầu tiên,occurred_at,occurred_at,thang_long,Thăng Long
+le_loi,Lê Lợi,led,led,le_loi_len_ngoi,"Lê Lợi lên ngôi, lập nhà Lê sơ"
+le_loi_len_ngoi,"Lê Lợi lên ngôi, lập nhà Lê sơ",resulted_in,resulted_in,nha_le_so,Nhà Lê sơ
+le_loi_len_ngoi,"Lê Lợi lên ngôi, lập nhà Lê sơ",occurred_at,occurred_at,thang_long,Thăng Long
+le_loi_len_ngoi,"Lê Lợi lên ngôi, lập nhà Lê sơ",followed,followed,hoi_the_dong_quan,Hội thề Đông Quan
+nguyen_trai,Nguyễn Trãi,participated_in,participated_in,le_loi_len_ngoi,"Lê Lợi lên ngôi, lập nhà Lê sơ"
+le_thai_tong,Lê Thái Tông,participated_in,participated_in,vu_an_le_chi_vien,Vụ án Lệ Chi Viên
+nguyen_trai,Nguyễn Trãi,participated_in,participated_in,vu_an_le_chi_vien,Vụ án Lệ Chi Viên
+le_thanh_tong,Lê Thánh Tông,led,led,cai_cach_le_thanh_tong,Cải cách hành chính của Lê Thánh Tông
+nha_le_so,Nhà Lê sơ,initiated,initiated,cai_cach_le_thanh_tong,Cải cách hành chính của Lê Thánh Tông
+le_thanh_tong,Lê Thánh Tông,led,led,le_thanh_tong_danh_chiem_thanh_1471,Lê Thánh Tông đánh Chiêm Thành năm 1471
+le_thanh_tong_danh_chiem_thanh_1471,Lê Thánh Tông đánh Chiêm Thành năm 1471,opposed,opposed,chiem_thanh,Chiêm Thành (Champa)
+le_thanh_tong_danh_chiem_thanh_1471,Lê Thánh Tông đánh Chiêm Thành năm 1471,led_to,led_to,cai_cach_le_thanh_tong,Cải cách hành chính của Lê Thánh Tông
+le_thanh_tong,Lê Thánh Tông,led,led,dung_bia_tien_si,Dựng bia Tiến sĩ ở Văn Miếu
+dung_bia_tien_si,Dựng bia Tiến sĩ ở Văn Miếu,part_of,part_of,van_mieu,Văn Miếu – Quốc Tử Giám
+mac_dang_dung,Mạc Đăng Dung,led,led,mac_dang_dung_lap_nha_mac,Mạc Đăng Dung lập nhà Mạc
+mac_dang_dung_lap_nha_mac,Mạc Đăng Dung lập nhà Mạc,resulted_in,resulted_in,nha_mac,Nhà Mạc
+mac_dang_dung_lap_nha_mac,Mạc Đăng Dung lập nhà Mạc,ended,ended,nha_le_so,Nhà Lê sơ
+mac_dang_dung_lap_nha_mac,Mạc Đăng Dung lập nhà Mạc,occurred_at,occurred_at,thang_long,Thăng Long
+nha_mac,Nhà Mạc,participated_in,participated_in,chien_tranh_nam_bac_trieu,Chiến tranh Nam – Bắc triều
+le_trung_hung,Nhà Lê Trung hưng,participated_in,participated_in,chien_tranh_nam_bac_trieu,Chiến tranh Nam – Bắc triều
+nguyen_kim,Nguyễn Kim,participated_in,participated_in,chien_tranh_nam_bac_trieu,Chiến tranh Nam – Bắc triều
+trinh_kiem,Trịnh Kiểm,participated_in,participated_in,chien_tranh_nam_bac_trieu,Chiến tranh Nam – Bắc triều
+chien_tranh_nam_bac_trieu,Chiến tranh Nam – Bắc triều,occurred_at,occurred_at,thanh_hoa,Thanh Hóa
+chien_tranh_nam_bac_trieu,Chiến tranh Nam – Bắc triều,occurred_at,occurred_at,thang_long,Thăng Long
+nguyen_hoang,Nguyễn Hoàng,led,led,nguyen_hoang_vao_thuan_hoa,Nguyễn Hoàng vào trấn thủ Thuận Hóa
+nguyen_hoang_vao_thuan_hoa,Nguyễn Hoàng vào trấn thủ Thuận Hóa,resulted_in,resulted_in,chua_nguyen,Chúa Nguyễn (Đàng Trong)
+nguyen_hoang_vao_thuan_hoa,Nguyễn Hoàng vào trấn thủ Thuận Hóa,occurred_at,occurred_at,hue,Huế
+nguyen_hoang_vao_thuan_hoa,Nguyễn Hoàng vào trấn thủ Thuận Hóa,led_to,led_to,chien_tranh_trinh_nguyen,Chiến tranh Trịnh – Nguyễn
+nguyen_huu_canh,Nguyễn Hữu Cảnh,led,led,lap_phu_gia_dinh,"Nguyễn Hữu Cảnh kinh lý, lập phủ Gia Định"
+lap_phu_gia_dinh,"Nguyễn Hữu Cảnh kinh lý, lập phủ Gia Định",occurred_at,occurred_at,sai_gon,Sài Gòn – Gia Định
+lap_phu_gia_dinh,"Nguyễn Hữu Cảnh kinh lý, lập phủ Gia Định",part_of,part_of,nam_tien,Công cuộc Nam tiến
+chua_nguyen,Chúa Nguyễn (Đàng Trong),initiated,initiated,lap_phu_gia_dinh,"Nguyễn Hữu Cảnh kinh lý, lập phủ Gia Định"
+nguyen_lu,Nguyễn Lữ,participated_in,participated_in,tay_son_lat_do_chua_nguyen,Tây Sơn lật đổ chính quyền chúa Nguyễn
+nguyen_hue,Nguyễn Huệ (Quang Trung),participated_in,participated_in,tay_son_lat_do_chua_nguyen,Tây Sơn lật đổ chính quyền chúa Nguyễn
+nguyen_phuc_thuan,Nguyễn Phúc Thuần,participated_in,participated_in,tay_son_lat_do_chua_nguyen,Tây Sơn lật đổ chính quyền chúa Nguyễn
+tay_son_lat_do_chua_nguyen,Tây Sơn lật đổ chính quyền chúa Nguyễn,part_of,part_of,khoi_nghia_tay_son,Khởi nghĩa Tây Sơn
+tay_son_lat_do_chua_nguyen,Tây Sơn lật đổ chính quyền chúa Nguyễn,ended,ended,chua_nguyen,Chúa Nguyễn (Đàng Trong)
+tay_son_lat_do_chua_nguyen,Tây Sơn lật đổ chính quyền chúa Nguyễn,occurred_at,occurred_at,sai_gon,Sài Gòn – Gia Định
+nguyen_hue,Nguyễn Huệ (Quang Trung),led,led,tay_son_lat_do_chua_trinh,Nguyễn Huệ ra Bắc lật đổ chúa Trịnh
+tay_son_lat_do_chua_trinh,Nguyễn Huệ ra Bắc lật đổ chúa Trịnh,part_of,part_of,khoi_nghia_tay_son,Khởi nghĩa Tây Sơn
+tay_son_lat_do_chua_trinh,Nguyễn Huệ ra Bắc lật đổ chúa Trịnh,ended,ended,chua_trinh,Chúa Trịnh (Đàng Ngoài)
+tay_son_lat_do_chua_trinh,Nguyễn Huệ ra Bắc lật đổ chúa Trịnh,occurred_at,occurred_at,thang_long,Thăng Long
+le_hien_tong,Lê Hiển Tông,participated_in,participated_in,tay_son_lat_do_chua_trinh,Nguyễn Huệ ra Bắc lật đổ chúa Trịnh
+nguyen_hue,Nguyễn Huệ (Quang Trung),led,led,quang_trung_len_ngoi,Nguyễn Huệ lên ngôi hoàng đế (Quang Trung)
+quang_trung_len_ngoi,Nguyễn Huệ lên ngôi hoàng đế (Quang Trung),occurred_at,occurred_at,hue,Huế
+quang_trung_len_ngoi,Nguyễn Huệ lên ngôi hoàng đế (Quang Trung),led_to,led_to,tran_ngoc_hoi_dong_da,Trận Ngọc Hồi – Đống Đa
+gia_long,Gia Long (Nguyễn Ánh),led,led,gia_long_len_ngoi,"Nguyễn Ánh lên ngôi, lập nhà Nguyễn"
+gia_long_len_ngoi,"Nguyễn Ánh lên ngôi, lập nhà Nguyễn",resulted_in,resulted_in,nha_nguyen,Nhà Nguyễn
+gia_long_len_ngoi,"Nguyễn Ánh lên ngôi, lập nhà Nguyễn",occurred_at,occurred_at,hue,Huế
+gia_long_len_ngoi,"Nguyễn Ánh lên ngôi, lập nhà Nguyễn",followed,followed,khoi_nghia_tay_son,Khởi nghĩa Tây Sơn
+gia_long_len_ngoi,"Nguyễn Ánh lên ngôi, lập nhà Nguyễn",led_to,led_to,quoc_hieu_viet_nam,Quốc hiệu Việt Nam
+gia_long,Gia Long (Nguyễn Ánh),led,led,xay_kinh_thanh_hue,Xây dựng Kinh thành Huế
+minh_menh,Minh Mạng,participated_in,participated_in,xay_kinh_thanh_hue,Xây dựng Kinh thành Huế
+xay_kinh_thanh_hue,Xây dựng Kinh thành Huế,occurred_at,occurred_at,hue,Huế
+minh_menh,Minh Mạng,led,led,cai_cach_minh_mang,Cải cách hành chính của Minh Mạng
+cai_cach_minh_mang,Cải cách hành chính của Minh Mạng,resulted_in,resulted_in,ha_noi,Hà Nội
+khoi_nghia_phan_ba_vanh,Khởi nghĩa Phan Bá Vành,opposed,opposed,nha_nguyen,Nhà Nguyễn
+khoi_nghia_phan_ba_vanh,Khởi nghĩa Phan Bá Vành,occurred_at,occurred_at,nam_dinh,Nam Định
+khoi_nghia_nong_van_van,Khởi nghĩa Nông Văn Vân,opposed,opposed,minh_menh,Minh Mạng
+khoi_nghia_nong_van_van,Khởi nghĩa Nông Văn Vân,occurred_at,occurred_at,cao_bang,Cao Bằng
+khoi_nghia_cao_ba_quat,Khởi nghĩa Cao Bá Quát,opposed,opposed,tu_duc,Tự Đức
+khoi_nghia_cao_ba_quat,Khởi nghĩa Cao Bá Quát,occurred_at,occurred_at,ha_noi,Hà Nội
+quan_doi_nhan_dan_viet_nam,Quân đội Nhân dân Việt Nam,participated_in,participated_in,dien_bien_phu_tren_khong,Chiến dịch Điện Biên Phủ trên không
+hoa_uoc_giap_tuat_1874,Hòa ước Giáp Tuất,followed,followed,hoa_uoc_nham_tuat_1862,Hòa ước Nhâm Tuất
+hoa_uoc_giap_tuat_1874,Hòa ước Giáp Tuất,led_to,led_to,hoa_uoc_quy_mui_1883,Hòa ước Quý Mùi
+hoa_uoc_quy_mui_1883,Hòa ước Quý Mùi,followed,followed,hoa_uoc_giap_tuat_1874,Hòa ước Giáp Tuất
+hoa_uoc_quy_mui_1883,Hòa ước Quý Mùi,imposed_on,imposed_on,nha_nguyen,Nhà Nguyễn
+phap,Pháp,participated_in,participated_in,hoa_uoc_quy_mui_1883,Hòa ước Quý Mùi
+jules_harmand,Jules Harmand,participated_in,participated_in,hoa_uoc_quy_mui_1883,Hòa ước Quý Mùi
+jules_harmand,Jules Harmand,served,served,phap,Pháp
+hoa_uoc_quy_mui_1883,Hòa ước Quý Mùi,followed,followed,tran_cau_giay_1883,Trận Cầu Giấy năm 1883
+tran_cau_giay_1883,Trận Cầu Giấy năm 1883,led_to,led_to,hoa_uoc_quy_mui_1883,Hòa ước Quý Mùi
+hoa_uoc_patenotre_1884,Hòa ước Patenôtre,followed,followed,hoa_uoc_quy_mui_1883,Hòa ước Quý Mùi
+hoa_uoc_quy_mui_1883,Hòa ước Quý Mùi,led_to,led_to,hoa_uoc_patenotre_1884,Hòa ước Patenôtre
+tran_cau_giay_1883,Trận Cầu Giấy năm 1883,followed,followed,tran_cau_giay_1873,Trận Cầu Giấy năm 1873
+luu_vinh_phuc,Lưu Vĩnh Phúc,led,led,tran_cau_giay_1883,Trận Cầu Giấy năm 1883
+quan_co_den,Quân Cờ Đen,participated_in,participated_in,tran_cau_giay_1883,Trận Cầu Giấy năm 1883
+phap,Pháp,participated_in,participated_in,tran_cau_giay_1883,Trận Cầu Giấy năm 1883
+tran_cau_giay_1883,Trận Cầu Giấy năm 1883,occurred_at,occurred_at,ha_noi,Hà Nội
+henri_riviere,Henri Rivière,participated_in,participated_in,tran_cau_giay_1883,Trận Cầu Giấy năm 1883
+henri_riviere,Henri Rivière,served,served,phap,Pháp
+francis_garnier,Francis Garnier,participated_in,participated_in,tran_cau_giay_1873,Trận Cầu Giấy năm 1873
+francis_garnier,Francis Garnier,served,served,phap,Pháp
+tran_cau_giay_1873,Trận Cầu Giấy năm 1873,led_to,led_to,hoa_uoc_giap_tuat_1874,Hòa ước Giáp Tuất
+phap,Pháp,opposed,opposed,khang_chien_chong_phap_1858_1884,Kháng chiến chống Pháp xâm lược (1858–1884)
+khang_chien_chong_phap_1858_1884,Kháng chiến chống Pháp xâm lược (1858–1884),followed,followed,phap_xam_luoc_da_nang_1858,Pháp tấn công Đà Nẵng
+tran_nhat_tao,Trận Nhật Tảo,part_of,part_of,khang_chien_chong_phap_1858_1884,Kháng chiến chống Pháp xâm lược (1858–1884)
+tran_cau_giay_1873,Trận Cầu Giấy năm 1873,part_of,part_of,khang_chien_chong_phap_1858_1884,Kháng chiến chống Pháp xâm lược (1858–1884)
+tran_cau_giay_1883,Trận Cầu Giấy năm 1883,part_of,part_of,khang_chien_chong_phap_1858_1884,Kháng chiến chống Pháp xâm lược (1858–1884)
+truong_dinh,Trương Định,participated_in,participated_in,khang_chien_chong_phap_1858_1884,Kháng chiến chống Pháp xâm lược (1858–1884)
+hoa_uoc_patenotre_1884,Hòa ước Patenôtre,ended,ended,khang_chien_chong_phap_1858_1884,Kháng chiến chống Pháp xâm lược (1858–1884)
+khang_chien_chong_phap_1858_1884,Kháng chiến chống Pháp xâm lược (1858–1884),preceded,preceded,phong_trao_can_vuong,Phong trào Cần Vương
+phap_xam_luoc_da_nang_1858,Pháp tấn công Đà Nẵng,tien_de_cua,tien_de_cua,hoa_uoc_nham_tuat_1862,Hòa ước Nhâm Tuất
+hoa_uoc_nham_tuat_1862,Hòa ước Nhâm Tuất,tien_de_cua,tien_de_cua,hoa_uoc_giap_tuat_1874,Hòa ước Giáp Tuất
+tran_cau_giay_1873,Trận Cầu Giấy năm 1873,tien_de_cua,tien_de_cua,hoa_uoc_giap_tuat_1874,Hòa ước Giáp Tuất
+hoa_uoc_giap_tuat_1874,Hòa ước Giáp Tuất,tien_de_cua,tien_de_cua,hoa_uoc_quy_mui_1883,Hòa ước Quý Mùi
+hoa_uoc_quy_mui_1883,Hòa ước Quý Mùi,tien_de_cua,tien_de_cua,hoa_uoc_patenotre_1884,Hòa ước Patenôtre
+hoa_uoc_patenotre_1884,Hòa ước Patenôtre,tien_de_cua,tien_de_cua,phan_cong_kinh_thanh_hue_1885,Cuộc phản công ở kinh thành Huế năm 1885
+phan_cong_kinh_thanh_hue_1885,Cuộc phản công ở kinh thành Huế năm 1885,tien_de_cua,tien_de_cua,phong_trao_can_vuong,Phong trào Cần Vương
+phong_trao_can_vuong,Phong trào Cần Vương,tien_de_cua,tien_de_cua,khoi_nghia_huong_khe,Khởi nghĩa Hương Khê
+hoi_vn_cach_mang_thanh_nien,Hội Việt Nam Cách mạng Thanh niên,tien_de_cua,tien_de_cua,dang_cong_san_vn,Đảng Cộng sản Việt Nam
+viet_nam_quoc_dan_dang,Việt Nam Quốc dân Đảng,tien_de_cua,tien_de_cua,khoi_nghia_yen_bai,Khởi nghĩa Yên Bái
+dang_cong_san_vn,Đảng Cộng sản Việt Nam,tien_de_cua,tien_de_cua,xo_viet_nghe_tinh,Xô viết Nghệ Tĩnh
+dang_cong_san_vn,Đảng Cộng sản Việt Nam,tien_de_cua,tien_de_cua,mat_tran_viet_minh,Mặt trận Việt Minh
+mat_tran_viet_minh,Mặt trận Việt Minh,tien_de_cua,tien_de_cua,cach_mang_thang_tam,Cách mạng tháng Tám
+doi_vn_tuyen_truyen_giai_phong_quan,Đội Việt Nam Tuyên truyền Giải phóng quân,tien_de_cua,tien_de_cua,cach_mang_thang_tam,Cách mạng tháng Tám
+nhat_dao_chinh_phap_1945,Nhật đảo chính Pháp,tien_de_cua,tien_de_cua,cach_mang_thang_tam,Cách mạng tháng Tám
+cach_mang_thang_tam,Cách mạng tháng Tám,tien_de_cua,tien_de_cua,tuyen_ngon_doc_lap,Tuyên ngôn độc lập
 hung_vuong,Hùng Vương,thuoc_thoi_ky,thuộc thời kỳ,p01_hongbang,Dựng nước / Hồng Bàng
 lac_long_quan,Lạc Long Quân,thuoc_thoi_ky,thuộc thời kỳ,p01_hongbang,Dựng nước / Hồng Bàng
 au_co,Âu Cơ,thuoc_thoi_ky,thuộc thời kỳ,p01_hongbang,Dựng nước / Hồng Bàng
@@ -986,3 +1157,47 @@ khmer_do,Khmer Đỏ,thuoc_thoi_ky,thuộc thời kỳ,p12_hiendai,Hiện đại
 chien_tranh_bien_gioi_tay_nam,Chiến tranh biên giới Tây Nam,thuoc_thoi_ky,thuộc thời kỳ,p12_hiendai,Hiện đại
 binh_thuong_hoa_viet_my,Bình thường hóa quan hệ Việt Nam – Hoa Kỳ,thuoc_thoi_ky,thuộc thời kỳ,p12_hiendai,Hiện đại
 gia_nhap_wto_2007,Việt Nam gia nhập WTO,thuoc_thoi_ky,thuộc thời kỳ,p12_hiendai,Hiện đại
+truyen_thuyet_con_rong_chau_tien,Truyền thuyết Lạc Long Quân – Âu Cơ (Con Rồng cháu Tiên),thuoc_thoi_ky,thuộc thời kỳ,p01_hongbang,Dựng nước / Hồng Bàng
+lap_nuoc_van_lang,Hùng Vương lập nước Văn Lang,thuoc_thoi_ky,thuộc thời kỳ,p01_hongbang,Dựng nước / Hồng Bàng
+khang_chien_chong_tan,Kháng chiến chống quân Tần,thuoc_thoi_ky,thuộc thời kỳ,p01_hongbang,Dựng nước / Hồng Bàng
+lap_nuoc_au_lac,Thục Phán lập nước Âu Lạc,thuoc_thoi_ky,thuộc thời kỳ,p01_hongbang,Dựng nước / Hồng Bàng
+xay_thanh_co_loa,An Dương Vương xây thành Cổ Loa,thuoc_thoi_ky,thuộc thời kỳ,p01_hongbang,Dựng nước / Hồng Bàng
+mat_nuoc_au_lac,Nước Âu Lạc rơi vào tay Triệu Đà,thuoc_thoi_ky,thuộc thời kỳ,p01_hongbang,Dựng nước / Hồng Bàng
+khoi_nghia_ly_bi,Khởi nghĩa Lý Bí và nước Vạn Xuân,thuoc_thoi_ky,thuộc thời kỳ,p02_bacthuoc,Bắc thuộc
+khang_chien_da_trach,Kháng chiến ở đầm Dạ Trạch,thuoc_thoi_ky,thuộc thời kỳ,p02_bacthuoc,Bắc thuộc
+khoi_nghia_phung_hung,Khởi nghĩa Phùng Hưng,thuoc_thoi_ky,thuộc thời kỳ,p02_bacthuoc,Bắc thuộc
+khuc_thua_du_gianh_quyen_tu_chu,Khúc Thừa Dụ giành quyền tự chủ,thuoc_thoi_ky,thuộc thời kỳ,p02_bacthuoc,Bắc thuộc
+duong_dinh_nghe_danh_nam_han,Dương Đình Nghệ đánh đuổi quân Nam Hán,thuoc_thoi_ky,thuộc thời kỳ,p02_bacthuoc,Bắc thuộc
+ngo_quyen_xung_vuong,"Ngô Quyền xưng vương, đóng đô ở Cổ Loa",thuoc_thoi_ky,thuộc thời kỳ,p03_ngo_dinh_tienle,Ngô – Đinh – Tiền Lê
+dinh_bo_linh_len_ngoi,"Đinh Bộ Lĩnh lên ngôi, đặt quốc hiệu Đại Cồ Việt",thuoc_thoi_ky,thuộc thời kỳ,p03_ngo_dinh_tienle,Ngô – Đinh – Tiền Lê
+le_hoan_len_ngoi,"Lê Hoàn lên ngôi, lập nhà Tiền Lê",thuoc_thoi_ky,thuộc thời kỳ,p03_ngo_dinh_tienle,Ngô – Đinh – Tiền Lê
+le_hoan_danh_chiem_thanh,Lê Hoàn đánh Chiêm Thành,thuoc_thoi_ky,thuộc thời kỳ,p03_ngo_dinh_tienle,Ngô – Đinh – Tiền Lê
+ly_cong_uan_len_ngoi,"Lý Công Uẩn lên ngôi, lập nhà Lý",thuoc_thoi_ky,thuộc thời kỳ,p04_ly,Nhà Lý
+doi_do_thang_long,Dời đô từ Hoa Lư ra Thăng Long,thuoc_thoi_ky,thuộc thời kỳ,p04_ly,Nhà Lý
+ban_hanh_hinh_thu,Ban hành bộ Hình thư,thuoc_thoi_ky,thuộc thời kỳ,p04_ly,Nhà Lý
+ly_danh_chiem_thanh_1069,Nhà Lý đánh Chiêm Thành năm 1069,thuoc_thoi_ky,thuộc thời kỳ,p04_ly,Nhà Lý
+khoa_thi_dau_tien_1075,Khoa thi Nho học đầu tiên,thuoc_thoi_ky,thuộc thời kỳ,p04_ly,Nhà Lý
+le_loi_len_ngoi,"Lê Lợi lên ngôi, lập nhà Lê sơ",thuoc_thoi_ky,thuộc thời kỳ,p07_leso,Lê sơ
+vu_an_le_chi_vien,Vụ án Lệ Chi Viên,thuoc_thoi_ky,thuộc thời kỳ,p07_leso,Lê sơ
+cai_cach_le_thanh_tong,Cải cách hành chính của Lê Thánh Tông,thuoc_thoi_ky,thuộc thời kỳ,p07_leso,Lê sơ
+le_thanh_tong_danh_chiem_thanh_1471,Lê Thánh Tông đánh Chiêm Thành năm 1471,thuoc_thoi_ky,thuộc thời kỳ,p07_leso,Lê sơ
+dung_bia_tien_si,Dựng bia Tiến sĩ ở Văn Miếu,thuoc_thoi_ky,thuộc thời kỳ,p07_leso,Lê sơ
+mac_dang_dung_lap_nha_mac,Mạc Đăng Dung lập nhà Mạc,thuoc_thoi_ky,thuộc thời kỳ,p08_trinhnguyen,Nam Bắc triều – Trịnh–Nguyễn phân tranh
+chien_tranh_nam_bac_trieu,Chiến tranh Nam – Bắc triều,thuoc_thoi_ky,thuộc thời kỳ,p08_trinhnguyen,Nam Bắc triều – Trịnh–Nguyễn phân tranh
+nguyen_hoang_vao_thuan_hoa,Nguyễn Hoàng vào trấn thủ Thuận Hóa,thuoc_thoi_ky,thuộc thời kỳ,p08_trinhnguyen,Nam Bắc triều – Trịnh–Nguyễn phân tranh
+lap_phu_gia_dinh,"Nguyễn Hữu Cảnh kinh lý, lập phủ Gia Định",thuoc_thoi_ky,thuộc thời kỳ,p08_trinhnguyen,Nam Bắc triều – Trịnh–Nguyễn phân tranh
+tay_son_lat_do_chua_nguyen,Tây Sơn lật đổ chính quyền chúa Nguyễn,thuoc_thoi_ky,thuộc thời kỳ,p09_tayson,Tây Sơn
+tay_son_lat_do_chua_trinh,Nguyễn Huệ ra Bắc lật đổ chúa Trịnh,thuoc_thoi_ky,thuộc thời kỳ,p09_tayson,Tây Sơn
+quang_trung_len_ngoi,Nguyễn Huệ lên ngôi hoàng đế (Quang Trung),thuoc_thoi_ky,thuộc thời kỳ,p09_tayson,Tây Sơn
+gia_long_len_ngoi,"Nguyễn Ánh lên ngôi, lập nhà Nguyễn",thuoc_thoi_ky,thuộc thời kỳ,p10_nguyen,Nhà Nguyễn (trước Pháp thuộc)
+xay_kinh_thanh_hue,Xây dựng Kinh thành Huế,thuoc_thoi_ky,thuộc thời kỳ,p10_nguyen,Nhà Nguyễn (trước Pháp thuộc)
+cai_cach_minh_mang,Cải cách hành chính của Minh Mạng,thuoc_thoi_ky,thuộc thời kỳ,p10_nguyen,Nhà Nguyễn (trước Pháp thuộc)
+khoi_nghia_phan_ba_vanh,Khởi nghĩa Phan Bá Vành,thuoc_thoi_ky,thuộc thời kỳ,p10_nguyen,Nhà Nguyễn (trước Pháp thuộc)
+khoi_nghia_nong_van_van,Khởi nghĩa Nông Văn Vân,thuoc_thoi_ky,thuộc thời kỳ,p10_nguyen,Nhà Nguyễn (trước Pháp thuộc)
+khoi_nghia_cao_ba_quat,Khởi nghĩa Cao Bá Quát,thuoc_thoi_ky,thuộc thời kỳ,p10_nguyen,Nhà Nguyễn (trước Pháp thuộc)
+tran_cau_giay_1883,Trận Cầu Giấy năm 1883,thuoc_thoi_ky,thuộc thời kỳ,p11_phapthuoc,Pháp thuộc
+hoa_uoc_quy_mui_1883,Hòa ước Quý Mùi,thuoc_thoi_ky,thuộc thời kỳ,p11_phapthuoc,Pháp thuộc
+henri_riviere,Henri Rivière,thuoc_thoi_ky,thuộc thời kỳ,p11_phapthuoc,Pháp thuộc
+francis_garnier,Francis Garnier,thuoc_thoi_ky,thuộc thời kỳ,p11_phapthuoc,Pháp thuộc
+jules_harmand,Jules Harmand,thuoc_thoi_ky,thuộc thời kỳ,p11_phapthuoc,Pháp thuộc
+khang_chien_chong_phap_1858_1884,Kháng chiến chống Pháp xâm lược (1858–1884),thuoc_thoi_ky,thuộc thời kỳ,p11_phapthuoc,Pháp thuộc
