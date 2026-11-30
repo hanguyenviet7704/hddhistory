@@ -27,7 +27,7 @@ class RoadmapNodeActionHelper {
 
   static bool _handlePaywall(BuildContext context, LessonEntity lesson, bool isLocked) {
     if (!isLocked) return true;
-    final isUserPremium = context.read<ProfileCubit>().state.user.iapSubscriptions.isNotEmpty;
+    final isUserPremium = context.read<ProfileCubit>().state.user.isPremium;
     if (isUserPremium) return true;
 
     final trackingData = CourseTrackingData.fromCourseId(context, lesson.courseId);

@@ -253,13 +253,12 @@ class DeeplinkCubit extends Cubit<DeeplinkState> {
         unawaited(CommunityChatRoute(room: roomSlug).push(navContext));
         return true;
 
-      // `hddhistory://coach` — the AI Coach sheet, over Home. Exactly what the
-      // reminder push does on tap, so a campaign link and a push land the
-      // reader in the same place; which door opens is the server's call.
+      // `hddhistory://coach` — the history Coach sheet (free question), over Home.
+      // Home is claimed underneath so closing the sheet lands somewhere sane.
       case DeeplinkDestination.coach:
         AppDI.injector.get<PageCubit>().setCurrentRouteName(RouteNamed.home);
         HomeRoute().go(navContext);
-        unawaited(_openCoachFromPush(navContext));
+        unawaited(_openCoachSheet(navContext));
         return true;
 
       // `hddhistory://paywall` — what admin enters as a banner/popup linkUrl to send
@@ -415,9 +414,11 @@ class DeeplinkCubit extends Cubit<DeeplinkState> {
         ImportLessonRoute().go(navContext);
         return true;
 
+      // Không có màn cài đặt thông báo riêng: NotificationRoute chỉ là
+      // SizedBox (trang trắng). Công tắc thông báo nằm ngay trên trang Cài đặt.
       case DeeplinkDestination.notificationSetting:
         AppDI.injector.get<PageCubit>().setCurrentRouteName(RouteNamed.profile);
-        NotificationRoute().go(navContext);
+        ProfileRoute().go(navContext);
         return true;
 
       // App chỉ còn tiếng Việt nên không còn màn đổi ngôn ngữ. Khoá này là hợp
@@ -485,8 +486,8 @@ class DeeplinkCubit extends Cubit<DeeplinkState> {
   /// roadmap for back-nav/analytics. Returns false only when a non-empty course
   /// can't be selected, so callers can fall back to Home.
   ///
-  /// [allowOutsideCatalog] switches to the LENIENT select — the one the Coach
-  /// sheet uses. The strict select answers "is this course in the catalog Home
+  /// [allowOutsideCatalog] switches to the LENIENT select — the one the
+  /// new-course push uses. The strict select answers "is this course in the catalog Home
   /// has loaded?", and that catalog is paginated AND empty on a cold start, so
   /// for a caller that already knows the course exists (the server named it in a
   /// push seconds ago) a `false` there is a dead tap, not a missing course.
@@ -656,14 +657,12 @@ class DeeplinkCubit extends Cubit<DeeplinkState> {
         return true;
 
       case 'coach':
-        // ③ the commitment reminder. The tap on the push IS the reader's tap,
-        // so the sheet opens straight away — "push dẫn thẳng vào sheet Coach,
-        // không đổ về Home rồi bắt tìm bong bóng". Home is claimed underneath
-        // so closing the sheet lands somewhere sane, and the server opens it
-        // as ②A: the pending commitment the push was about is asked first.
+        // The tap on the push IS the reader's tap, so the sheet opens straight
+        // away rather than dropping them on Home to find the bubble — the same
+        // landing as the `coach` deeplink.
         AppDI.injector.get<PageCubit>().setCurrentRouteName(RouteNamed.home);
         HomeRoute().go(navContext);
-        _openCoachFromPush(navContext);
+        unawaited(_openCoachSheet(navContext));
         return true;
 
       case 'week_recap':
@@ -736,51 +735,21 @@ class DeeplinkCubit extends Cubit<DeeplinkState> {
     return params;
   }
 
-  /// Roadmap source tag for a tap on the daily new-course notification. Unknown
-  /// to `remapRoadmapSource`, which buckets it into the generic explore source —
-  /// correct, since this is not one of the home surfaces it distinguishes.
-  /// ③ — open the Coach sheet after a reminder push, once Home has mounted
-  /// under it. Not awaited by the caller: the tap handler answers "handled"
-  /// at once, and the sheet's own result (a course to open) is dealt with here.
-  Future<void> _openCoachFromPush(BuildContext navContext) async {
+  /// Opens the history Coach sheet once Home has mounted under it. Not awaited
+  /// by the callers: they answer "handled" at once.
+  Future<void> _openCoachSheet(BuildContext navContext) async {
     // Let the Home route settle first: a modal pushed from under a route still
     // in transition is how a navigator ends up with an orphan sheet.
     await Future<void>.delayed(const Duration(milliseconds: 450));
     final context = AppConfig.instance.context ?? navContext;
     if (!context.mounted) return;
 
-    LogDev.data('[Coach] opening sheet from reminder push');
-    final courseId = await showCoachSheet(context, entry: CoachEntry.home);
-    if (courseId == null || !context.mounted) return;
-
-    openCourseRoadmapFromCoach(context, courseId);
+    await showCoachSheet(context, entry: CoachEntry.deeplink);
   }
 
-  /// A course the Coach offered — ③C's invitation, or ⑦ nhịp 4's keypoint —
-  /// tapped from the Coach sheet.
-  ///
-  /// Same "select the course, claim the branch, then go" sequence as
-  /// `_openCourseRoadmap`, but with the LENIENT select: the strict
-  /// `trySelectCourseFromCourseId` refuses any course the loaded catalog does
-  /// not contain, and here that refusal came out as a dead tap — the sheet
-  /// closed, the session ended, and nothing happened (2026-08-25). The server
-  /// only ever offers published courses seconds after ranking them, so
-  /// "not in the catalog" almost always means a catalog gap, not a vanished
-  /// course; `selectCourseFromCourseId` covers that by loading the roadmap
-  /// outside the catalog, and the roadmap's own error state covers the rare
-  /// truly-gone course better than silence does.
-  bool openCourseRoadmapFromCoach(BuildContext navContext, String courseId) {
-    if (courseId.trim().isEmpty) return false;
-    LogDev.data('[Coach] open course from sheet: $courseId');
-    AppDI.injector.get<HomeCubit>().selectCourseFromCourseId(courseId);
-    AppDI.injector.get<CourseRoadmapCubit>().setRoadmapSource(_coachRoadmapSource);
-    AppDI.injector.get<PageCubit>().setCurrentRouteName(RouteNamed.courseRoadmap);
-    CourseRoadmapRoute().go(navContext);
-    return true;
-  }
-
-  static const String _coachRoadmapSource = 'ai_coach';
-
+  /// Roadmap source tag for a tap on the daily new-course notification. Unknown
+  /// to `remapRoadmapSource`, which buckets it into the generic explore source —
+  /// correct, since this is not one of the home surfaces it distinguishes.
   static const String _newCourseRoadmapSource = 'notification_new_course';
 
   /// Nhãn source cho roadmap/explore mở từ một link marketing. Không nằm trong

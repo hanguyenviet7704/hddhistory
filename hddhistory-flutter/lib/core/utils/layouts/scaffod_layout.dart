@@ -148,17 +148,18 @@ class _ScaffoldLayoutState extends State<ScaffoldLayout> {
               // visibility (see shouldShowResumeChip) rather than being gated
               // here, so the rule lives next to the widget that obeys it.
               ResumeChipHost(bottomInset: floatingNavBarHeight(context) + kResumeChipGap.h),
-              // The AI Coach bubble. A sibling of the import toast rather than a
-              // member of the popup-host chain above, and deliberately so: it
-              // never opens itself, so it never has to queue behind the week
-              // recap, the gift and the streak toast for AppOpenModalGate. It
-              // decides for itself which tabs it belongs on (Home and Habit) and
-              // renders nothing everywhere else.
+              // The history Coach bubble. A sibling of the import toast rather
+              // than a member of the popup-host chain above, and deliberately
+              // so: it never opens itself, so it never has to queue behind the
+              // week recap, the gift and the streak toast for AppOpenModalGate.
+              // It decides for itself which tabs it belongs on (Home, Khám phá,
+              // Thư viện) and renders nothing everywhere else — nor anywhere
+              // while the server says the Coach is off.
               //
-              // Stacked ABOVE the resume chip (owner): the bubble has to clear
-              // the chip's full height whenever the chip is on screen, so both
-              // read the SAME predicate. Computing it twice, differently, is how
-              // the bubble ends up sitting on the chip.
+              // Stacked ABOVE the resume chip: the bubble has to clear the
+              // chip's full height whenever the chip is on screen, so both read
+              // the SAME predicate. Computing it twice, differently, is how the
+              // bubble ends up sitting on the chip.
               BlocBuilder<PageCubit, PageState>(
                 builder: (context, pageState) {
                   final progressState = context.watch<ProgressCubit>().state;

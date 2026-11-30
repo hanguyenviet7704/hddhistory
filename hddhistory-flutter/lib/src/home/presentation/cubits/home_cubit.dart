@@ -216,7 +216,17 @@ class HomeCubit extends Cubit<HomeState> with CubitUseCaseHandlerMixin<HomeState
     selectCategoryIndex(categoryIndex);
   }
 
+  /// A course [selectCourse]/[selectCourseFromCourseId] could not find in the
+  /// catalog — typically because the catalog had not loaded yet (onboarding
+  /// hands off after a capped 6 s prewarm). Its roadmap is already loading; once
+  /// categories land, [loadAllCategories] points the selection at it so
+  /// [HomeState.currentCourse] (the roadmap header) stops defaulting to
+  /// catalog[0][0] — the "Truyền thuyết dựng nước" title over the "Thống nhất
+  /// và Đổi mới" roadmap.
+  String _pendingOutsideCatalogCourseId = '';
+
   void selectCourseIndex(int index) {
+    _pendingOutsideCatalogCourseId = '';
     emit(state.copyWith(selectedCourseIndex: index));
     AppDI.injector.get<CourseRoadmapCubit>().loadRoadmap(courseId: state.currentCourse.id);
   }
@@ -243,7 +253,23 @@ class HomeCubit extends Cubit<HomeState> with CubitUseCaseHandlerMixin<HomeState
   /// is derived from a catalog index that by definition has no entry.
   void _loadRoadmapOutsideCatalog(String courseId) {
     if (courseId.isEmpty) return;
+    _pendingOutsideCatalogCourseId = courseId;
     AppDI.injector.get<CourseRoadmapCubit>().loadRoadmap(courseId: courseId);
+  }
+
+  /// Applies [_pendingOutsideCatalogCourseId] once the catalog contains it.
+  /// Indices only — the roadmap for it is already loaded or loading.
+  void _applyPendingOutsideCatalogCourse() {
+    final courseId = _pendingOutsideCatalogCourseId;
+    if (courseId.isEmpty) return;
+    final categories = state.categories;
+    for (var categoryIndex = 0; categoryIndex < categories.length; categoryIndex++) {
+      final courseIndex = categories[categoryIndex].courses.indexWhere((c) => c.id == courseId);
+      if (courseIndex == -1) continue;
+      _pendingOutsideCatalogCourseId = '';
+      emit(state.copyWith(selectedCategoryIndex: categoryIndex, selectedCourseIndex: courseIndex));
+      return;
+    }
   }
 
   void selectCourseFromCourseId(String courseId) {
@@ -320,6 +346,7 @@ class HomeCubit extends Cubit<HomeState> with CubitUseCaseHandlerMixin<HomeState
             pageData: pageData,
           ),
         );
+        _applyPendingOutsideCatalogCourse();
       },
     );
   }

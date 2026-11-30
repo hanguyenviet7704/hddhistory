@@ -10,13 +10,26 @@ class SpacedReviewQuestionPage extends StatefulWidget {
   State<SpacedReviewQuestionPage> createState() => _SpacedReviewQuestionPageState();
 }
 
-class _SpacedReviewQuestionPageState extends State<SpacedReviewQuestionPage> {
+class _SpacedReviewQuestionPageState extends State<SpacedReviewQuestionPage> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // Non-primary route name → hides the shell's floating nav (branch
     // navigation doesn't fire the root route observer).
     AppDI.injector.get<PageCubit>().setCurrentRouteName(RouteNamed.spacedReviewQuestion);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Answer time excludes time spent with the app in the background.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState lifecycle) {
+    context.read<SpacedReviewCubit>().setAppActive(lifecycle == AppLifecycleState.resumed);
   }
 
   @override

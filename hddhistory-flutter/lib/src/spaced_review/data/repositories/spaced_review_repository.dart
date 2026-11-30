@@ -22,7 +22,12 @@ class SpacedReviewRepository with RestfulRequestHandlerMixin implements ISpacedR
     return callApiCustom<void>(
       apiCall: () => _api.submitAnswers({
         'results': [
-          for (final result in results) {'keypointId': result.keypointId, 'correct': result.correct},
+          for (final result in results)
+            {
+              'keypointId': result.keypointId,
+              'correct': result.correct,
+              if (result.responseTimeMs != null) 'responseTimeMs': result.responseTimeMs,
+            },
         ],
       }),
       enableErrorMessages: false,

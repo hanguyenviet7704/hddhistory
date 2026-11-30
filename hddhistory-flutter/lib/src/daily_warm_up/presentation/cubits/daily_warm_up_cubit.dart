@@ -70,24 +70,47 @@ class DailyWarmUpCubit extends Cubit<DailyWarmUpState> with CubitUseCaseHandlerM
       ),
     );
 
+    return _fetchAndPresentEntry(source: 'home_open');
+  }
+
+  /// Mở thẳng từ deeplink `hddhistory://daily-warm-up`: người dùng chủ động
+  /// xin bài khởi động, nên bỏ qua các cổng chỉ dành cho lượt tự bật ở Home
+  /// (đã hiện hôm nay, ngày đầu sau onboarding). Trả `false` khi không có gì
+  /// để hiện — trang tự đóng thay vì đứng trắng.
+  Future<bool> loadForDeeplink({required String userId, required String localDate}) async {
+    if (state.isCheckingEntry) return false;
+    if (state.isPresenting && state.entity != null) return true;
+    emit(
+      state.copyWith(
+        status: DailyWarmUpStatus.loading,
+        isCheckingEntry: true,
+        errorMessage: null,
+        shownUserId: userId.trim(),
+        shownDate: localDate.trim(),
+      ),
+    );
+    return _fetchAndPresentEntry(source: 'deeplink');
+  }
+
+  Future<bool> _fetchAndPresentEntry({required String source}) async {
     final result = await _getUseCase(unit).run();
     return await result.fold(
       (error) async {
         emit(state.copyWith(status: DailyWarmUpStatus.closed, isCheckingEntry: false, isPresenting: false));
-        await trackDailyWarmUpSkip(source: 'home_open', skipReason: 'api_failure');
+        await trackDailyWarmUpSkip(source: source, skipReason: 'api_failure');
         return false;
       },
       (entity) async {
         final usableQuestions = filterUsableDailyWarmUpQuestions(entity.questions);
         if (entity.suggestedCourseId.trim().isEmpty) {
           emit(state.copyWith(status: DailyWarmUpStatus.closed, isCheckingEntry: false, isPresenting: false));
-          await trackDailyWarmUpSkip(source: 'home_open', skipReason: 'empty_suggested_course_id');
+          await trackDailyWarmUpSkip(source: source, skipReason: 'empty_suggested_course_id');
           return false;
         }
 
         if (usableQuestions.isEmpty) {
           emit(state.copyWith(status: DailyWarmUpStatus.closed, isCheckingEntry: false, isPresenting: false));
-          await trackDailyWarmUpSkip(source: 'home_open', skipReason: 'no_usable_questions');
+          await trackDailyWarmUpSkip(source: source, skipReason: 'no_usable_questions');
           return false;
         }
 

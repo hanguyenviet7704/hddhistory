@@ -28,8 +28,21 @@ class CourseRoadmapHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Never title the roadmap with a course other than the one it shows:
+    // HomeCubit's selection can lag behind (or default to catalog[0][0])
+    // when the roadmap was opened for a course the catalog didn't have yet.
+    final roadmapCourseId = context.select((CourseRoadmapCubit cubit) => cubit.state.roadmap.courseId);
     return BlocSelector<HomeCubit, HomeState, CourseEntity>(
-      selector: (state) => state.currentCourse,
+      selector: (state) {
+        final selected = state.currentCourse;
+        if (roadmapCourseId.isEmpty || selected.id == roadmapCourseId) return selected;
+        for (final category in state.categories) {
+          for (final course in category.courses) {
+            if (course.id == roadmapCourseId) return course;
+          }
+        }
+        return CourseEntity();
+      },
       builder: (context, course) {
         return Padding(
           padding: EdgeInsets.fromLTRB(24.w, 6.h, 24.w, 12.h),

@@ -17,3 +17,11 @@ part of '../constants.dart';
 /// The Learning Progress section, streak stats and minutes on Profile are NOT
 /// achievements and stay.
 const bool kAchievementsEnabled = false;
+
+/// Payments / paywall: the app no longer sells anything (2026-11-29). With
+/// this false every user is treated as premium (`UserEntity.isPremium`), so
+/// every premium gate opens and every "upgrade" surface hides itself; the
+/// paywall and manage-subscription routes become no-ops / redirect home, and
+/// the restore-purchase row in Settings is hidden. The IAP package stays.
+/// Server-side quotas are opened by the API's `PAYMENTS_DISABLED` flag.
+const bool kPaymentsEnabled = false;

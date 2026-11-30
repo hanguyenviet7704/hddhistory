@@ -206,19 +206,27 @@ class KeypointCardsBuilder {
       final isQuizLike = item.type == LearningItemType.exercise || item.type == LearningItemType.roleplay;
       if (!isTheoryLike && !isQuizLike) continue;
 
-      // Exercise/roleplay items contribute NO cards: the exercise flow was cut
-      // from the keypoint screen (PO decision, 2026-07-30) — a keypoint is read
-      // theory card by theory card, sequentially. Their DUBBED question clips
-      // still occupy slots in the backend's clip numbering though, so
-      // `clipPosition` must advance past them exactly as before or every theory
-      // card after an exercise item plays a neighbour's clip. The same rule
-      // in the other direction: video items contribute cards but no clips (the
-      // backend leaves them out of its list — `VoiceoverService.buildSegments`),
-      // and the synthetic sub-question round (`isPlayingSubQuestions`) is never
-      // dubbed at all.
+      // Exercise items are back in the flow (2026-11-29, reverses the
+      // 2026-07-30 cut): one quiz card per question, after the theory, so the
+      // exercise result can gate `passed`. Roleplay items still contribute no
+      // cards. Quiz cards are emitted SILENT (no clip) — their dubbed question
+      // clips stay out of `narratableClips`, but they still occupy slots in the
+      // backend's clip numbering, so `clipPosition` must advance past them or
+      // every later theory card plays a neighbour's clip. The synthetic
+      // sub-question round (`isPlayingSubQuestions`) is never dubbed at all.
       if (isQuizLike) {
-        final isDubbedExercise = item.type == LearningItemType.exercise && !item.isPlayingSubQuestions;
-        if (isDubbedExercise) clipPosition += item.questions.length;
+        final isExercise = item.type == LearningItemType.exercise;
+        final questionCount = item.questions.length;
+        if (isExercise) {
+          final liveQuestion = isCurrentItem ? math.min(liveIndexInCurrentItem, questionCount - 1) : questionCount - 1;
+          for (var q = 0; q < questionCount; q++) {
+            final withinLive = !isPastLiveItem && q <= liveQuestion;
+            if (!withinLive && !stillSeekingReveal()) break;
+            emitCard(KeypointCardDescriptor.quiz(learningItemId: item.id, questionIndex: q), null);
+            if (withinLive && isCurrentItem && q == liveQuestion) liveCardIndex = cards.length - 1;
+          }
+        }
+        if (isExercise && !item.isPlayingSubQuestions) clipPosition += questionCount;
         continue;
       }
 

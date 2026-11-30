@@ -178,4 +178,15 @@ void main() {
     expect(cubit.state.recommendStatus, OnboardV2RecommendStatus.loaded);
     expect(cubit.state.recommendedCourses, [course]);
   });
+
+  test('taxonomy tải được nhưng rỗng là success rỗng, KHÔNG phải lỗi tải', () async {
+    final cubit = _TestableOnboardV2Cubit();
+    addTearDown(cubit.close);
+
+    await cubit.loadTaxonomy();
+
+    expect(cubit.state.taxonomyStatus, OnboardV2TaxonomyStatus.success);
+    expect(cubit.state.taxonomyErrorMessage, isNull);
+    expect(cubit.state.taxonomy.selectableBranches, isEmpty);
+  });
 }

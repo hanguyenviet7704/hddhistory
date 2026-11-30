@@ -1,153 +1,90 @@
 part of '../../coach.dart';
 
 @LazySingleton(as: ICoachRepository)
-class CoachRepository implements ICoachRepository {
+class CoachRepository with RestfulRequestHandlerMixin implements ICoachRepository {
   final CoachApi _api;
 
   CoachRepository(this._api);
 
-  @override
-  TaskEither<AppException, CoachBubbleEntity> getBubble({
-    required CoachEntry entry,
-    String? lessonId,
-    required int tzOffsetMinutes,
-  }) {
-    return TaskEither.tryCatch(
-      () async {
-        final response = await _api.getBubble(entry.raw, lessonId, tzOffsetMinutes);
+  // Mọi lời gọi đều im lặng (không toast): sheet tự hiện lỗi của nó, bằng câu
+  // riêng cho từng mã (coach tạm nghỉ, hết lượt, tư liệu chưa truy cập được).
+  // Toast chung của mixin sẽ nói chồng lên đúng câu đó bằng thông điệp thô.
 
-        return (response.data ?? const CoachBubbleModel()).toEntity();
-      },
-      (error, stackTrace) => AppException.unexpected(error.toString()),
-    );
+  @override
+  TaskEither<AppException, bool> getStatus() {
+    return callApiWithTransform<CoachStatusModel, bool>(
+      apiCall: _api.getStatus,
+      transform: (model) => model.enabled,
+      defaultValue: false,
+      enableErrorMessages: false,
+    ).mapLeft(_toCoachException);
   }
 
   @override
-  TaskEither<AppException, CoachTurnEntity> openSession({
-    required CoachEntry entry,
-    String? lessonId,
-    String? habitId,
-    String? keypointId,
-    String? courseId,
-    bool recap = false,
-    required String locale,
-    required int tzOffsetMinutes,
-  }) {
-    return TaskEither.tryCatch(
-      () async {
-        final response = await _api.openSession({
-          'entry': entry.raw,
-          'lessonId': ?lessonId,
-          'habitId': ?habitId,
-          // Luồng 2/3 — the keypoint just finished, or the course just finished.
-          'keypointId': ?keypointId,
-          'courseId': ?courseId,
-          if (recap) 'recap': true,
-          'locale': locale,
-          'tzOffsetMinutes': tzOffsetMinutes,
-        });
+  TaskEither<AppException, CoachConversation> startConversation({String? entityId, String? keypointId}) {
+    final body = <String, dynamic>{
+      if (entityId != null && entityId.isNotEmpty) 'entityId': entityId,
+      // Server nhận tối đa MỘT trong hai (400 nếu gửi cả hai), nên thực thể
+      // thắng: nó là bối cảnh hẹp hơn.
+      if ((entityId == null || entityId.isEmpty) && keypointId != null && keypointId.isNotEmpty) 'keypointId': keypointId,
+    };
 
-        return (response.data ?? const CoachTurnModel()).toEntity();
-      },
-      (error, stackTrace) => AppException.unexpected(error.toString()),
-    );
+    return callApiWithTransform<CoachConversationModel, CoachConversation>(
+      apiCall: () => _api.startConversation(body),
+      transform: (model) => model.toEntity(),
+      enableErrorMessages: false,
+    ).mapLeft(_toCoachException);
   }
 
   @override
-  TaskEither<AppException, CoachTurnEntity> sendTurn({
-    required String sessionId,
-    required Map<String, dynamic> payload,
-  }) {
-    return TaskEither.tryCatch(
-      () async {
-        final response = await _api.sendTurn(sessionId, payload);
-
-        return (response.data ?? const CoachTurnModel()).toEntity();
-      },
-      // 410 means the session expired under us — the TTL that enforces "the
-      // Coach's words are never stored". The cubit answers by opening a fresh
-      // session rather than showing anything, so it has to be distinguishable
-      // from an ordinary failure.
-      (error, stackTrace) =>
-          error is DioException && error.response?.statusCode == 410 ? const AppException.notFound(CoachRepository.sessionExpiredCode) : AppException.unexpected(error.toString()),
-    );
+  TaskEither<AppException, CoachConversation> getConversation(String id) {
+    return callApiWithTransform<CoachConversationModel, CoachConversation>(
+      apiCall: () => _api.getConversation(id),
+      transform: (model) => model.toEntity(),
+      enableErrorMessages: false,
+    ).mapLeft(_toCoachException);
   }
 
   @override
-  TaskEither<AppException, Unit> setPersona({
-    required String sessionId,
-    required String persona,
-  }) {
-    return TaskEither.tryCatch(
-      () async {
-        await _api.setPersona(sessionId, {'persona': persona});
+  TaskEither<AppException, CoachTurn> ask({required String conversationId, required String text}) {
+    return callApiWithTransform<CoachTurnModel, CoachTurn>(
+      apiCall: () => _api.ask(conversationId, {'text': text}),
+      transform: (model) => model.toEntity(),
+      enableErrorMessages: false,
+    ).mapLeft(_toCoachException);
+  }
+}
 
-        return unit;
-      },
-      (error, stackTrace) => AppException.unexpected(error.toString()),
-    );
+/// Gói lý do hỏng vào `AppException` dưới dạng mã [CoachFailure.code] — xem
+/// ghi chú ở [CoachFailure]. Mã HTTP chỉ được đọc ở đây, trong tầng data.
+AppException _toCoachException(AppException exception) => AppException.server(coachFailureOf(exception).code);
+
+@visibleForTesting
+CoachFailure coachFailureOf(AppException exception) {
+  return switch (exception) {
+    FromDioException(error: final error) => _coachFailureOfDio(error),
+    ConnectionException() => CoachFailure.network,
+    _ => CoachFailure.unknown,
+  };
+}
+
+CoachFailure _coachFailureOfDio(DioException error) {
+  switch (error.type) {
+    case DioExceptionType.connectionError:
+    case DioExceptionType.connectionTimeout:
+    case DioExceptionType.receiveTimeout:
+    case DioExceptionType.sendTimeout:
+      return CoachFailure.network;
+    default:
+      break;
   }
 
-  @override
-  TaskEither<AppException, Unit> exitSession(String sessionId, {required bool stayed, List<String>? chips, String? note}) {
-    return TaskEither.tryCatch(
-      () async {
-        await _api.exitSession(sessionId, {
-          'stayed': stayed,
-          if (chips != null && chips.isNotEmpty) 'chips': chips,
-          if (note != null && note.isNotEmpty) 'note': note,
-        });
-
-        return unit;
-      },
-      (error, stackTrace) => AppException.unexpected(error.toString()),
-    );
-  }
-
-  @override
-  TaskEither<AppException, Unit> closeSession(String sessionId) {
-    return TaskEither.tryCatch(
-      () async {
-        await _api.closeSession(sessionId);
-
-        return unit;
-      },
-      (error, stackTrace) => AppException.unexpected(error.toString()),
-    );
-  }
-
-  @override
-  TaskEither<AppException, String> transcribe({
-    required String base64Audio,
-    required String mimeType,
-    required String locale,
-  }) {
-    return TaskEither.tryCatch(
-      () async {
-        final response = await _api.transcribe({
-          'audio': base64Audio,
-          'mimeType': mimeType,
-          'locale': locale,
-        });
-
-        return (response.data ?? const CoachTranscriptModel()).text;
-      },
-      (error, stackTrace) => AppException.unexpected(error.toString()),
-    );
-  }
-
-  @override
-  TaskEither<AppException, Unit> explainAgain(String keypointId) {
-    return TaskEither.tryCatch(
-      () async {
-        await _api.explainAgain({'keypointId': keypointId});
-
-        return unit;
-      },
-      (error, stackTrace) => AppException.unexpected(error.toString()),
-    );
-  }
-
-  /// Sentinel for "the session is gone, open a new one".
-  static const String sessionExpiredCode = 'coach_session_expired';
+  return switch (error.response?.statusCode) {
+    400 => CoachFailure.invalid,
+    403 => CoachFailure.paused,
+    404 => CoachFailure.notFound,
+    429 => CoachFailure.quotaReached,
+    503 => CoachFailure.unavailable,
+    _ => CoachFailure.unknown,
+  };
 }

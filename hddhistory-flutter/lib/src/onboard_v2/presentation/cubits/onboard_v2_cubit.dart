@@ -102,7 +102,9 @@ class OnboardV2Cubit extends Cubit<OnboardV2State> {
   }
 
   /// Taxonomy (nhánh + gói) là NGUỒN DUY NHẤT của câu 1/2/3 — không còn enum dự
-  /// phòng, nên lỗi/rỗng đều chuyển sang `failure` để S4 hiện Thử lại.
+  /// phòng. Lỗi thật → `failure` (S4 hiện lỗi + Thử lại). Tải được nhưng rỗng
+  /// (chưa seed/import) → `success` với taxonomy rỗng: S4 hiện câu "chưa có lĩnh
+  /// vực" riêng + lối "Bỏ qua, chọn giúp tôi", không giả làm lỗi tải.
   Future<void> loadTaxonomy() async {
     final serial = _requestSerial;
     emit(state.copyWith(taxonomyStatus: OnboardV2TaxonomyStatus.loading, taxonomyErrorMessage: null));
@@ -119,12 +121,7 @@ class OnboardV2Cubit extends Cubit<OnboardV2State> {
       ),
       (taxonomy) {
         if (taxonomy.isEmpty) {
-          emit(
-            state.copyWith(
-              taxonomyStatus: OnboardV2TaxonomyStatus.failure,
-              taxonomyErrorMessage: l10n.onboarding.onboardingV3TaxonomyLoadError,
-            ),
-          );
+          emit(state.copyWith(taxonomyStatus: OnboardV2TaxonomyStatus.success, taxonomy: taxonomy));
           return;
         }
         emit(state.copyWith(taxonomyStatus: OnboardV2TaxonomyStatus.success, taxonomy: taxonomy));
@@ -255,7 +252,7 @@ class OnboardV2Cubit extends Cubit<OnboardV2State> {
         (failure) {
           LogDev.warning('[OnboardV2Cubit] background user update failed: ${failure.displayMessage}');
         },
-        (_) {},
+        (_) => _mirrorNameToUserCubit(payload['name']),
       );
     } catch (error) {
       LogDev.warning('[OnboardV2Cubit] background user update failed: $error');
@@ -296,6 +293,16 @@ class OnboardV2Cubit extends Cubit<OnboardV2State> {
   }
 
   bool get _hasActiveAnonymousSession => (_hasActiveAnonymousSessionOverride ?? () => _authBloc.hasActiveAnonymousSession)();
+
+  /// The guest account is minted server-side as "Guest", and UserCubit keeps
+  /// that copy from the login response. Saving the onboarding name only on
+  /// the server left every screen reading UserCubit (week recap: "Tuần qua
+  /// của Guest") on the stale name until the next login.
+  void _mirrorNameToUserCubit(Object? name) {
+    if (name is! String || name.trim().isEmpty) return;
+    if (_userCubit.state.user.name == name.trim()) return;
+    _userCubit.applyProfileEdit(name: name.trim());
+  }
 
   UserState get _readUserState => (_readUserStateOverride ?? () => _userCubit.state)();
 
@@ -592,7 +599,10 @@ class OnboardV2Cubit extends Cubit<OnboardV2State> {
     for (var attempt = 1; attempt <= 3; attempt++) {
       try {
         final result = await _updateUserUseCase(Map<String, dynamic>.from(payload)).run();
-        if (result.isRight()) return;
+        if (result.isRight()) {
+          _mirrorNameToUserCubit(payload['name']);
+          return;
+        }
         LogDev.warning('[OnboardV2Cubit] onboarded update attempt $attempt failed');
       } catch (error) {
         LogDev.warning('[OnboardV2Cubit] onboarded update attempt $attempt error: $error');

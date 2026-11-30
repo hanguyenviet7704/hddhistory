@@ -73,6 +73,14 @@ class ProfileCubit extends HydratedCubit<ProfileState> with CubitUseCaseHandlerM
         // session (reinstall) may carry a Keychain blob written BEFORE the
         // user finished onboarding, whose stale `isOnboarded: false` re-ran
         // onboarding for guests. The fresh /users/me is the truth.
+        // Same self-heal for the name: guests are minted as "Guest" and the
+        // onboarding name lands only on the server, so the login-time copy in
+        // UserCubit (week recap greeting) stayed "Guest" on existing installs.
+        final serverName = item.name.trim();
+        final authCubit = AppDI.injector.get<UserCubit>();
+        if (serverName.isNotEmpty && authCubit.state.user.id == item.id && authCubit.state.user.name != serverName) {
+          authCubit.applyProfileEdit(name: serverName);
+        }
         if (item.isOnboarded) {
           final userCubit = AppDI.injector.get<UserCubit>();
           if (userCubit.state.isUserPassOnboarding) {

@@ -53,8 +53,12 @@ abstract final class OnboardV2ConfigMapper {
     _ => AppAsset.images.app.onboardFeelDecor.path,
   };
 
+  /// An unseeded config (`age.options` empty) falls back to the bundled age
+  /// brackets — same keys as hddhistory-api/scripts/data/onboarding-config.json
+  /// so tracking/`user.age` stay comparable — instead of hard-blocking S3.
   static List<OnboardOptionEntity> _mapAge(OnboardingContentConfigEntity config) {
     final options = config.age.options;
+    if (options.isEmpty) return _defaultAgeOptions();
     return [
       for (var i = 0; i < options.length; i++)
         OnboardOptionEntity(
@@ -62,6 +66,26 @@ abstract final class OnboardV2ConfigMapper {
           label: options[i].label,
           title: options[i].label,
           trackingLabel: options[i].key,
+        ),
+    ];
+  }
+
+  static List<OnboardOptionEntity> _defaultAgeOptions() {
+    final t = l10n.onboarding;
+    final defaults = <(String, String)>[
+      ('under_18', t.onboardingV2AgeDefaultUnder18),
+      ('18_24', t.onboardingV2AgeDefault18To24),
+      ('25_34', t.onboardingV2AgeDefault25To34),
+      ('35_44', t.onboardingV2AgeDefault35To44),
+      ('45_plus', t.onboardingV2AgeDefault45Plus),
+    ];
+    return [
+      for (var i = 0; i < defaults.length; i++)
+        OnboardOptionEntity(
+          id: i,
+          label: _wrapPlainString(defaults[i].$2),
+          title: _wrapPlainString(defaults[i].$2),
+          trackingLabel: defaults[i].$1,
         ),
     ];
   }

@@ -15,6 +15,8 @@ abstract class SpacedReviewState with _$SpacedReviewState {
     @Default([]) List<String> questionKeypointIds,
     @Default(0) int currentQuestionIndex,
     @Default([]) List<DailyWarmUpAnswerResultEntity> results,
+    // Time from question shown to check (ms), index for index with [results].
+    @Default([]) List<int> responseTimesMs,
     DailyWarmUpAnswerResultEntity? latestResult,
     @Default(-1) int selectedAnswerIndex,
     @Default({}) Set<int> selectedAnswersIndices,
@@ -70,10 +72,16 @@ extension SpacedReviewStateX on SpacedReviewState {
   List<SpacedReviewResultEntity> get answeredKeypointResults {
     final answered = <String, int>{};
     final wrong = <String>{};
+    final timeSum = <String, int>{};
+    final timeCount = <String, int>{};
     for (var i = 0; i < results.length && i < questionKeypointIds.length; i++) {
       final keypointId = questionKeypointIds[i];
       answered[keypointId] = (answered[keypointId] ?? 0) + 1;
       if (results[i].type == DailyWarmUpAnswerResultType.incorrect) wrong.add(keypointId);
+      if (i < responseTimesMs.length) {
+        timeSum[keypointId] = (timeSum[keypointId] ?? 0) + responseTimesMs[i];
+        timeCount[keypointId] = (timeCount[keypointId] ?? 0) + 1;
+      }
     }
 
     final total = <String, int>{};
@@ -83,7 +91,13 @@ extension SpacedReviewStateX on SpacedReviewState {
 
     return [
       for (final entry in answered.entries)
-        if (entry.value >= (total[entry.key] ?? 0)) SpacedReviewResultEntity(keypointId: entry.key, correct: !wrong.contains(entry.key)),
+        if (entry.value >= (total[entry.key] ?? 0))
+          SpacedReviewResultEntity(
+            keypointId: entry.key,
+            correct: !wrong.contains(entry.key),
+            // The API takes the MEAN time per question of the keypoint.
+            responseTimeMs: (timeCount[entry.key] ?? 0) > 0 ? (timeSum[entry.key]! / timeCount[entry.key]!).round() : null,
+          ),
     ];
   }
 

@@ -10,6 +10,55 @@ class DailyWarmUpPage extends StatefulWidget {
 class _DailyWarmUpPageState extends State<DailyWarmUpPage> {
   bool _entryMarkScheduled = false;
 
+  /// True while this page is waiting on a load it did not get pre-filled with
+  /// (deeplink entry). A load that ends `closed`/`failure` then closes the page
+  /// — including Home's own entry check when it was already in flight as the
+  /// link landed, which otherwise left a spinner forever.
+  bool _awaitingLoad = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Home chỉ push trang này SAU khi cubit đã ở `entry`. Mở bằng deeplink thì
+    // không ai nạp dữ liệu trước, cubit còn `initial`/`closed` → trang trắng.
+    // Tự nạp ở đây; không có gì để làm thì đóng trang.
+    final status = context.read<DailyWarmUpCubit>().state.status;
+    const ready = {
+      DailyWarmUpStatus.entry,
+      DailyWarmUpStatus.question,
+      DailyWarmUpStatus.result,
+      DailyWarmUpStatus.completion,
+    };
+    if (ready.contains(status)) return;
+    _awaitingLoad = true;
+    if (status != DailyWarmUpStatus.loading) unawaited(_loadOnDemand());
+  }
+
+  Future<void> _loadOnDemand() async {
+    final cubit = context.read<DailyWarmUpCubit>();
+    final userId = context.read<UserCubit>().state.user.id;
+    final now = DateTime.now();
+    final localDate = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final opened = await cubit.loadForDeeplink(userId: userId, localDate: localDate);
+    if (opened || !mounted || !_awaitingLoad) return;
+    // Refused without loading (a check already running): the listener closes
+    // the page when that one ends.
+    if (cubit.state.status == DailyWarmUpStatus.loading) return;
+    _awaitingLoad = false;
+    _closeOrGoHome(context);
+  }
+
+  /// Only reached on deeplink entry (Home pushes this page already in
+  /// `entry`). The load can end while the page is still transitioning in, and
+  /// `pop()` on a go_router page mid-push trips the Navigator's lifecycle
+  /// assertion — so go to Home declaratively instead of popping.
+  void _closeOrGoHome(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      HomeRoute().go(context);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<DailyWarmUpCubit, DailyWarmUpState>(
@@ -63,7 +112,7 @@ class _DailyWarmUpPageState extends State<DailyWarmUpPage> {
               if (context.mounted) _closeRoute(context);
             },
           ),
-          _ => const Scaffold(body: SizedBox.shrink()),
+          _ => const Scaffold(body: Center(child: CircularProgressIndicator.adaptive())),
         };
       },
     );
@@ -73,6 +122,15 @@ class _DailyWarmUpPageState extends State<DailyWarmUpPage> {
     final cubit = context.read<DailyWarmUpCubit>();
 
     _scheduleEntryPresentedMark(cubit, state);
+
+    if (_awaitingLoad) {
+      if (state.status == DailyWarmUpStatus.entry) _awaitingLoad = false;
+      if (state.status == DailyWarmUpStatus.closed || state.status == DailyWarmUpStatus.failure) {
+        _awaitingLoad = false;
+        _closeOrGoHome(context);
+        return;
+      }
+    }
 
     if (state.status == DailyWarmUpStatus.result && state.latestResult != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

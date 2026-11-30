@@ -49,7 +49,9 @@ class KeypointProgressPipBar extends StatelessWidget {
 
         return Semantics(
           label: context.l10n.lesson.cardProgressSemantics(
-            current: state.viewedCardIndex + 1,
+            // The terminal summary card has no pip of its own and sits at
+            // index == pipCount, so +1 read "Thẻ 7/6" there. Clamp.
+            current: (state.viewedCardIndex + 1).clamp(1, pipCount),
             total: pipCount,
           ),
           child: Row(

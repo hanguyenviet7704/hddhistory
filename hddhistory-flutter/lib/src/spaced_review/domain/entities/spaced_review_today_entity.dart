@@ -27,5 +27,7 @@ abstract class SpacedReviewResultEntity with _$SpacedReviewResultEntity {
   const factory SpacedReviewResultEntity({
     required String keypointId,
     required bool correct,
+    /// Mean answer time per question of this keypoint (ms); null when unmeasured.
+    int? responseTimeMs,
   }) = _SpacedReviewResultEntity;
 }

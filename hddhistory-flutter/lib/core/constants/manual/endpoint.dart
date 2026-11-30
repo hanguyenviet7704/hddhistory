@@ -284,15 +284,11 @@ mixin AppEndpoint {
       '/api/v1/community/chat/rooms/{room}/messages/{id}/context';
   static const String communityChatGuide = '/api/v1/community/chat/guide';
 
-  //* AI Coach
-  static const String coachBubble = '/api/v1/coach/bubble';
-  static const String coachSessions = '/api/v1/coach/sessions';
-  static const String coachSessionTurns = '/api/v1/coach/sessions/{id}/turns';
-  static const String coachSessionClose = '/api/v1/coach/sessions/{id}/close';
-  static const String coachSessionExit = '/api/v1/coach/sessions/{id}/exit';
-  static const String coachSessionPersona = '/api/v1/coach/sessions/{id}/persona';
-  static const String coachTranscribe = '/api/v1/coach/transcribe';
-  static const String coachExplainAgain = '/api/v1/coach/explain-again';
+  //* Coach lịch sử — hỏi–đáp dựa trên đồ thị tri thức (module coach của API)
+  static const String coachStatus = '/api/v1/coach/status';
+  static const String coachConversations = '/api/v1/coach/conversations';
+  static const String coachConversationById = '/api/v1/coach/conversations/{id}';
+  static const String coachConversationTurns = '/api/v1/coach/conversations/{id}/turns';
 
   //* Đồ thị tri thức lịch sử (module knowledge-graph của API)
   static const String kgEntities = '/api/v1/knowledge-graph/entities';

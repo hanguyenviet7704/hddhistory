@@ -118,6 +118,11 @@ onboardingUserAgeQuestion: Bạn thuộc độ tuổi nào?
 onboardingUserGenderQuestion: Đâu là mô tả phù hợp nhất với bạn?
 onboardingUserNamePlaceholder: Điền tên của bạn
 onboardingUserNameQuestion: Mình có thể gọi bạn là gì nhỉ?
+onboardingV2AgeDefault18To24: 18 – 24
+onboardingV2AgeDefault25To34: 25 – 34
+onboardingV2AgeDefault35To44: 35 – 44
+onboardingV2AgeDefault45Plus: Trên 45
+onboardingV2AgeDefaultUnder18: Dưới 18
 onboardingV2AgeEmpty: Chưa có lựa chọn độ tuổi
 onboardingV2AgeLoadError: Không thể tải độ tuổi
 onboardingV2ContinueCta: Tiếp tục
@@ -254,6 +259,7 @@ onboardingV3P9Line4: Nhịp học mỗi ngày của bạn
 onboardingV3PickBranchFirst: Chọn lĩnh vực ở bước trước đã
 onboardingV3ResultReasonDesire: Khớp đúng điều bạn muốn thay đổi
 onboardingV3SkipQuestions: Bỏ qua, chọn giúp tôi
+onboardingV3TaxonomyEmpty: Chưa có lĩnh vực nào để chọn. Bạn cứ bỏ qua, HDDhistory sẽ gợi ý giúp bạn.
 onboardingV3TaxonomyLoadError: Không tải được danh sách lĩnh vực
 onboardingV3You: bạn
 onboardingYoungAdultOption: 18–24

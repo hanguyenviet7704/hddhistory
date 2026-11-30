@@ -5,27 +5,23 @@ import UIKit
 import TikTokBusinessSDK
 
 @objc public class TikTokPlugin: NSObject {
-    private weak var controller: FlutterViewController?
+    private let messenger: FlutterBinaryMessenger
     private let channelName: String = "com.hddhistory.app/tiktok"
     private let appId: String = "6755175330"
     private let tiktokAppId: String = "7616621825847132161"
     private let accessToken: String = "TTKsC83KcYdgZKrcohNfRlHq6wsdVmdK"
     
-    public init(controller: FlutterViewController) {
-        self.controller = controller
+    public init(messenger: FlutterBinaryMessenger) {
+        self.messenger = messenger
         super.init()
         setupMethodChannel()
     }
     
     // MARK: - Flutter ↔ Native bridge
     private func setupMethodChannel() {
-        guard let controller = controller else {
-            NSLog("[TikTokPlugin] ⚠️ FlutterViewController not available")
-            return
-        }
         let channel = FlutterMethodChannel(
           name: channelName,
-          binaryMessenger: controller.binaryMessenger
+          binaryMessenger: messenger
         )
         
         channel.setMethodCallHandler { [weak self] call, result in

@@ -299,8 +299,8 @@ class _HomePageState extends State<HomePage> with _HomeInAppSurveyMixin, _HomeDa
                                   GotIdeasBanner(onTap: _openInAppSurveyDialog),
 
                                   // Bottom padding — clear the floating nav bar AND the
-                                  // coach bubble that floats above it, so the banner
-                                  // above is not left under either.
+                                  // coach bubble (and resume chip) that float above it,
+                                  // so the banner above is not left under either.
                                   SizedBox(height: floatingNavBarHeight(context) + coachBubbleClearance(context) + resumeChipClearance(context)),
                                 ],
                               ),

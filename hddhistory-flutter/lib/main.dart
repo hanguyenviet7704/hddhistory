@@ -4,6 +4,10 @@ import 'package:hddhistory/hddhistory.dart';
 import 'core/dev_tools/event_inspector.dart';
 import 'core/dev_tools/network_inspector.dart';
 
+/// Shows the Network/Event Inspector launchers on DEV builds. Off unless the
+/// build passes `DEV_TOOLS=true` (e.g. a line in `.env/.env.dev`).
+const _devToolsEnabled = bool.fromEnvironment('DEV_TOOLS');
+
 void main() {
   AppService.instance.init(() => runApp(const AppProviders(child: DMainApp())));
 }
@@ -28,8 +32,9 @@ class DMainApp extends StatelessWidget {
       localizationsDelegates: quill.FlutterQuillLocalizations.localizationsDelegates,
       builder: (context, child) {
         final app = EasyLoading.init()(context, child);
-        // Floating draggable buttons for the in-app dev tools — DEV only.
-        if (F.appFlavor != Flavor.dev) return app;
+        // Floating draggable buttons for the in-app dev tools — DEV flavor,
+        // opt-in via `DEV_TOOLS=true` in the dart-define file.
+        if (F.appFlavor != Flavor.dev || !_devToolsEnabled) return app;
         return Stack(
           textDirection: TextDirection.ltr,
           children: [

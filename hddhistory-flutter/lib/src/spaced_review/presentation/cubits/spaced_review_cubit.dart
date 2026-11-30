@@ -7,6 +7,18 @@ class SpacedReviewCubit extends Cubit<SpacedReviewState> with CubitUseCaseHandle
 
   SpacedReviewCubit(this._getTodayUseCase, this._submitUseCase) : super(SpacedReviewState.initial());
 
+  /// Monotonic answer clock for the question on screen, capped at 120 s.
+  static const _maxResponseMs = 120000;
+  final Stopwatch _questionClock = Stopwatch();
+
+  /// Paused while the app is backgrounded (page lifecycle observer).
+  void setAppActive(bool active) =>
+      active && state.status == SpacedReviewStatus.question ? _questionClock.start() : _questionClock.stop();
+
+  void _restartQuestionClock() => _questionClock
+    ..reset()
+    ..start();
+
   /// Called whenever Home becomes active. What is due changes with the clock,
   /// not with anything the app does, so this always refetches — except while a
   /// session is running, where a refetch would swap the questions mid-play.
@@ -46,6 +58,7 @@ class SpacedReviewCubit extends Cubit<SpacedReviewState> with CubitUseCaseHandle
   void start() {
     if (!state.hasReviewAvailable) return;
     emit(_clearSession(state.copyWith(status: SpacedReviewStatus.question)));
+    _restartQuestionClock();
   }
 
   /// Leaving mid-session still credits every keypoint that was fully answered,
@@ -117,11 +130,14 @@ class SpacedReviewCubit extends Cubit<SpacedReviewState> with CubitUseCaseHandle
       placedOptionIds: state.placedOptionIds,
       selectedWordIndices: state.selectedWordIndices,
     );
+    _questionClock.stop();
+    final elapsedMs = _questionClock.elapsedMilliseconds.clamp(0, _maxResponseMs);
     emit(
       state.copyWith(
         status: SpacedReviewStatus.result,
         latestResult: result,
         results: [...state.results, result],
+        responseTimesMs: [...state.responseTimesMs, elapsedMs],
       ),
     );
     return result;
@@ -147,6 +163,7 @@ class SpacedReviewCubit extends Cubit<SpacedReviewState> with CubitUseCaseHandle
         ),
       ),
     );
+    _restartQuestionClock();
   }
 
   /// Back to Home from the completion screen: drop the finished session and
@@ -169,7 +186,7 @@ class SpacedReviewCubit extends Cubit<SpacedReviewState> with CubitUseCaseHandle
   }
 
   SpacedReviewState _clearSession(SpacedReviewState input) {
-    return _clearAnswer(input.copyWith(currentQuestionIndex: 0, results: const [], latestResult: null));
+    return _clearAnswer(input.copyWith(currentQuestionIndex: 0, results: const [], responseTimesMs: const [], latestResult: null));
   }
 
   SpacedReviewState _clearAnswer(SpacedReviewState input) {

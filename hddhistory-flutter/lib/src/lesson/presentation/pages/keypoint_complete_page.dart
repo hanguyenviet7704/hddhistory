@@ -42,7 +42,51 @@ class _KeypointCompletePageState extends State<KeypointCompletePage> {
         AppService.instance.appTrackingService.trackKeypointAudioCompleteView(trackingData);
       }
     });
+    // Registered after the tracking callback above so the screen view is
+    // counted first.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _offerCoachOrWalkOn());
   }
+
+  /// Null in widget tests that do not register the Coach.
+  final CoachStatusCubit? _coachStatus = coachStatusCubitOrNull();
+
+  /// True while the page waits for the Coach status to decide between
+  /// offering the Coach and walking on. Only THAT wait may walk on by itself:
+  /// the status flipping to "off" later (a 403 inside the open sheet) must not
+  /// navigate away from under the sheet.
+  bool _awaitingCoachStatus = false;
+
+  /// Set the first time the invitation is drawn. Monotonic and read only by
+  /// later builds, so it needs no setState.
+  bool _coachOffered = false;
+
+  /// A generated lesson's keypoints are not in the catalogue the Coach reads,
+  /// so asking about one would only ever 404.
+  bool _canAskCoachAbout(CourseLessonState lessonState) =>
+      !lessonState.selectedLesson.isImported && lessonState.resolvedCurrentKeypoint.id.isNotEmpty;
+
+  /// The one thing this page still offers: asking the history Coach about the
+  /// keypoint just finished. With the Coach off — or nothing it could answer
+  /// about — there is nothing to wait for, and the page walks on exactly as it
+  /// did before the Coach existed. `_handlePrimaryCta` guards its own re-entry.
+  void _offerCoachOrWalkOn() {
+    if (!mounted) return;
+    final status = _coachStatus;
+    if (status == null || !_canAskCoachAbout(context.read<CourseLessonCubit>().state)) {
+      _walkOn();
+      return;
+    }
+    if (status.state.isSettled) {
+      if (!status.state.isEnabled) _walkOn();
+      return;
+    }
+    // Normally settled already (the shell asks on its first tab); a cold deep
+    // link into a lesson can get here first. The listener in build decides.
+    _awaitingCoachStatus = true;
+    unawaited(status.ensureLoaded());
+  }
+
+  void _walkOn() => _handlePrimaryCta(context.read<CourseLessonCubit>().state, continueToNext: true);
 
   /// [continueToNext] separates the two ways off this screen: Skip CONTINUES
   /// the flow into the next keypoint, the X is an exit and always leaves for
@@ -259,6 +303,17 @@ class _KeypointCompletePageState extends State<KeypointCompletePage> {
             });
           },
         ),
+        // The cold case of [_offerCoachOrWalkOn]: the Coach status arrived
+        // after the first frame. Off (or unreachable) → walk on.
+        if (_coachStatus != null)
+          BlocListener<CoachStatusCubit, CoachAvailability>(
+            bloc: _coachStatus,
+            listenWhen: (previous, current) => _awaitingCoachStatus && current.isSettled,
+            listener: (context, availability) {
+              _awaitingCoachStatus = false;
+              if (!availability.isEnabled) _walkOn();
+            },
+          ),
       ],
       // Design "3 · Learning" → Lesson complete: X top-left, the floating
       // stacked-cards illustration with a drawn check, "Lesson complete!", and
@@ -295,46 +350,38 @@ class _KeypointCompletePageState extends State<KeypointCompletePage> {
                           ),
                         ),
                       ),
-                      // Owner 2026-09-05: "xoá sạch các màn này đi".
-                      //
-                      // The celebration — illustration, "Hoàn thành bài học!",
-                      // ⟨Luyện tập ngay⟩ and ⟨Bỏ qua, sang bài tiếp theo⟩ — is
-                      // gone. It was already only drawn when the Coach declined
-                      // to invite, and the reader still hit it mid-conversation
-                      // ("tôi đang chat với AI thì bị nhảy về màn này"). A
-                      // keypoint the Coach has nothing to say about now walks
-                      // straight on from `onResolved` below instead of parking
-                      // the reader on a photo with one ✕.
+                      // Owner 2026-09-05: "xoá sạch các màn này đi" — the old
+                      // celebration (illustration, ⟨Luyện tập ngay⟩, ⟨Bỏ qua⟩)
+                      // stays gone. What is left is ONE invitation: ask the
+                      // history Coach about this keypoint, or carry on. Drawn
+                      // only while the Coach is on; otherwise the page has
+                      // already walked on (see [_offerCoachOrWalkOn]).
+                      if (_coachStatus != null && _canAskCoachAbout(lessonState))
+                        Expanded(
+                          child: BlocBuilder<CoachStatusCubit, CoachAvailability>(
+                            bloc: _coachStatus,
+                            builder: (context, availability) {
+                              // Once offered, the page keeps its ⟨Tiếp tục⟩ even if
+                              // the Coach is switched off meanwhile (a 403 inside
+                              // the sheet) — only the ask button goes.
+                              if (availability.isEnabled) _coachOffered = true;
+                              if (!_coachOffered) return const SizedBox.shrink();
+
+                              return _KeypointCoachInvite(
+                                busy: _isHandlingPrimaryCta,
+                                onAsk: availability.isEnabled
+                                    ? () => unawaited(
+                                        showCoachSheet(context, keypointId: lessonState.resolvedCurrentKeypoint.id, entry: CoachEntry.keypoint),
+                                      )
+                                    : null,
+                                onContinue: () => _handlePrimaryCta(lessonState, continueToNext: true),
+                              );
+                            },
+                          ),
+                        ),
                     ],
                   ),
                 ),
-              ),
-              // Luồng 2/3 — the Coach's invitation after this keypoint (the talk),
-              // or after the course's last one (the recap). The server decides
-              // whether the Coach is on at all; this decides only when.
-              CoachKeypointInvite(
-                lessonId: lessonState.selectedLesson.id,
-                keypointId: lessonState.resolvedCurrentKeypoint.id,
-                courseId: lessonState.selectedLesson.courseId,
-                isCourseDone: context.read<CourseRoadmapCubit>().state.roadmap.isAllCurrentRoadmapContentCompleted,
-                // Named in the course-complete line. Only when Home's selected
-                // course IS this lesson's course — otherwise the line would
-                // name whatever the header happens to show.
-                courseTitle: context.read<HomeCubit>().state.isSelectedCourse(lessonState.selectedLesson.courseId) ? context.read<HomeCubit>().state.currentCourse.title.text : '',
-                quizQuestions: QuizCardAnswer.practiceQuestionsOf(context.read<LessonCubit>().state),
-                quizTitle: lessonState.currentTitle,
-                onContinue: () => _handlePrimaryCta(lessonState, continueToNext: true),
-                onResolved: (willInvite) {
-                  if (!mounted) return;
-                  // The Coach has nothing to say about this keypoint, and with
-                  // the celebration deleted there is nothing else on this page.
-                  // Walk on rather than leave the reader on a photo with one ✕.
-                  // `_handlePrimaryCta` guards its own re-entry, so a second
-                  // resolve cannot start a second navigation.
-                  if (willInvite == false) {
-                    _handlePrimaryCta(lessonState, continueToNext: true);
-                  }
-                },
               ),
             ],
           ),
@@ -344,7 +391,84 @@ class _KeypointCompletePageState extends State<KeypointCompletePage> {
   }
 }
 
+/// "Hoàn thành bài học!" and the history Coach's invitation: ⟨Hỏi Coach về bài
+/// này⟩ opens the sheet with this keypoint as its context, ⟨Tiếp tục⟩ goes on.
+/// Closing the sheet lands back here — backing out of a conversation is not a
+/// decision to move on, so the reader leaves by the button.
+class _KeypointCoachInvite extends StatelessWidget {
+  const _KeypointCoachInvite({required this.busy, required this.onAsk, required this.onContinue});
 
+  final bool busy;
 
+  /// Null once the Coach has been switched off — the ask button goes, the rest
+  /// of the page stays.
+  final VoidCallback? onAsk;
+  final VoidCallback onContinue;
 
+  @override
+  Widget build(BuildContext context) {
+    final onBg = studyThemeOnBg(context, AppCustomColor.textPrimary);
 
+    return Column(
+      children: [
+        Expanded(
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 72.w,
+                  height: 72.w,
+                  decoration: const BoxDecoration(color: AppCustomColor.brandPrimary50, shape: BoxShape.circle),
+                  child: Icon(Icons.check_rounded, size: 40.w, color: AppCustomColor.brandPrimary700),
+                ),
+                20.verticalSpace,
+                AppText(
+                  context.l10n.lesson.lessonCompleteTitle,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  style: AppStyle.textBold28.copyWith(color: onBg, height: 1.2),
+                ),
+                12.verticalSpace,
+                AppText(
+                  context.l10n.coach.keypointInviteBody,
+                  textAlign: TextAlign.center,
+                  maxLines: 100,
+                  style: AppStyle.text14.copyWith(color: studyThemeOnBg(context, AppCustomColor.textSecondary), height: 1.5),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (onAsk != null) ...[
+          SizedBox(
+            width: double.infinity,
+            child: CoachAskButton(label: context.l10n.coach.askAboutKeypoint, filled: true, onPressed: busy ? null : onAsk),
+          ),
+          8.verticalSpace,
+        ],
+        Semantics(
+          button: true,
+          child: GestureDetector(
+            onTap: busy ? null : onContinue,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              height: 44.h,
+              alignment: Alignment.center,
+              child: busy
+                  ? SizedBox(
+                      width: 18.w,
+                      height: 18.w,
+                      child: const CircularProgressIndicator(strokeWidth: 2, color: AppCustomColor.brandPrimary),
+                    )
+                  : AppText(
+                      context.l10n.common.kContinue,
+                      style: AppStyle.textBold16.copyWith(color: studyThemeOnBg(context, AppCustomColor.brandPrimary700)),
+                    ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

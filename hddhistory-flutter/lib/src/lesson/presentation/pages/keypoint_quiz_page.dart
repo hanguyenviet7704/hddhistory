@@ -24,9 +24,8 @@ class KeypointQuizPage extends StatefulWidget {
 
   /// Pushed imperatively rather than through a typed go_router route because it
   /// carries entities, and the repo has no `$extra` typed routes to follow.
-  /// Resolves with the deck's answers as checked so far — the AI Coach (luồng
-  /// 2) reads them to talk about the CONTENT of what went wrong. The Practice
-  /// Hub ignores the value.
+  /// Resolves with the deck's answers as checked so far. The Practice Hub
+  /// ignores the value.
   static Future<List<QuizCardAnswer>?> push(
     BuildContext context, {
     required String title,

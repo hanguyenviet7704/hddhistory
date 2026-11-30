@@ -68,6 +68,22 @@ class NotificationRoute extends BaseTransitionRouteData with $NotificationRoute 
 class ManageSubscriptionRoute extends BaseTransitionRouteData with $ManageSubscriptionRoute {
   const ManageSubscriptionRoute();
 
+  // Payments are off: every way into this screen is a no-op (see kPaymentsEnabled).
+  @override
+  String? redirect(BuildContext context, GoRouterState state) => kPaymentsEnabled ? null : RoutePath.home;
+
+  @override
+  void go(BuildContext context) => kPaymentsEnabled ? super.go(context) : null;
+
+  @override
+  Future<T?> push<T>(BuildContext context) async => kPaymentsEnabled ? super.push<T>(context) : null;
+
+  @override
+  void pushReplacement(BuildContext context) => kPaymentsEnabled ? super.pushReplacement(context) : null;
+
+  @override
+  void replace(BuildContext context) => kPaymentsEnabled ? super.replace(context) : null;
+
   @override
   RouteTransitionConfig get transitionConfig => RouteTransitionConfig.scale;
 

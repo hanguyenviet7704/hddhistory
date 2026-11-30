@@ -75,9 +75,11 @@ class OnboardV2BranchPage extends StatelessWidget {
           // Taxonomy tải được nhưng không nhánh nào `isSelectable && isActive`
           // (admin tắt hết / import lỗi): vẫn phải cho lối Thử lại, nếu không
           // user kẹt với danh sách rỗng và CTA tắt vĩnh viễn.
+          // Câu riêng, không màu lỗi — CTA phụ "Bỏ qua, chọn giúp tôi" là lối đi.
           else if (state.taxonomy.selectableBranches.isEmpty)
             OnboardV2InlineError(
-              message: onboardingL10n.onboardingV3TaxonomyLoadError,
+              message: onboardingL10n.onboardingV3TaxonomyEmpty,
+              isError: false,
               onRetry: () => unawaited(cubit.loadTaxonomy()),
             )
           else

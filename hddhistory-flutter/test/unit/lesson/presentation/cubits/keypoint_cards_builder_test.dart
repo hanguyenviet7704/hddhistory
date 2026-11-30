@@ -66,21 +66,38 @@ void main() {
     expect(built.cardToClip[2], 0);
   });
 
-  test('exercise items contribute clips but no cards', () {
-    // The exercise flow left the keypoint screen (PO, 2026-07-30): e1's two
-    // dubbed question clips still occupy slots 1..2 in the backend numbering,
-    // but no quiz card exists and its clips are not narratable.
+  test('exercise items come after the theory as silent quiz cards', () {
+    // Exercise back in the flow (2026-11-29): e1's two questions are quiz
+    // cards between t1 and t2. Their dubbed clips still occupy slots 1..2 in
+    // the backend numbering, but the quiz cards carry no clip and are not
+    // narratable.
     final built = builder.build(
       items: [_theory('t1', 1), _exercise('e1', 2), _theory('t2', 1)],
       currentLearningItemIndex: 2,
       liveIndexInCurrentItem: 0,
     );
 
-    expect(built.cards.where((c) => c.isQuiz), isEmpty);
-    expect(built.cards.length, 3); // t1 d0, t2 d0, done
+    expect(built.cards.length, 5); // t1 d0, e1 q0, e1 q1, t2 d0, done
+    expect(built.cards[1].isQuiz, isTrue);
+    expect(built.cards[2].isQuiz, isTrue);
+    expect(built.cards[2].learningItemId, 'e1');
     expect(built.cardToClip[0], 0);
-    expect(built.cardToClip[1], 3); // t2 d0 sits past e1's two question clips
+    expect(built.cardToClip.containsKey(1), isFalse);
+    expect(built.cardToClip.containsKey(2), isFalse);
+    expect(built.cardToClip[3], 3); // t2 d0 sits past e1's two question clips
     expect(built.narratableClips, {0, 3});
+  });
+
+  test('live on the exercise stops at the live question, before the done card', () {
+    final built = builder.build(
+      items: [_theory('t1', 2), _exercise('e1', 3)],
+      currentLearningItemIndex: 1,
+      liveIndexInCurrentItem: 1,
+    );
+
+    expect(built.cards.length, 5); // t1 d0, t1 d1, e1 q0, e1 q1, done
+    expect(built.liveCardIndex, 3);
+    expect(built.cards[3].isQuiz, isTrue);
   });
 
   test('extends past the live edge until the narrated clip has a card', () {
@@ -93,11 +110,12 @@ void main() {
       revealToClipIndex: 5,
     );
 
-    expect(built.liveCardIndex, 2);
-    expect(built.revealCardIndex, 3);
-    expect(built.cards[3].isTheory, isTrue);
-    expect(built.cards[3].learningItemId, 't2');
-    expect(built.cardToClip[3], 5);
+    // Cards: t1 d0, t1 d1, e1 q0, e1 q1, t2 d0 (live, clip 4), t2 d1 (clip 5).
+    expect(built.liveCardIndex, 4);
+    expect(built.revealCardIndex, 5);
+    expect(built.cards[5].isTheory, isTrue);
+    expect(built.cards[5].learningItemId, 't2');
+    expect(built.cardToClip[5], 5);
     // The done card still comes last.
     expect(built.cards.last.isDone, isTrue);
   });

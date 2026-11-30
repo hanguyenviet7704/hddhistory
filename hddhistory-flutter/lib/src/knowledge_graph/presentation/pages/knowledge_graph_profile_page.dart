@@ -254,6 +254,17 @@ class _KgProfileHero extends StatelessWidget {
               ),
             ),
           ],
+          // Hỏi coach lịch sử về đúng thực thể này — cuộc trò chuyện mở với
+          // hồ sơ của nó làm bối cảnh. Chỉ hiện khi coach đang bật.
+          CoachGate(
+            builder: (context) => Padding(
+              padding: EdgeInsets.only(top: 14.h),
+              child: CoachAskButton(
+                label: context.l10n.coach.askAboutEntity(name: coachShortName(profile.name)),
+                onPressed: () => unawaited(showCoachSheet(context, entityId: profile.id, entry: CoachEntry.entity)),
+              ),
+            ),
+          ),
         ],
       ),
     );

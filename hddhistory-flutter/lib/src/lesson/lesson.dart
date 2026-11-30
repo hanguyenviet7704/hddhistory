@@ -115,6 +115,7 @@ part 'presentation/cubits/report_issue/report_issue_cubit.dart';
 part 'presentation/helper/choice_correctness_rules.dart';
 part 'presentation/helper/choice_progress_mapper.dart';
 part 'presentation/helper/choice_scoring_rules.dart';
+part 'presentation/helper/keypoint_pass_rule.dart';
 part 'presentation/helper/lesson_exit_flow.dart';
 part 'presentation/helper/listen_chain_controller.dart';
 part 'presentation/helper/keypoint_rich_text.dart';

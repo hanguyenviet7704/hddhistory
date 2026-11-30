@@ -77,7 +77,7 @@ class _OnboardV2PickThemePageState extends State<OnboardV2PickThemePage> {
             _ThemeGrid(
               // Onboarding shows only FREE themes; premium ones are locked
               // behind the paywall and appear later in the in-app picker.
-              catalog: studyState.catalog.where((p) => !p.isPremium).toList(),
+              catalog: studyState.catalog.where((p) => !kPaymentsEnabled || !p.isPremium).toList(),
               selectedId: studyState.preset.id,
               soundOn: studyState.soundOn,
               onSelect: _selectPreset,

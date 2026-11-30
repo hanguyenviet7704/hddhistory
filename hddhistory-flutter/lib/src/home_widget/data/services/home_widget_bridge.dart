@@ -110,9 +110,15 @@ class HomeWidgetBridgeImpl implements HomeWidgetBridge {
 
   @override
   Future<void> clearKey(String key) async {
+    // Write '' instead of null: home_widget 0.9.3 on iOS receives a Dart null
+    // as NSNull (not Swift nil) and stores it in UserDefaults, which iOS 27
+    // rejects with an uncaught NSInvalidArgumentException ("non-property list
+    // object") that aborts the app. The widget extension treats '' like a
+    // missing key (payload JSON fails to parse -> fallback; empty image path ->
+    // bundled image).
     await home_widget_plugin.HomeWidget.saveWidgetData<String>(
       key,
-      null,
+      '',
       appGroupId: _appGroupId,
     );
   }

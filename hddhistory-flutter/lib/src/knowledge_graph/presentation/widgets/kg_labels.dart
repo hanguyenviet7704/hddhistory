@@ -1,6 +1,6 @@
 part of '../../knowledge_graph.dart';
 
-/// Nhãn tiếng Việt cho 35 loại quan hệ trong đồ thị.
+/// Nhãn tiếng Việt cho 36 loại quan hệ trong đồ thị.
 ///
 /// CỐ Ý không đi qua slang, khác phần còn lại của app. Bản thân dữ liệu đồ thị
 /// (tên nhân vật, mô tả, tên thời kỳ) chỉ có tiếng Việt và do server trả về,

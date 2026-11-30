@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 
 //* Import all dependencies here
+import '../../core/constants/constants.dart';
 import '../../core/utils/utils.dart';
 import '../../src/src.dart';
 import '../di/di.dart';
