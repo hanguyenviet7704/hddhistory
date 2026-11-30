@@ -9,6 +9,7 @@ import {
   IKgRelation,
   IKgSource,
 } from '../interface/entity-profile.interface';
+import { KgSnapshotRows } from '../interface/kg-snapshot.interface';
 import { Neo4jProvider } from '../neo4j/neo4j.provider';
 import { normalizeVietnamese } from '../util/normalize-vietnamese.util';
 
@@ -225,6 +226,79 @@ export class KnowledgeGraphRepository {
         typeof row.hops === 'number' ? row.hops : Number(row.hops?.low ?? 0),
       via: row.via ?? [],
     }));
+  }
+
+  /**
+   * Cả đồ thị, cho bản chụp trong bộ nhớ (`KnowledgeGraphSnapshotService`).
+   *
+   * Bốn truy vấn đọc chạy song song, trả về giá trị thuần (chuỗi, mảng chuỗi)
+   * chứ không trả nút: bản chụp không cần gì khác và như vậy không có số
+   * nguyên Neo4j `{low, high}` nào lọt ra ngoài. Đồ thị cỡ vài trăm nút nên
+   * đọc hết một lượt rẻ hơn nhiều so với truy vấn theo từng câu hỏi.
+   *
+   * Thuộc tính nạp bởi seeder mới (`date`, `aliases`, `sourceIds`, `:Claim`)
+   * có thể vắng trên đồ thị nạp bằng seeder cũ — chúng về null/rỗng, bên dựng
+   * bản chụp tự chuẩn hoá.
+   */
+  async loadSnapshot(): Promise<KgSnapshotRows> {
+    const [entities, relations, catalog, claims] = await Promise.all([
+      this.neo4j.read<KgSnapshotRows['entities'][number]>(
+        `
+        MATCH (e:Entity)
+        OPTIONAL MATCH (e)-[:IN_PERIOD]->(p:Period)
+        OPTIONAL MATCH (e)-[:CITED_BY]->(s:Source)
+        WITH e, collect(DISTINCT p.id) AS periodIds,
+             collect(DISTINCT s.id) AS sourceIds
+        RETURN e.id AS id, e.type AS type, e.name AS name,
+               e.description AS description, e.note AS note,
+               e.date AS date, e.aliases AS aliases,
+               head(periodIds) AS periodId, sourceIds
+        ORDER BY id
+        `,
+      ),
+      this.neo4j.read<KgSnapshotRows['relations'][number]>(
+        `
+        MATCH (h:Entity)-[r:RELATION]->(t:Entity)
+        RETURN h.id AS head, r.type AS type, t.id AS tail,
+               r.note AS note, r.sourceIds AS sourceIds
+        ORDER BY head, type, tail
+        `,
+      ),
+      this.neo4j.read<{
+        periods: KgSnapshotRows['periods'];
+        sources: KgSnapshotRows['sources'];
+      }>(
+        `
+        OPTIONAL MATCH (p:Period)
+        WITH collect(p {.id, .name, .start, .end}) AS periods
+        OPTIONAL MATCH (s:Source)
+        RETURN periods, collect(s {.id, .title, .note}) AS sources
+        `,
+      ),
+      this.neo4j.read<KgSnapshotRows['claims'][number]>(
+        `
+        MATCH (c:Claim)-[:ABOUT]->(e:Entity)
+        OPTIONAL MATCH (c)-[pos:POSITION]->(s:Source)
+        WITH c, e, pos, s
+        ORDER BY c.id, pos.order
+        WITH c, e, collect(
+          CASE WHEN s IS NULL THEN NULL
+               ELSE {sourceId: s.id, text: pos.text} END
+        ) AS positions
+        RETURN c.id AS id, e.id AS topicEntityId,
+               c.description AS description, positions
+        ORDER BY id
+        `,
+      ),
+    ]);
+
+    return {
+      entities,
+      relations,
+      periods: catalog[0]?.periods ?? [],
+      sources: catalog[0]?.sources ?? [],
+      claims,
+    };
   }
 
   private toSummary(properties: any): IKgEntitySummary {

@@ -13,10 +13,8 @@ import { AnalyticsDashboardService } from './analytics-dashboard.service';
 import { AnalyticsRollupService } from './analytics-rollup.service';
 import { AnalyticsController } from './analytics.controller';
 import { AnalyticsService } from './analytics.service';
-import { CoachDashboardService } from './coach-dashboard.service';
 import { AnalyticsDailyRepository } from './repository/analytics-daily.repository';
 import { AnalyticsDashboardRepository } from './repository/analytics-dashboard.repository';
-import { CoachDashboardRepository } from './repository/coach-dashboard.repository';
 import { UserEventRepository } from './repository/user-event.repository';
 import {
   AnalyticsDaily,
@@ -42,11 +40,9 @@ import { UserEvent, UserEventSchema } from './schema/user-event.schema';
     AnalyticsService,
     AnalyticsDashboardService,
     AnalyticsRollupService,
-    CoachDashboardService,
     UserEventRepository,
     AnalyticsDashboardRepository,
     AnalyticsDailyRepository,
-    CoachDashboardRepository,
   ],
   exports: [AnalyticsService, UserEventRepository, AnalyticsRollupService],
 })

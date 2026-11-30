@@ -22,7 +22,7 @@ export const CAMPAIGN_NOTI_TYPE = 'campaign';
  * Hai họ khoá cùng tồn tại là có lý do, không phải nợ kỹ thuật:
  * - `NotificationDeeplink` là đích của 8 loại có lịch. Vài cái chỉ có nghĩa khi
  *   bộ gửi bơm thêm dữ liệu vào payload (`new_course` cần `courseId`,
- *   `week_recap` cần `recapId`, `coach` cần `planId`) — campaign không có gì để
+ *   `week_recap` cần `recapId`) — campaign không có gì để
  *   bơm, nên màn soạn không mời chọn chúng. Vẫn NHẬN ở đây để campaign nháp tạo
  *   trước ngày này còn sửa và gửi được, và vì `home` với `resume_lesson` là hai
  *   đích campaign dùng nhiều nhất.

@@ -75,6 +75,13 @@ export class Configuration {
   get getEnvironment(): string {
     return this.envConfig.NODE_ENV;
   }
+  /**
+   * Chỉ dùng cho stack test local: AUTH_TOKEN_NO_EXPIRY=true thì token mới
+   * cấp không có `exp`. Bỏ qua khi NODE_ENV=production (JwtUtil log cảnh báo).
+   */
+  get authTokenNoExpiryRequested(): boolean {
+    return this.envConfig.AUTH_TOKEN_NO_EXPIRY === 'true';
+  }
 
   // Neo4j — đồ thị tri thức lịch sử
   get neo4jUri(): string {
@@ -144,18 +151,9 @@ export class Configuration {
     return this.envConfig.GEMINI_MODEL;
   }
 
-  // Scene WRITING gets its own optional model: it runs once per practice (not
-  // per turn) and carries the most multi-constraint prompt in the coach, so it
-  // can afford a stronger model than the every-turn replies. Unset = same as
-  // GEMINI_MODEL.
-  get getGeminiSceneModel(): string | undefined {
-    return this.envConfig.GEMINI_SCENE_MODEL;
-  }
-
-  // Comma-separated, best first: the models a busy one hands the turn on to,
-  // for the mornings Gemini answers 503. Unset = the built-in pair of aliases;
-  // the coach-config row overrides this, so a bad morning is fixable from the
-  // admin page rather than from a deploy.
+  // Comma-separated, best first: the models a busy one hands the call on to,
+  // for the mornings Gemini answers 429/503. Read by the Coach lịch sử's
+  // Gemini client.
   get getGeminiFallbackModels(): string | undefined {
     return this.envConfig.GEMINI_FALLBACK_MODELS;
   }

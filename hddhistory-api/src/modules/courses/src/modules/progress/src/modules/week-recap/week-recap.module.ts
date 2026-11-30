@@ -1,11 +1,6 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
-
-
-import { CoachDayLogModule } from 'src/modules/coach/src/modules/day-log/coach-day-log.module';
-import { CoachPlanModule } from 'src/modules/coach/src/modules/plan/coach-plan.module';
-import { CoachReflectionModule } from 'src/modules/coach/src/modules/reflection/coach-reflection.module';
 import {
   HabitCheckin,
   HabitCheckinSchema,
@@ -35,14 +30,6 @@ import { WeekRecapService } from './week-recap.service';
       { name: HabitCheckin.name, schema: HabitCheckinSchema },
     ]),
     StudyJournalModule,
-    // The LEAF coach modules, never CoachModule itself. CoachModule pulls in
-    // the reminder dispatcher, which imports NotificationModule, which imports
-    // THIS module — importing the parent here would close that ring and the app
-    // would not boot. These three own only their own collections and import
-    // nothing back.
-    CoachDayLogModule,
-    CoachPlanModule,
-    CoachReflectionModule,
     forwardRef(() => AuthModule),
   ],
   controllers: [WeekRecapController],

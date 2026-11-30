@@ -1,3 +1,5 @@
+import { dayMs } from './spaced-review.clock';
+
 /**
  * Lặp lại ngắt quãng kiểu Leitner, có chủ đích đơn giản: mỗi keypoint đứng ở
  * một "bậc", bậc quyết định bao lâu nữa mới phải ôn lại.
@@ -8,7 +10,6 @@
  */
 export const REVIEW_INTERVAL_DAYS = [1, 3, 7, 14, 30];
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Keypoint không có câu hỏi ôn nào (admin chưa gắn `isDailyWarmUp`) bị lùi
@@ -17,7 +18,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const NO_QUESTION_PARK_DAYS = 30;
 
 export const addDays = (from: Date, days: number): Date =>
-  new Date(from.getTime() + days * DAY_MS);
+  new Date(from.getTime() + days * dayMs());
 
 /** Lần ôn đầu tiên của một keypoint vừa học xong. */
 export const firstReviewAt = (learnedAt: Date): Date =>

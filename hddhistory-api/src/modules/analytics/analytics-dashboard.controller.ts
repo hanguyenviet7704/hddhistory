@@ -4,7 +4,6 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthGuard } from '@base/guard/auth.guard';
 
 import { AnalyticsDashboardService } from './analytics-dashboard.service';
-import { CoachDashboardService } from './coach-dashboard.service';
 import { GetDashboardDto } from './dto/get-dashboard.dto';
 
 /**
@@ -20,10 +19,7 @@ import { GetDashboardDto } from './dto/get-dashboard.dto';
 @UseGuards(AuthGuard)
 @Controller({ path: 'analytics/dashboard', version: '1' })
 export class AnalyticsDashboardController {
-  constructor(
-    private readonly svc: AnalyticsDashboardService,
-    private readonly coach: CoachDashboardService,
-  ) {}
+  constructor(private readonly svc: AnalyticsDashboardService) {}
 
   @Get('overview')
   @ApiOperation({ summary: 'Weekly report: one headline number per area' })
@@ -53,18 +49,5 @@ export class AnalyticsDashboardController {
   @ApiOperation({ summary: 'Learning milestones plus top courses and categories' })
   getLearning(@Query() dto: GetDashboardDto) {
     return this.svc.getLearning(dto);
-  }
-
-  /**
-   * Lives here rather than under `coach/` because the numbers come from
-   * `user_events` — the app's tracking stream, which the analytics module owns
-   * and indexes. The Coach's own collections answer a different question.
-   */
-  @Get('coach')
-  @ApiOperation({
-    summary: 'AI Coach: doors, in-session turns, how sessions end, surfaces',
-  })
-  getCoach(@Query() dto: GetDashboardDto) {
-    return this.coach.getStats(dto);
   }
 }

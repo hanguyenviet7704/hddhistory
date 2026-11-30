@@ -14,10 +14,10 @@ const DEFAULT_RANGE_DAYS = 7;
 /**
  * What "this period" and "the period before" mean, in one place.
  *
- * Lifted out of [AnalyticsDashboardService] when the Coach page needed the same
- * arithmetic. Two report pages that disagree about where the comparison window
- * starts would put two different "so với kỳ trước" badges on the same screen,
- * and nobody looking at them could tell which one was lying.
+ * Lifted out of [AnalyticsDashboardService] so every report page shares the
+ * same arithmetic. Two report pages that disagree about where the comparison
+ * window starts would put two different "so với kỳ trước" badges on the same
+ * screen, and nobody looking at them could tell which one was lying.
  */
 export const resolveDashboardFilter = (
   dto: GetDashboardDto,

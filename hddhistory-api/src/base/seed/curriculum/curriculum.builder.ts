@@ -4,6 +4,10 @@ import {
   CurriculumKeypoint,
   CurriculumLesson,
 } from './curriculum.types';
+import {
+  EXERCISE_ITEM_TITLE,
+  toExerciseQuestions,
+} from './curriculum-exercise';
 import { normalizeKey } from './curriculum.validator';
 
 export interface PeriodRef {
@@ -88,13 +92,13 @@ export type DocumentBlockDoc =
 export interface LearningItemDoc {
   _localKey: string;
   keypointLocalKey: string;
-  type: 'theory';
+  type: 'theory' | 'exercise';
   title: ViOnly;
-  description: ViOnly;
+  description: Partial<ViOnly>;
   image: string;
   tag: string[];
   index: number;
-  questions: never[];
+  questions: Record<string, unknown>[];
   subQuestions: never[];
   isSub: boolean;
   documents: {
@@ -338,6 +342,22 @@ export function buildSeedPlan(
             document: cardBlocks(k),
           })),
         });
+        if (l.exercises?.length) {
+          plan.learningItems.push({
+            _localKey: keypointKey,
+            keypointLocalKey: keypointKey,
+            type: 'exercise',
+            title: EXERCISE_ITEM_TITLE,
+            description: {},
+            image: '',
+            tag: ['vn-history', keypointKey],
+            index: 1,
+            questions: toExerciseQuestions(l.exercises),
+            subQuestions: [],
+            isSub: false,
+            documents: [],
+          });
+        }
       });
     });
   });

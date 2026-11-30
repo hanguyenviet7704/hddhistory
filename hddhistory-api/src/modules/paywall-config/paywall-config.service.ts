@@ -9,6 +9,10 @@ import {
 
 import { RequestService } from '@base/service/request.service';
 import { experimentBucket } from '@utils/experiment-bucket.util';
+import {
+  isPaymentsDisabled,
+  neutralizePaywallConfig,
+} from '@utils/payments-disabled';
 import { UserEventRepository } from 'src/modules/analytics/repository/user-event.repository';
 import { PaymentPlatform } from 'src/modules/payment/enum/payment.enum';
 import { ProductRepository } from 'src/modules/payment/products/repositories/product.repository';
@@ -95,6 +99,7 @@ export class PaywallConfigService {
    */
   async getMobileConfig(): Promise<PaywallConfigDto> {
     const current = await this.getCurrentOrSeed();
+    if (isPaymentsDisabled()) return neutralizePaywallConfig(current.config);
     return current.config;
   }
 

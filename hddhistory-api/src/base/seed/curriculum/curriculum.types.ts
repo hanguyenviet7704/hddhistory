@@ -4,6 +4,7 @@
  * Chỉ mang tiếng Việt (`...Vi`). Builder mới là chỗ bọc thành `ITranslation`
  * của app — tách vậy để file nội dung người biên tập đọc/sửa gọn hơn.
  */
+import { CurriculumExercise } from './curriculum-exercise';
 
 export interface CurriculumKeypoint {
   titleVi: string;
@@ -43,6 +44,8 @@ export interface CurriculumLesson {
   imageSource?: string;
   imageAuthor?: string;
   keypoints: CurriculumKeypoint[];
+  /** Câu trắc nghiệm của bài (tuỳ chọn) — xem curriculum-exercise.ts. */
+  exercises?: CurriculumExercise[];
 }
 
 export interface CurriculumCourse {

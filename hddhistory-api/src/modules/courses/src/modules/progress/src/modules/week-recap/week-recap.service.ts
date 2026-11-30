@@ -4,18 +4,12 @@ import { I18nContext } from 'nestjs-i18n';
 import { RequestService } from '@base/service/request.service';
 import { IResponseListPage } from '@utils/interface/paging/page.interface';
 import { getTranslationValue } from '@utils/translate';
-import { CoachDayLogService } from 'src/modules/coach/src/modules/day-log/coach-day-log.service';
-import { CoachPlanService } from 'src/modules/coach/src/modules/plan/coach-plan.service';
-import { CoachReflectionService } from 'src/modules/coach/src/modules/reflection/coach-reflection.service';
-import { CHANGE_BLOCK_MIN_WEEKS } from 'src/modules/coach/src/shared/coach.constant';
-
 
 import {
   GetCurrentWeekRecapDto,
   GetWeekRecapArchiveDto,
 } from './dto/week-recap.dto';
 import {
-  IWeekRecapCoach,
   IWeekRecapDay,
   IWeekRecapHabit,
   IWeekRecapLesson,
@@ -63,8 +57,6 @@ export interface WeekRecapDto {
     minutes: number;
   };
   days: Array<{ date: string; active: boolean; mood: number | null }>;
-  /** ⑤ the AI Coach block. Null when the week has nothing to show — the norm at first. */
-  coach: IWeekRecapCoach | null;
   lessons: Array<{
     courseId: string;
     courseTitle: string;
@@ -113,9 +105,6 @@ export class WeekRecapService {
     private readonly weekRecapHabitRepository: WeekRecapHabitRepository,
     private readonly studyJournalRepository: StudyJournalRepository,
     private readonly requestService: RequestService,
-    private readonly coachDayLogService: CoachDayLogService,
-    private readonly coachReflectionService: CoachReflectionService,
-    private readonly coachPlanService: CoachPlanService,
   ) {}
 
   private get userId(): string {
@@ -262,7 +251,7 @@ export class WeekRecapService {
     bounds: WeekBounds,
     tzOffset: number,
   ): Promise<Omit<Partial<WeekRecap>, 'weekNumber'> & { hasActivity: boolean }> {
-    const [items, checkins, dayLogs, coach] = await Promise.all([
+    const [items, checkins] = await Promise.all([
       this.studyJournalRepository.findItemsInWindow({
         userId: this.userId,
         fromUtc: bounds.weekStart,
@@ -273,17 +262,9 @@ export class WeekRecapService {
         dateOnlyFrom: bounds.dateOnlyFrom,
         dateOnlyTo: bounds.dateOnlyTo,
       }),
-      // The day-level mood the Coach records, which outranks a journal mood —
-      // see `buildDays`.
-      this.coachDayLogService.findBetween(
-        this.userId,
-        bounds.weekStart,
-        bounds.weekEnd,
-      ),
-      this.buildCoachBlock(bounds),
     ]);
 
-    const days = this.buildDays(bounds, tzOffset, items, checkins, dayLogs);
+    const days = this.buildDays(bounds, tzOffset, items, checkins);
     const habits = this.buildHabits(checkins);
 
     return {
@@ -306,7 +287,6 @@ export class WeekRecapService {
       lessons: this.buildLessons(items),
       habits,
       favouriteCourse: this.pickFavouriteCourse(items),
-      coach,
       generatedAt: new Date(),
     };
   }
@@ -383,7 +363,6 @@ export class WeekRecapService {
     tzOffset: number,
     items: StudyDayItem[],
     checkins: WeekRecapCheckin[],
-    dayLogs: Array<{ date: Date; mood?: number | null }> = [],
   ): IWeekRecapDay[] {
     const studied = new Set(
       items.map(item => formatLocalDate(item.submittedAt, tzOffset)),
@@ -397,17 +376,6 @@ export class WeekRecapService {
       // Rows arrive oldest first, so the last write wins: the mood shown is the
       // most recent thing the learner said about that day, not the first.
       if (checkin.mood) moods.set(date, checkin.mood);
-    }
-
-    // The Coach's day-level mood WINS over a journal mood, and that ordering is
-    // the point of having two sources at all. `habit_checkins.mood` answers
-    // "how did that one habit feel"; the Coach asks "how is your day", which is
-    // the question this row of the poster is actually captioned with. Applied
-    // second so it overwrites rather than being overwritten, and weeks that
-    // predate Coach simply have no rows here and keep their old behaviour.
-    for (const log of dayLogs) {
-      if (!log.mood) continue;
-      moods.set(formatLocalDate(log.date, 0), log.mood);
     }
 
     return bounds.dates.map(date => {
@@ -521,111 +489,6 @@ export class WeekRecapService {
    * five locales, and a learner who switches language should see their own
    * history in the new one.
    */
-  /**
-   * ⑤ — the Coach's four blocks for this week, or null when there is nothing.
-   *
-   * Null rather than a shape full of zeroes: the poster must draw nothing at
-   * all in that case. A "0 done, 0 missed" panel is a worse answer than no
-   * panel, because it reports a bad week rather than a week the Coach was not
-   * part of — and for the first weeks after launch that is everybody.
-   */
-  private async buildCoachBlock(
-    bounds: WeekBounds,
-  ): Promise<IWeekRecapCoach | null> {
-    const userId = this.userId;
-
-    const [evidence, ownWords, answered, answerCount, pairs] =
-      await Promise.all([
-        this.coachReflectionService.findEvidenceBetween(
-          userId,
-          bounds.weekStart,
-          bounds.weekEnd,
-        ),
-        this.coachReflectionService.findProblemStatementsBetween(
-          userId,
-          bounds.weekStart,
-          bounds.weekEnd,
-        ),
-        this.coachPlanService.findAnsweredBetween(
-          userId,
-          bounds.weekStart,
-          bounds.weekEnd,
-        ),
-        this.coachReflectionService.countAnswersBetween(
-          userId,
-          bounds.weekStart,
-          bounds.weekEnd,
-        ),
-        this.coachReflectionService.findAnswerPairs(userId),
-      ]);
-
-    const practised = {
-      done: answered.filter(p => p.lastAnswer === 'done').length,
-      missed: answered.filter(p => p.lastAnswer === 'missed').length,
-      noOccasion: answered.filter(p => p.lastAnswer === 'none').length,
-      answers: answerCount,
-    };
-
-    const hasAnything =
-      evidence.length > 0 ||
-      ownWords.length > 0 ||
-      answered.length > 0 ||
-      answerCount > 0;
-
-    if (!hasAnything) return null;
-
-    return {
-      evidence: evidence.map(row => row.content),
-      practised,
-      change: this.pickChange(pairs),
-      ownWords: ownWords.map(row => row.content),
-    };
-  }
-
-  /**
-   * The widest-apart pair of answers to the SAME situation, if any pair spans
-   * the minimum gap.
-   *
-   * Widest rather than most recent: the point of the block is to show distance
-   * travelled, and two answers a week apart rarely read as change even when
-   * they differ. Below the gap the block is omitted entirely rather than shown
-   * with a caveat.
-   */
-  private pickChange(
-    pairs: Array<{
-      first: { content: string; createdAt: Date };
-      latest: { content: string; createdAt: Date };
-    }>,
-  ): IWeekRecapCoach['change'] {
-    const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-
-    const eligible = pairs
-      .map(pair => ({
-        pair,
-        weeks: Math.floor(
-          (new Date(pair.latest.createdAt).getTime() -
-            new Date(pair.first.createdAt).getTime()) /
-            WEEK_MS,
-        ),
-      }))
-      .filter(entry => entry.weeks >= CHANGE_BLOCK_MIN_WEEKS)
-      // Identical wording is not change, however long the gap.
-      .filter(
-        entry =>
-          entry.pair.first.content.trim() !== entry.pair.latest.content.trim(),
-      )
-      .sort((a, b) => b.weeks - a.weeks);
-
-    const best = eligible[0];
-    if (!best) return null;
-
-    return {
-      before: best.pair.first.content,
-      after: best.pair.latest.content,
-      weeksApart: best.weeks,
-    };
-  }
-
   private toDto(recap: WeekRecap): WeekRecapDto {
     const lang = I18nContext.current()?.lang ?? 'en';
 
@@ -660,7 +523,6 @@ export class WeekRecapService {
             image: recap.favouriteCourse.image ?? '',
           }
         : null,
-      coach: recap.coach ?? null,
       viewedAt: recap.viewedAt ? recap.viewedAt.toISOString() : null,
       dismissedAt: recap.dismissedAt ? recap.dismissedAt.toISOString() : null,
     };

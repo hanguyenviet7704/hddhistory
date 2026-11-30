@@ -528,13 +528,24 @@ describe('PaywallConfigService — first-read Remote Config cutover seed', () =>
   });
 
   it('getMobileConfig returns the raw config object, not the admin envelope', async () => {
+    process.env.PAYMENTS_DISABLED = 'false';
     const { service } = makeService();
 
     const result = await service.getMobileConfig();
+    delete process.env.PAYMENTS_DISABLED;
 
     expect(result).toEqual(makeValidConfig());
     expect((result as any).version).toBeUndefined();
     expect((result as any).publishedAt).toBeUndefined();
+  });
+
+  it('getMobileConfig switches every paywall trigger off by default', async () => {
+    const { service } = makeService();
+
+    const result = await service.getMobileConfig();
+
+    expect(result.enableLessonLock).toBe(false);
+    expect(result.autoOpen.enabled).toBe(false);
   });
 
   it('throws NotFoundException when the table is empty and Remote Config has no value either', async () => {

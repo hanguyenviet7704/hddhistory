@@ -229,12 +229,14 @@ export const DEEPLINK_DESTINATIONS: DeeplinkDestinationDef[] = [
   },
   {
     key: 'coach',
-    label: 'AI Coach',
+    label: 'Coach lịch sử',
     group: 'Engagement',
-    // Bản đầu tiên có đích này trong enum Flutter (1.6.0+145). Bản cũ hơn rơi
-    // về Home như mọi khoá lạ.
-    minAppBuild: 145,
-    note: 'Mở sheet AI Coach trên Home — đúng chỗ push nhắc hẹn dẫn tới. Cửa vào (điểm danh / hỏi lại hẹn / kể chuyện) do server quyết.',
+    // Khoá có từ 1.6.0+145 nhưng khi đó mở coach thói quen cũ, mà API của nó
+    // đã gỡ: bản ≤ 168 mở ra một sheet gọi endpoint không còn. 169 là bản đầu
+    // mang Coach lịch sử (API và Flutter lên cùng nhau) — chỉnh lại nếu số
+    // build phát hành thật khác.
+    minAppBuild: 169,
+    note: 'Mở sheet Coach lịch sử — hỏi–đáp tự do về lịch sử Việt Nam, trả lời chỉ từ dữ kiện trong đồ thị tri thức, có dẫn nguồn.',
     params: NO_PARAMS,
   },
 ];

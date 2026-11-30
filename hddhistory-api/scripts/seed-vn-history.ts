@@ -202,7 +202,11 @@ async function main() {
       image: li.image,
       tag: li.tag,
       index: li.index,
-      questions: li.questions,
+      // Câu của item exercise mang keypointId (phiên ôn lọc theo nó); id thật
+      // của keypoint chỉ có lúc ghi nên gắn ở đây.
+      questions: li.questions.map((q) =>
+        li.type === 'exercise' ? { ...q, keypointId } : q,
+      ),
       subQuestions: li.subQuestions,
       isSub: li.isSub,
       documents: li.documents,

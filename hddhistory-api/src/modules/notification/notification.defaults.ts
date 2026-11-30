@@ -605,52 +605,8 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: INotificationTemplateSeed[] = [
   },
   {
     /**
-     * ④ The Coach's commitment reminder.
-     *
-     * `localHour` here is INERT and 0 says so: this type is skipped by the
-     * template loop entirely (`dispatchDueNotifications`), because the reader
-     * chose the hour themselves when they made the promise. What this row
-     * actually carries is the sentence FRAME in five languages — the reminder's
-     * content is `{context}` and `{action}`, which are the reader's own words
-     * and could never live in a template.
-     *
-     * Disabled by default like the recap pair: someone turns this on when the
-     * feature is ready to reach real people.
-     */
-    type: NotificationType.COACH_PLAN_REMINDER,
-    enabled: false,
-    localHour: 0,
-    deeplink: NotificationDeeplink.COACH,
-    variants: [
-      variant('v1', {
-        vi: {
-          title: '{context} — {action}.',
-          body: 'Hôm nay có dịp nào chưa?',
-        },
-        en: {
-          title: '{context} — {action}.',
-          body: 'Has the moment come up yet today?',
-        },
-        ko: {
-          title: '{context} — {action}.',
-          body: '오늘 그런 순간이 있었나요?',
-        },
-        zh: {
-          title: '{context} — {action}。',
-          body: '今天遇到这样的时刻了吗？',
-        },
-        ja: {
-          title: '{context} — {action}。',
-          body: '今日、その場面はありましたか？',
-        },
-      }),
-    ],
-  },
-  {
-    /**
-     * Nhắc học theo GIỜ USER CHỌN ở onboarding (S8) — cùng dạng với
-     * COACH_PLAN_REMINDER: `localHour` ở đây TRƠ, bị bỏ qua ở
-     * `dispatchDueNotifications`, vì giờ gửi thật nằm ở
+     * Nhắc học theo GIỜ USER CHỌN ở onboarding (S8): `localHour` ở đây TRƠ,
+     * bị bỏ qua ở `dispatchDueNotifications`, vì giờ gửi thật nằm ở
      * `users.studyReminderTime`. Xem `OnboardingStudyReminderDispatcher`.
      */
     type: NotificationType.ONBOARDING_STUDY_REMINDER,
@@ -714,16 +670,16 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: INotificationTemplateSeed[] = [
 /**
  * At most this many notifications per user per local day, across all types.
  *
- * Nine types now exist (daily quote, the progress finish/start pair sharing
- * one slot, new course, habit tracking, the weekly recap pair, the Coach's
- * plan reminder, and onboarding_study_reminder), so a cap of 4 can now
- * genuinely outrank one of them on a busy day — including
- * onboarding_study_reminder, even though its send time is the one thing the
- * READER chose for themselves at onboarding, not a time this file picked.
- * Whether a self-chosen reminder should win a slot over a system nudge ahead
- * of it, or whether the cap itself should grow past four now that there are
- * nine types instead of five, is an open product decision this comment does
- * not settle — don't bump the number without that conversation.
+ * Eight types now exist (daily quote, the progress finish/start pair sharing
+ * one slot, new course, habit tracking, the weekly recap pair, and
+ * onboarding_study_reminder), so a cap of 4 can now genuinely outrank one of
+ * them on a busy day — including onboarding_study_reminder, even though its
+ * send time is the one thing the READER chose for themselves at onboarding,
+ * not a time this file picked. Whether a self-chosen reminder should win a
+ * slot over a system nudge ahead of it, or whether the cap itself should grow
+ * past four now that there are eight types instead of five, is an open product
+ * decision this comment does not settle — don't bump the number without that
+ * conversation.
  *
  * It was 2 while there were three types, which meant the 20:00 and 21:00
  * nudges were unreachable for any reader who qualified for the two morning

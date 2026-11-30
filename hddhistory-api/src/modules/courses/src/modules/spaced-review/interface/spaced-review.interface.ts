@@ -17,9 +17,14 @@ export interface ISpacedReviewTodayResponse {
   keypoints: ISpacedReviewKeypoint[];
   /** Hạn ôn gần nhất khi hôm nay không còn gì — để app báo "ôn tiếp vào…". */
   nextDueAt: Date | null;
+  /** Chỉ lịch GRSR: ngân sách thời gian phiên (giây) và ước lượng đã dùng. */
+  budgetSeconds?: number;
+  estimatedSeconds?: number;
 }
 
 export interface ISpacedReviewSubmitResponse {
   updated: number;
+  /** Chỉ lịch GRSR: số keypoint khác bị kéo lịch sớm hơn vì lan truyền. */
+  propagated?: number;
   nextDueAt: Date | null;
 }

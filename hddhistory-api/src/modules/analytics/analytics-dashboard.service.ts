@@ -52,9 +52,9 @@ export class AnalyticsDashboardService {
 
   // ------------------------------------------------------------- plumbing
 
-  // The four below live in `dashboard-period.helper` so that this page and the
-  // Coach page cannot disagree about where the comparison window starts. Kept
-  // as methods rather than rewriting every `this.` call site in this file.
+  // The four below live in `dashboard-period.helper` so that every report page
+  // agrees on where the comparison window starts. Kept as methods rather than
+  // rewriting every `this.` call site in this file.
   private resolveFilter(dto: GetDashboardDto): IDashboardFilter {
     return resolveDashboardFilter(dto);
   }

@@ -65,8 +65,8 @@ export class AnalyticsDashboardRepository {
    * Range + dimension filters, the shape every event pipeline starts with.
    *
    * The three below are thin wrappers over `dashboard-match.helper` so that
-   * this class and [CoachDashboardRepository] cannot disagree about what a
-   * filter means. Kept as methods rather than replacing ~30 `this.` call sites.
+   * every event pipeline agrees on what a filter means. Kept as methods rather
+   * than replacing ~30 `this.` call sites.
    */
   private buildMatch(filter: IDashboardFilter): FilterQuery<UserEvent> {
     return buildEventMatch(filter);

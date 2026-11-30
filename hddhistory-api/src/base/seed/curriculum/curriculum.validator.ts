@@ -3,6 +3,7 @@ import {
   CurriculumFile,
   CurriculumLesson,
 } from './curriculum.types';
+import { validateExercises } from './curriculum-exercise';
 
 export interface SeedRef {
   periodIds: Set<string>;
@@ -200,6 +201,7 @@ function validateLesson(l: CurriculumLesson, at: string, ctx: Ctx): string | und
   const title = requireTitle(l as any, at, errors);
   requireText(l as any, 'descriptionVi', at, errors);
   validateImageFields(l as unknown as Record<string, unknown>, at, errors);
+  errors.push(...validateExercises((l as { exercises?: unknown }).exercises, at));
 
   if (!Array.isArray(l.keypoints)) {
     errors.push(`${at}: thiếu mảng keypoints`);

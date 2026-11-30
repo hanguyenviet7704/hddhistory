@@ -6,10 +6,10 @@ import { UserEvent } from '../schema/user-event.schema';
 /**
  * The `$match` every cross-user event pipeline starts with.
  *
- * Lifted out of [AnalyticsDashboardRepository] when the Coach panel needed the
- * same three dimension filters: two repositories reading the same collection
- * must agree on what "prod, iOS, 1.6.0" means, and the way to guarantee that is
- * one function rather than two copies that drift.
+ * Lifted out of [AnalyticsDashboardRepository] so every event pipeline shares
+ * the same three dimension filters: two repositories reading the same
+ * collection must agree on what "prod, iOS, 1.6.0" means, and the way to
+ * guarantee that is one function rather than two copies that drift.
  */
 export const buildEventMatch = (
   filter: IDashboardFilter,

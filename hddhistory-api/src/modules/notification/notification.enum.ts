@@ -50,21 +50,13 @@ export enum NotificationType {
    */
   WEEKLY_RECAP_REMINDER = 'weekly_recap_reminder',
   /**
-   * The AI Coach's commitment reminder (④) — "khi họp nhóm — nói ra ý mình".
-   *
-   * The one type whose SEND TIME is not this enum's business: the reader picks
-   * an hour per commitment when they make it, so `localHour` on its template is
-   * unused and `dispatchDueNotifications` skips it entirely. The template row
-   * still exists, and has to — it carries the five locales of the sentence
-   * frame the reader's own words are dropped into, plus the deeplink.
-   *
-   * See `CoachPlanReminderDispatcher`, which owns the schedule half.
-   */
-  COACH_PLAN_REMINDER = 'coach_plan_reminder',
-  /**
-   * Nhắc học theo GIỜ USER CHỌN ở onboarding (S8). `localHour` của template trơ
-   * như coach_plan_reminder; giờ thật nằm ở `users.studyReminderTime`. Xem
+   * Nhắc học theo GIỜ USER CHỌN ở onboarding (S8). `localHour` của template trơ;
+   * giờ thật nằm ở `users.studyReminderTime`. Xem
    * `OnboardingStudyReminderDispatcher`.
+   *
+   * (`coach_plan_reminder` từng đứng trước giá trị này — nhắc hẹn của coach thói
+   * quen cũ, đã gỡ. Bản ghi template/log cũ mang type đó vẫn có thể còn trong DB;
+   * `NotificationTemplateService` lọc bỏ type lạ khi đọc.)
    */
   ONBOARDING_STUDY_REMINDER = 'onboarding_study_reminder',
 }
@@ -116,10 +108,10 @@ export enum NotificationDeeplink {
    */
   WEEK_RECAP = 'week_recap',
   /**
-   * The Coach sheet, opened on the commitment the push is about — its `planId`
-   * rides in the payload. Installs that predate this value log it as
-   * unsupported and simply open the app, which is the right degradation: the
-   * bubble is on Home anyway.
+   * The Coach lịch sử sheet (hỏi–đáp lịch sử Việt Nam), opened with no context
+   * — same destination as the `coach` key of the deeplink catalog. No scheduled
+   * type points here by default; it stays so a template or campaign can, and
+   * so rows written by the old habit coach's reminder still validate.
    */
   COACH = 'coach',
 }

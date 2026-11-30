@@ -4,6 +4,7 @@ import { Connection, Model } from 'mongoose';
 
 import { AbstractRepository } from '@base/database/mongodb/abstract.repository';
 
+import { IFsrsState } from '../fsrs/fsrs-scheduler';
 import { SpacedReviewItem } from '../schema/spaced-review-item.schema';
 
 const DUPLICATE_KEY = 11000;
@@ -99,6 +100,8 @@ export class SpacedReviewItemRepository extends AbstractRepository<SpacedReviewI
       step: number;
       dueAt: Date;
       correct: boolean;
+      /** Trạng thái FSRS mới — chỉ có khi lần ôn chạy bằng FSRS. */
+      fsrs?: IFsrsState;
     }[],
     now: Date,
   ): Promise<void> {
@@ -113,9 +116,43 @@ export class SpacedReviewItemRepository extends AbstractRepository<SpacedReviewI
               step: update.step,
               dueAt: update.dueAt,
               lastReviewedAt: now,
+              ...(update.fsrs ?? {}),
             },
             $inc: { reviewCount: 1, lapses: update.correct ? 0 : 1 },
           },
+        },
+      })),
+      { ordered: false },
+    );
+  }
+
+  /** Mọi dòng lịch của một người (GRSR: lan truyền + lợi ích dây chuyền). */
+  async findAllForUser(userId: string): Promise<SpacedReviewItem[]> {
+    return this.model
+      .find({ userId }, { createdBy: 0, updatedBy: 0 })
+      .lean() as unknown as Promise<SpacedReviewItem[]>;
+  }
+
+  /**
+   * Ghi kết quả lan truyền GRSR: độ bền mới (và trạng thái FSRS khởi tạo từ
+   * Leitner nếu trước đó chưa có) + hạn mới. Điều kiện `dueAt ≥ dueAfter` để
+   * một lần ghi chậm không bao giờ đẩy hạn ra xa hơn.
+   */
+  async applyPropagation(
+    userId: string,
+    changes: { keypointId: string; dueAt: Date; fsrs: IFsrsState }[],
+  ): Promise<void> {
+    if (!changes.length) return;
+
+    await this.model.bulkWrite(
+      changes.map(change => ({
+        updateOne: {
+          filter: {
+            userId,
+            keypointId: change.keypointId,
+            dueAt: { $gte: change.dueAt },
+          },
+          update: { $set: { ...change.fsrs, dueAt: change.dueAt } },
         },
       })),
       { ordered: false },

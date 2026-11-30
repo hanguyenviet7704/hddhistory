@@ -12,6 +12,10 @@ import {
 import { Brackets, DataSource } from 'typeorm';
 
 import { Configuration } from '@base/config/configuration';
+import {
+  buildPaymentsDisabledSubscription,
+  isPaymentsDisabled,
+} from '@utils/payments-disabled';
 
 import {
   ProductType,
@@ -67,6 +71,10 @@ export class SubscriptionService implements OnModuleInit, OnModuleDestroy {
   async findActivePremiumForUser(userId: string) {
     const subscription =
       await this.subscriptionRepository.findActivePremiumForUser(userId);
+    if (!subscription && isPaymentsDisabled()) {
+      // Everyone is premium (see payments-disabled.ts); a real sub still wins.
+      return buildPaymentsDisabledSubscription(userId) as unknown as Subscription;
+    }
     return subscription;
   }
 

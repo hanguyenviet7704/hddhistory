@@ -133,17 +133,13 @@ export class NotificationDispatchService {
     const storedByCanonical = await this.storedZonesByCanonical();
 
     for (const template of templates) {
-      // The Coach reminder and the onboarding study reminder are both scheduled
-      // per READER, not per template: the reader picks the hour (a commitment's
-      // hour, or `users.studyReminderTime`), so `template.localHour` means
-      // nothing for either. Their template rows exist only to carry the five
-      // locales of the copy and the deeplink; the schedule halves live in
-      // `CoachPlanReminderDispatcher` / `OnboardingStudyReminderDispatcher`,
-      // which call `sendDirect` below.
-      if (
-        template.type === NotificationType.COACH_PLAN_REMINDER ||
-        template.type === NotificationType.ONBOARDING_STUDY_REMINDER
-      ) {
+      // The onboarding study reminder is scheduled per READER, not per
+      // template: the reader picks the hour (`users.studyReminderTime`), so
+      // `template.localHour` means nothing for it. Its template row exists only
+      // to carry the five locales of the copy and the deeplink; the schedule
+      // half lives in `OnboardingStudyReminderDispatcher`, which calls
+      // `sendDirect` below.
+      if (template.type === NotificationType.ONBOARDING_STUDY_REMINDER) {
         continue;
       }
 

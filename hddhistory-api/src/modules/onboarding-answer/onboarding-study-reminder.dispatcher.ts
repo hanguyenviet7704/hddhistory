@@ -27,15 +27,15 @@ interface StudyReminderCandidate {
 }
 
 /**
- * Nhắc học theo giờ USER chọn ở onboarding — sao y `CoachPlanReminderDispatcher`:
- * mọi thứ sau "ai, lúc nào" (trần/ngày, claim, FCM, log) là của
+ * Nhắc học theo giờ USER chọn ở onboarding: mọi thứ sau "ai, lúc nào"
+ * (trần/ngày, claim, FCM, log) là của
  * `NotificationDispatchService.sendDirect`. Ở đây chỉ: giờ nào đang có người
  * đặt → zone nào vừa tới giờ đó → user nào trong zone có đúng giờ đó (+ segment
  * của template) → chọn biến thể → gửi.
  *
  * Một push mỗi user mỗi tick tự nhiên xảy ra: `studyReminderTime` là MỘT giá trị
  * trên user, nên user chỉ khớp đúng một `time` trong vòng lặp — không cần gom
- * "first per user" như Coach (nơi nhiều commitment có thể trùng giờ).
+ * "first per user".
  */
 @Injectable()
 export class OnboardingStudyReminderDispatcher {

@@ -6,7 +6,6 @@ import { AbstractDocument } from '@base/database/mongodb/abstract.schema';
 import {
   IWeekRecap,
   IWeekRecapCourse,
-  IWeekRecapCoach,
   IWeekRecapDay,
   IWeekRecapHabit,
   IWeekRecapLesson,
@@ -82,18 +81,6 @@ export class WeekRecap extends AbstractDocument implements IWeekRecap {
   /** Exactly seven entries, Monday first. */
   @Prop({ type: [SchemaTypes.Mixed], default: [] })
   days: IWeekRecapDay[];
-
-  /**
-   * ⑤ the AI Coach's four blocks, frozen into the snapshot like everything else
-   * on this poster.
-   *
-   * Computed at cut time rather than on read for the same reason the stats are:
-   * a poster somebody has already shared must not change its mind later. Null —
-   * and absent on every document written before Coach shipped — means the
-   * poster draws nothing here.
-   */
-  @Prop({ type: SchemaTypes.Mixed, default: null })
-  coach?: IWeekRecapCoach | null;
 
   @Prop({ type: [SchemaTypes.Mixed], default: [] })
   lessons: IWeekRecapLesson[];

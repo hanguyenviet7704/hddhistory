@@ -4,6 +4,7 @@ import { ConfigurationProvider } from '@base/config/configuration.provider';
 import { LoggerModule } from '@base/logging/logger.module';
 import { AuthModule } from 'src/modules/user/src/modules/auth/auth.module';
 
+import { KnowledgeGraphSnapshotService } from './knowledge-graph-snapshot.service';
 import { KnowledgeGraphController } from './knowledge-graph.controller';
 import { KnowledgeGraphService } from './knowledge-graph.service';
 import { Neo4jProvider } from './neo4j/neo4j.provider';
@@ -18,6 +19,10 @@ import { KnowledgeGraphRepository } from './repository/knowledge-graph.repositor
  * chi phí tăng theo cấp số nhân theo số bước.
  *
  * Nạp dữ liệu: `npm run seed:knowledge-graph`.
+ *
+ * `KnowledgeGraphSnapshotService` (cả đồ thị trong bộ nhớ, cho coach lịch sử)
+ * chỉ cần `KnowledgeGraphRepository` → `Neo4jProvider` → `Configuration`, đều
+ * khai trong module này; module khác chỉ cần import `KnowledgeGraphModule`.
  */
 @Module({
   imports: [forwardRef(() => AuthModule), LoggerModule],
@@ -27,7 +32,12 @@ import { KnowledgeGraphRepository } from './repository/knowledge-graph.repositor
     Neo4jProvider,
     KnowledgeGraphRepository,
     KnowledgeGraphService,
+    KnowledgeGraphSnapshotService,
   ],
-  exports: [KnowledgeGraphService, KnowledgeGraphRepository],
+  exports: [
+    KnowledgeGraphService,
+    KnowledgeGraphRepository,
+    KnowledgeGraphSnapshotService,
+  ],
 })
 export class KnowledgeGraphModule {}

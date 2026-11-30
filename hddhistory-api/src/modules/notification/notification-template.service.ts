@@ -19,6 +19,22 @@ import {
   INotificationVariant,
 } from './schema/notification-template.schema';
 
+/**
+ * Types this build knows. A template row whose `type` is not in here was
+ * written for a type since removed (`coach_plan_reminder`, the old habit
+ * coach's reminder) and is kept in the collection only because nothing drops
+ * it. Mongoose does not validate `enum` on read, so such a row would otherwise
+ * reach the admin list, the export file (whose import DTO would then reject
+ * it) and the scheduler (which would walk it at its inert `localHour` for
+ * nobody). Filtering here keeps every reader on known types.
+ */
+const KNOWN_NOTIFICATION_TYPES = new Set<string>(
+  Object.values(NotificationType),
+);
+
+const isKnownType = (template: { type?: string }) =>
+  !!template.type && KNOWN_NOTIFICATION_TYPES.has(template.type);
+
 /** The stored fields a variant save has to write together. */
 interface IVariantWrite {
   variants: INotificationVariant[];
@@ -64,11 +80,13 @@ export class NotificationTemplateService {
 
   async findAll() {
     await this.seedMissing();
-    return this.templateRepository.findAllTemplates();
+    const templates = await this.templateRepository.findAllTemplates();
+    return templates.filter(isKnownType);
   }
 
   async findEnabled() {
-    return this.templateRepository.findEnabled();
+    const templates = await this.templateRepository.findEnabled();
+    return templates.filter(isKnownType);
   }
 
   async update(type: NotificationType, dto: UpdateNotificationTemplateDto) {

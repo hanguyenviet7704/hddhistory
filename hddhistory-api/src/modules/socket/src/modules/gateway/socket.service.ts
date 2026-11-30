@@ -4,11 +4,7 @@ import { Server, Socket } from 'socket.io';
 import { Configuration } from '@base/config/configuration';
 import { JwtUtil } from '@utils/jwt';
 
-import {
-  coachRoomFor,
-  IDataJoinRoom,
-  SocketServerEvent,
-} from './interface/socket.interface';
+import { IDataJoinRoom, SocketServerEvent } from './interface/socket.interface';
 import { StreamService } from '../stream/stream.service';
 import { StreamMessageDto } from './dto/message.dto';
 
@@ -35,9 +31,7 @@ export class SocketService {
      *
      * This used to be a bare `await this.jwt.verify(token)` inside a try/catch,
      * which meant the catch could never fire and any two space-separated words
-     * in the Authorization header were accepted as a login. Harmless while the
-     * only traffic here was Output Practice's own echo; not harmless now that
-     * the Coach previews a reader's conversation over this socket.
+     * in the Authorization header were accepted as a login.
      *
      * Same null check the HTTP `AuthGuard` has always made — see its own
      * `decode === null` branch.
@@ -53,16 +47,8 @@ export class SocketService {
       return;
     }
 
-    /**
-     * The reader's own room, joined SERVER-side from the verified token.
-     *
-     * Never from anything the client sends. `handleJoinRoom` will put a socket
-     * into any room it asks for by name, so a room derived from a client-supplied
-     * id would let one reader subscribe to another reader's coach session and
-     * watch it being written.
-     */
+    // Taken from the verified token, never from anything the client sends.
     client.data.userId = decoded.id;
-    client.join(coachRoomFor(decoded.id));
 
     console.log(`Client connected: ${client.id}`);
   }

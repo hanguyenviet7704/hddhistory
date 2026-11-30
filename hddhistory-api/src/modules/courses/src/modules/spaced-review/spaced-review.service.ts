@@ -2,27 +2,27 @@ import { Injectable } from '@nestjs/common';
 
 import { RequestService } from '@base/service/request.service';
 
-import { SubmitSpacedReviewDto } from './dto/spaced-review.dto';
 import {
   ISpacedReviewKeypoint,
-  ISpacedReviewSubmitResponse,
   ISpacedReviewTodayResponse,
 } from './interface/spaced-review.interface';
 import { SpacedReviewItemRepository } from './repository/spaced-review-item.repository';
+import { SpacedReviewConfigService } from './spaced-review-config.service';
+import {
+  MAX_QUESTIONS_PER_KEYPOINT,
+  pickRandom,
+  SpacedReviewSessionService,
+} from './spaced-review-session.service';
 import {
   addDays,
   firstReviewAt,
   NO_QUESTION_PARK_DAYS,
-  nextReview,
 } from './spaced-review.schedule';
 import { ContentSource } from '../course-version/content-source.service';
 import { LearningItemType } from '../learning-item/enum/learning-item.enum';
 import { ExerciseInput } from '../learning-item/interface/learning-item.interface';
 import { UserProgressRepository } from '../progress/src/modules/user-progress/repository/user-progress.repository';
 
-/** Một phiên ~3 phút: tối đa 5 keypoint × 2 câu. */
-const MAX_KEYPOINTS_PER_SESSION = 5;
-const MAX_QUESTIONS_PER_KEYPOINT = 2;
 /**
  * Lấy rộng hơn số cần dùng để còn chỗ bỏ qua keypoint không có câu hỏi ôn mà
  * vẫn đủ phiên — chỉ là số dòng lịch đọc lên, không phải nội dung.
@@ -38,6 +38,8 @@ export class SpacedReviewService {
     private readonly userProgressRepository: UserProgressRepository,
     private readonly contentSource: ContentSource,
     private readonly requestService: RequestService,
+    private readonly sessionService: SpacedReviewSessionService,
+    private readonly configService: SpacedReviewConfigService,
   ) {}
 
   private get userId(): string {
@@ -46,6 +48,8 @@ export class SpacedReviewService {
 
   async getToday(): Promise<ISpacedReviewTodayResponse> {
     const userId = this.userId;
+    // Nạp lại config (≤10 s cache) để đồng hồ test đổi trên admin có hiệu lực.
+    await this.configService.current();
     const now = new Date();
 
     await this.syncFromProgress(userId);
@@ -79,9 +83,13 @@ export class SpacedReviewService {
       addDays(now, NO_QUESTION_PARK_DAYS),
     );
 
-    const session = due
-      .filter(item => questionsByKeypoint.get(item.keypointId)?.length)
-      .slice(0, MAX_KEYPOINTS_PER_SESSION);
+    const chosen = await this.sessionService.choose(
+      userId,
+      due.filter(item => questionsByKeypoint.get(item.keypointId)?.length),
+      id => questionsByKeypoint.get(id)?.length ?? 0,
+      now,
+    );
+    const session = chosen.items;
 
     const titles = await this.keypointTitles(
       session.map(item => item.keypointId),
@@ -103,46 +111,13 @@ export class SpacedReviewService {
       dueCount: await this.spacedReviewItemRepository.countDue(userId, now),
       keypoints,
       nextDueAt: null,
-    };
-  }
-
-  /**
-   * Chỉ dời lịch những keypoint đang đến hạn: gửi lại cùng một kết quả (mạng
-   * chập chờn, bấm hai lần) không đẩy keypoint ra xa thêm một bậc nữa.
-   */
-  async submit(
-    dto: SubmitSpacedReviewDto,
-  ): Promise<ISpacedReviewSubmitResponse> {
-    const userId = this.userId;
-    const now = new Date();
-
-    // Một keypoint xuất hiện nhiều lần thì chỉ cần một lần sai là sai.
-    const correctByKeypoint = new Map<string, boolean>();
-    for (const result of dto.results ?? []) {
-      const previous = correctByKeypoint.get(result.keypointId) ?? true;
-      correctByKeypoint.set(result.keypointId, previous && result.correct);
-    }
-
-    const due = await this.spacedReviewItemRepository.findDueByKeypointIds(
-      userId,
-      Array.from(correctByKeypoint.keys()),
-      now,
-    );
-
-    const updates = due.map(item => {
-      const correct = correctByKeypoint.get(item.keypointId) ?? false;
-
-      return {
-        keypointId: item.keypointId,
-        correct,
-        ...nextReview(item.step, correct, now),
-      };
-    });
-    await this.spacedReviewItemRepository.applyReviews(userId, updates, now);
-
-    return {
-      updated: updates.length,
-      nextDueAt: await this.spacedReviewItemRepository.findNextDueAt(userId),
+      // Chỉ có dưới lịch GRSR (trường thêm, app cũ bỏ qua).
+      ...(chosen.budgetSeconds != null
+        ? {
+            budgetSeconds: chosen.budgetSeconds,
+            estimatedSeconds: chosen.estimatedSeconds,
+          }
+        : {}),
     };
   }
 
@@ -221,15 +196,3 @@ export class SpacedReviewService {
     );
   }
 }
-
-const pickRandom = <T>(items: T[], limit: number): T[] => {
-  if (items.length <= limit) return items;
-
-  const shuffled = [...items];
-  for (let i = shuffled.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-
-  return shuffled.slice(0, limit);
-};

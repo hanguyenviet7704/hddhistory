@@ -33,36 +33,6 @@ export interface IWeekRecapHabit {
   doneCount: number;
 }
 
-/**
- * ⑤ "Bản ghi cải thiện" — the AI Coach's four blocks, appended to the poster.
- *
- * Null on a week with none of it, and the poster then draws nothing: an empty
- * "what changed" panel is worse than no panel, because it reads as a week where
- * nothing changed rather than a week the feature has nothing to say about. It
- * WILL be null for everyone for the first few weeks, which is expected.
- */
-export interface IWeekRecapCoach {
-  /** ĐỜI THẬT — what actually happened out there, in their words. */
-  evidence: string[];
-  /**
-   * ĐÃ TẬP — how the week's answers fell out.
-   *
-   * Counts only, and only upward: the poster never draws a downward arrow on
-   * these. "The occasion came and I didn't take it" is not a regression to be
-   * charted at somebody.
-   */
-  practised: { done: number; missed: number; noOccasion: number; answers: number };
-  /**
-   * ĐỔI THAY — the same situation, answered twice, at least three weeks apart.
-   *
-   * Only possible because situations are cached rather than generated fresh:
-   * `situationId` is what makes the two answers comparable.
-   */
-  change: { before: string; after: string; weeksApart: number } | null;
-  /** CHỮ CỦA CHÍNH BẠN — "the real problem is …", from ⑦. */
-  ownWords: string[];
-}
-
 export interface IWeekRecapCourse {
   courseId: string;
   title: ITranslation;
@@ -95,7 +65,6 @@ export interface IWeekRecap {
   hasActivity: boolean;
   stats: IWeekRecapStats;
   days: IWeekRecapDay[];
-  coach?: IWeekRecapCoach | null;
   lessons: IWeekRecapLesson[];
   habits: IWeekRecapHabit[];
   favouriteCourse?: IWeekRecapCourse;

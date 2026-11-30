@@ -1,55 +1,65 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
+import { MongooseModule } from '@nestjs/mongoose';
 
-import { CoachAiModule } from './src/modules/ai/coach-ai.module';
-import { CoachAiUsageModule } from './src/modules/ai-usage/coach-ai-usage.module';
-import { CoachBoostModule } from './src/modules/boost/coach-boost.module';
-import { CoachConfigModule } from './src/modules/config/coach-config.module';
-import { CoachContentModule } from './src/modules/content/coach-content.module';
-import { CoachDayLogModule } from './src/modules/day-log/coach-day-log.module';
-import { CoachMetricModule } from './src/modules/metric/coach-metric.module';
-import { CoachPlanModule } from './src/modules/plan/coach-plan.module';
-import { CoachProfileModule } from './src/modules/profile/coach-profile.module';
-import { CoachRatingModule } from './src/modules/rating/coach-rating.module';
-import { CoachReflectionModule } from './src/modules/reflection/coach-reflection.module';
-import { CoachReminderModule } from './src/modules/reminder/coach-reminder.module';
-import { CoachSafetyModule } from './src/modules/safety/coach-safety.module';
-import { CoachScoreModule } from './src/modules/score/coach-score.module';
-import { CoachSessionModule } from './src/modules/session/coach-session.module';
-import { CoachSituationModule } from './src/modules/situation/coach-situation.module';
+import { KeypointModule } from 'src/modules/courses/src/modules/keypoint/keypoint.module';
+import { KnowledgeGraphModule } from 'src/modules/knowledge-graph/knowledge-graph.module';
+import { AuthModule } from 'src/modules/user/src/modules/auth/auth.module';
+
+import { CoachAdminController } from './coach-admin.controller';
+import { CoachAdminService } from './coach-admin.service';
+import { CoachController } from './coach.controller';
+import { CoachService } from './coach.service';
+import { HistoryCoachConfigRepository } from './repository/history-coach-config.repository';
+import { HistoryCoachConversationRepository } from './repository/history-coach-conversation.repository';
+import { HistoryCoachTurnRepository } from './repository/history-coach-turn.repository';
+import {
+  HistoryCoachConfig,
+  HistoryCoachConfigSchema,
+} from './schema/history-coach-config.schema';
+import {
+  HistoryCoachConversation,
+  HistoryCoachConversationSchema,
+} from './schema/history-coach-conversation.schema';
+import {
+  HistoryCoachTurn,
+  HistoryCoachTurnSchema,
+} from './schema/history-coach-turn.schema';
 
 /**
- * AI Coach v2 — see `plans/260824-ai-coach-v2/README.md`.
+ * Coach lịch sử: hỏi–đáp tự do, trả lời CHỈ từ đồ thị tri thức
+ * (plans/260930-coach-lich-su/design.md §5).
  *
- * The state machine lives here rather than in the app because every rule this
- * feature has is a rule about what gets WRITTEN, and only a repository can hold
- * one of those. The model is called at ten of the twenty-three steps and never
- * decides a transition.
+ * - `KnowledgeGraphModule` → bản chụp đồ thị trong bộ nhớ.
+ * - `KeypointModule` → `KeypointRepository.findEntityContextById` khi mở từ
+ *   màn hình hoàn thành bài.
+ * - `AuthModule` (forwardRef như mọi module khác) → `AuthGuard`.
+ * - Không LLM: câu trả lời dựng bằng luật + mẫu câu (`answer/`), nên module
+ *   không cần cấu hình Gemini nào.
+ *
+ * Collection `history_coach_*`; 22 collection `coach_*` của coach cũ để
+ * nguyên, không ai đọc.
  */
 @Module({
   imports: [
-    CoachAiModule,
-    CoachAiUsageModule,
-    CoachBoostModule,
-    CoachConfigModule,
-    CoachContentModule,
-    CoachDayLogModule,
-    CoachMetricModule,
-    CoachPlanModule,
-    CoachProfileModule,
-    CoachRatingModule,
-    CoachReflectionModule,
-    CoachReminderModule,
-    CoachSafetyModule,
-    CoachScoreModule,
-    CoachSituationModule,
-    CoachSessionModule,
+    MongooseModule.forFeature([
+      { name: HistoryCoachConfig.name, schema: HistoryCoachConfigSchema },
+      {
+        name: HistoryCoachConversation.name,
+        schema: HistoryCoachConversationSchema,
+      },
+      { name: HistoryCoachTurn.name, schema: HistoryCoachTurnSchema },
+    ]),
+    forwardRef(() => AuthModule),
+    KnowledgeGraphModule,
+    KeypointModule,
   ],
-  exports: [
-    CoachConfigModule,
-    CoachDayLogModule,
-    CoachPlanModule,
-    CoachReflectionModule,
-    CoachSessionModule,
+  controllers: [CoachController, CoachAdminController],
+  providers: [
+    HistoryCoachConfigRepository,
+    HistoryCoachConversationRepository,
+    HistoryCoachTurnRepository,
+    CoachService,
+    CoachAdminService,
   ],
 })
 export class CoachModule {}

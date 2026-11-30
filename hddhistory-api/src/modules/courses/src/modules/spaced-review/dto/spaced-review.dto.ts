@@ -1,12 +1,16 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
   IsBoolean,
+  IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
+  Max,
   MaxLength,
+  Min,
   ValidateNested,
 } from 'class-validator';
 
@@ -27,6 +31,19 @@ export class SpacedReviewResultDto {
   })
   @IsBoolean()
   correct: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Thời gian trả lời trung bình mỗi câu của keypoint này (ms). Tuỳ chọn — ' +
+      'app cũ không gửi; khi có, FSRS dùng để phân Hard/Good/Easy',
+    example: 7500,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(3_600_000)
+  responseTimeMs?: number;
 }
 
 export class SubmitSpacedReviewDto {

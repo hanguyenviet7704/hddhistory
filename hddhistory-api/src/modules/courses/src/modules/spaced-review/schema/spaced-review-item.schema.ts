@@ -41,6 +41,27 @@ export class SpacedReviewItem extends AbstractDocument {
   /** Số lần ôn sai — keypoint hay quên. */
   @Prop({ type: Number, default: 0 })
   lapses: number;
+
+  // --- Trạng thái FSRS (tuỳ chọn, thêm sau): chỉ có khi keypoint đã được ôn
+  // ít nhất một lần dưới lịch FSRS. Dòng cũ không có → khởi tạo từ Leitner.
+  @Prop({ type: Number })
+  fsrsStability?: number;
+
+  @Prop({ type: Number })
+  fsrsDifficulty?: number;
+
+  /** ts-fsrs `State`: 0 New, 1 Learning, 2 Review, 3 Relearning. */
+  @Prop({ type: Number })
+  fsrsState?: number;
+
+  @Prop({ type: Number })
+  fsrsReps?: number;
+
+  @Prop({ type: Number })
+  fsrsLapses?: number;
+
+  @Prop({ type: Date })
+  fsrsLastReview?: Date;
 }
 
 export const SpacedReviewItemSchema =
