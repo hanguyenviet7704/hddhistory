@@ -1,0 +1,774 @@
+{
+  "code": "MAU02",
+  "title": "Đề mẫu 02 – luyện tập tốt nghiệp THPT môn Lịch sử (không phải đề của Bộ)",
+  "year": 2026,
+  "subject": "history",
+  "source": "Đề mẫu do nhóm soạn theo cấu trúc đề tốt nghiệp THPT (24 trắc nghiệm + 4 đúng/sai, 50 phút). KHÔNG phải đề thi của Bộ Giáo dục và Đào tạo.",
+  "durationMinutes": 50,
+  "answerSource": "Đáp án và lời giải do nhóm soạn, chưa qua giáo viên duyệt.",
+  "answerVerified": false,
+  "explanationStatus": "ai_draft",
+  "status": "draft",
+  "questions": [
+    {
+      "order": 1,
+      "type": "mcq",
+      "topic": "Việt Nam – Bắc thuộc",
+      "stem": "Năm 905, Khúc Thừa Dụ đã làm gì để mở đầu thời kì tự chủ của dân tộc?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Xưng đế, lập ra nhà nước Vạn Xuân."
+        },
+        {
+          "key": "B",
+          "text": "Lập ra nhà nước Đại Cồ Việt."
+        },
+        {
+          "key": "C",
+          "text": "Đánh tan quân Nam Hán trên sông Bạch Đằng."
+        },
+        {
+          "key": "D",
+          "text": "Giành quyền tự chủ, xưng Tiết độ sứ và xây dựng chính quyền riêng."
+        }
+      ],
+      "correctKey": "D",
+      "explanation": "Năm 905, Khúc Thừa Dụ chiếm phủ thành Tống Bình (Đại La), tự xưng Tiết độ sứ, giành quyền tự chủ cho đất nước. Nhà nước Vạn Xuân do Lý Bí lập (544); trận Bạch Đằng là năm 938; Đại Cồ Việt do Đinh Bộ Lĩnh lập (968)."
+    },
+    {
+      "order": 2,
+      "type": "mcq",
+      "topic": "Việt Nam – Phong kiến",
+      "stem": "Năm 968, Đinh Bộ Lĩnh lên ngôi hoàng đế, đặt tên nước và chọn kinh đô là",
+      "options": [
+        {
+          "key": "A",
+          "text": "Đại Cồ Việt, đóng đô ở Hoa Lư."
+        },
+        {
+          "key": "B",
+          "text": "Đại Ngu, đóng đô ở Tây Đô."
+        },
+        {
+          "key": "C",
+          "text": "Đại Việt, đóng đô ở Thăng Long."
+        },
+        {
+          "key": "D",
+          "text": "Vạn Xuân, đóng đô ở Mê Linh."
+        }
+      ],
+      "correctKey": "A",
+      "explanation": "Sau khi dẹp loạn 12 sứ quân, Đinh Bộ Lĩnh lên ngôi (Đinh Tiên Hoàng), đặt quốc hiệu Đại Cồ Việt, đóng đô ở Hoa Lư (Ninh Bình), đánh dấu bước phát triển của nền độc lập."
+    },
+    {
+      "order": 3,
+      "type": "mcq",
+      "topic": "Việt Nam – Phong kiến",
+      "stem": "Cuộc kháng chiến chống Tống thời Tiền Lê (981) do ai lãnh đạo?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Trần Quốc Tuấn."
+        },
+        {
+          "key": "B",
+          "text": "Lê Hoàn."
+        },
+        {
+          "key": "C",
+          "text": "Ngô Quyền."
+        },
+        {
+          "key": "D",
+          "text": "Lý Thường Kiệt."
+        }
+      ],
+      "correctKey": "B",
+      "explanation": "Năm 981, Lê Hoàn được tôn làm vua và trực tiếp chỉ huy kháng chiến, đánh bại quân Tống ở Bạch Đằng, Chi Lăng. Lý Thường Kiệt chống Tống lần hai (1075 – 1077), Trần Quốc Tuấn chống Mông – Nguyên."
+    },
+    {
+      "order": 4,
+      "type": "mcq",
+      "topic": "Việt Nam – Phong kiến",
+      "stem": "Cuộc kháng chiến chống Tống thời Lý (1075 – 1077) gắn với phòng tuyến nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Phòng tuyến sông Bạch Đằng."
+        },
+        {
+          "key": "B",
+          "text": "Phòng tuyến Tam Điệp – Biện Sơn."
+        },
+        {
+          "key": "C",
+          "text": "Phòng tuyến sông Mã."
+        },
+        {
+          "key": "D",
+          "text": "Phòng tuyến sông Như Nguyệt (sông Cầu)."
+        }
+      ],
+      "correctKey": "D",
+      "explanation": "Lý Thường Kiệt chọn khúc sông Như Nguyệt (sông Cầu) làm phòng tuyến chặn quân Tống, cuối cùng buộc chúng phải rút lui. Tam Điệp – Biện Sơn là phòng tuyến thời Tây Sơn (1789)."
+    },
+    {
+      "order": 5,
+      "type": "mcq",
+      "topic": "Việt Nam – Phong kiến",
+      "stem": "Cuộc kháng chiến chống Mông – Nguyên lần thứ ba (1287 – 1288) kết thúc bằng chiến thắng nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Chiến thắng Chi Lăng – Xương Giang."
+        },
+        {
+          "key": "B",
+          "text": "Chiến thắng Ngọc Hồi – Đống Đa."
+        },
+        {
+          "key": "C",
+          "text": "Chiến thắng Bạch Đằng năm 1288."
+        },
+        {
+          "key": "D",
+          "text": "Chiến thắng Rạch Gầm – Xoài Mút."
+        }
+      ],
+      "correctKey": "C",
+      "explanation": "Trần Hưng Đạo dùng lại kế cắm cọc trên sông Bạch Đằng, đánh tan thủy quân Nguyên (4/1288), kết thúc cuộc kháng chiến lần ba. Các trận còn lại thuộc các thời kì khác (1427, 1789, 1785)."
+    },
+    {
+      "order": 6,
+      "type": "mcq",
+      "topic": "Việt Nam – Phong kiến",
+      "stem": "Năm 1400, Hồ Quý Ly lập ra triều Hồ và đổi quốc hiệu thành",
+      "options": [
+        {
+          "key": "A",
+          "text": "Vạn Xuân."
+        },
+        {
+          "key": "B",
+          "text": "Đại Việt."
+        },
+        {
+          "key": "C",
+          "text": "Đại Ngu."
+        },
+        {
+          "key": "D",
+          "text": "Đại Cồ Việt."
+        }
+      ],
+      "correctKey": "C",
+      "explanation": "Hồ Quý Ly phế truất nhà Trần, lên ngôi (1400), đổi quốc hiệu là Đại Ngu và tiến hành nhiều cải cách về chính trị, kinh tế, văn hóa, giáo dục."
+    },
+    {
+      "order": 7,
+      "type": "mcq",
+      "topic": "Việt Nam – Phong kiến",
+      "stem": "Trong trận Rạch Gầm – Xoài Mút (1785), nghĩa quân Tây Sơn đánh bại quân xâm lược nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Quân Thanh."
+        },
+        {
+          "key": "B",
+          "text": "Quân Minh."
+        },
+        {
+          "key": "C",
+          "text": "Quân Xiêm."
+        },
+        {
+          "key": "D",
+          "text": "Quân Nguyên."
+        }
+      ],
+      "correctKey": "C",
+      "explanation": "Nguyễn Huệ chỉ huy quân Tây Sơn đánh tan 5 vạn quân Xiêm do Nguyễn Ánh cầu viện ở Rạch Gầm – Xoài Mút (Tiền Giang). Quân Thanh bị đánh bại năm 1789."
+    },
+    {
+      "order": 8,
+      "type": "mcq",
+      "topic": "Việt Nam – Cận đại",
+      "stem": "Ngày 1/9/1858, thực dân Pháp nổ súng mở đầu cuộc xâm lược Việt Nam ở",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hà Nội."
+        },
+        {
+          "key": "B",
+          "text": "Đà Nẵng."
+        },
+        {
+          "key": "C",
+          "text": "Gia Định."
+        },
+        {
+          "key": "D",
+          "text": "Hải Phòng."
+        }
+      ],
+      "correctKey": "B",
+      "explanation": "Liên quân Pháp – Tây Ban Nha tấn công Đà Nẵng (1/9/1858) mở đầu chiến tranh xâm lược Việt Nam; thất bại về “đánh nhanh thắng nhanh” nên đầu năm 1859 chúng chuyển vào đánh Gia Định."
+    },
+    {
+      "order": 9,
+      "type": "mcq",
+      "topic": "Việt Nam – Cận đại",
+      "stem": "Hiệp ước Pa-tơ-nốt (1884) có ý nghĩa nào sau đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Việt Nam giành lại độc lập từ Pháp."
+        },
+        {
+          "key": "B",
+          "text": "Triều Nguyễn công nhận quyền bảo hộ của Pháp, Việt Nam mất độc lập về chính trị, ngoại giao."
+        },
+        {
+          "key": "C",
+          "text": "Pháp rút quân khỏi Bắc Kì."
+        },
+        {
+          "key": "D",
+          "text": "Pháp công nhận chủ quyền của Việt Nam."
+        }
+      ],
+      "correctKey": "B",
+      "explanation": "Hiệp ước Pa-tơ-nốt (6/1884) công nhận quyền thống trị của Pháp trên toàn lãnh thổ Việt Nam, đánh dấu sự sụp đổ về cơ bản của triều Nguyễn với tư cách là một quốc gia độc lập."
+    },
+    {
+      "order": 10,
+      "type": "mcq",
+      "topic": "Việt Nam – Cận đại",
+      "stem": "Phong trào Đông du (1905 – 1909) do ai khởi xướng và tổ chức?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Nguyễn Thái Học."
+        },
+        {
+          "key": "B",
+          "text": "Phan Châu Trinh."
+        },
+        {
+          "key": "C",
+          "text": "Phan Bội Châu."
+        },
+        {
+          "key": "D",
+          "text": "Lương Văn Can."
+        }
+      ],
+      "correctKey": "C",
+      "explanation": "Phan Bội Châu đưa thanh niên sang Nhật Bản học tập để chuẩn bị lực lượng đánh Pháp giành độc lập. Phan Châu Trinh chủ trương cải cách, dựa vào Pháp để nâng cao dân trí, dân quyền."
+    },
+    {
+      "order": 11,
+      "type": "mcq",
+      "topic": "Việt Nam – Nguyễn Ái Quốc",
+      "stem": "Năm 1919, Nguyễn Ái Quốc gửi tới Hội nghị Véc-xai văn bản nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Đường Kách mệnh."
+        },
+        {
+          "key": "B",
+          "text": "Bản yêu sách của nhân dân An Nam."
+        },
+        {
+          "key": "C",
+          "text": "Chính cương vắn tắt."
+        },
+        {
+          "key": "D",
+          "text": "Tuyên ngôn Độc lập."
+        }
+      ],
+      "correctKey": "B",
+      "explanation": "Thay mặt những người Việt Nam yêu nước tại Pháp, Nguyễn Ái Quốc gửi Bản yêu sách của nhân dân An Nam (tám điểm) tới Hội nghị Véc-xai, gây tiếng vang lớn dù không được chấp nhận."
+    },
+    {
+      "order": 12,
+      "type": "mcq",
+      "topic": "Việt Nam – Đảng Cộng sản",
+      "stem": "Phong trào Xô viết Nghệ – Tĩnh (1930 – 1931) có điểm nổi bật nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Do Quốc dân đảng lãnh đạo."
+        },
+        {
+          "key": "B",
+          "text": "Lật đổ hoàn toàn chính quyền thực dân Pháp."
+        },
+        {
+          "key": "C",
+          "text": "Giành độc lập cho cả nước."
+        },
+        {
+          "key": "D",
+          "text": "Lần đầu tiên chính quyền của công nhân và nông dân ra đời ở nhiều xã."
+        }
+      ],
+      "correctKey": "D",
+      "explanation": "Dưới sự lãnh đạo của Đảng Cộng sản Việt Nam, nông dân Nghệ An, Hà Tĩnh lập chính quyền Xô viết, thực hiện quyền làm chủ, nhưng bị Pháp đàn áp. Phong trào là cuộc diễn tập đầu tiên cho Cách mạng tháng Tám."
+    },
+    {
+      "order": 13,
+      "type": "mcq",
+      "topic": "Việt Nam – Cách mạng tháng Tám",
+      "stem": "Hội nghị Trung ương Đảng lần thứ 8 (5/1941) do Nguyễn Ái Quốc chủ trì quyết định thành lập tổ chức nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mặt trận Liên Việt."
+        },
+        {
+          "key": "B",
+          "text": "Hội Việt Nam Cách mạng Thanh niên."
+        },
+        {
+          "key": "C",
+          "text": "Mặt trận Dân tộc giải phóng miền Nam Việt Nam."
+        },
+        {
+          "key": "D",
+          "text": "Mặt trận Việt Minh."
+        }
+      ],
+      "correctKey": "D",
+      "explanation": "Hội nghị Trung ương 8 họp tại Pác Bó (Cao Bằng), xác định nhiệm vụ giải phóng dân tộc lên hàng đầu và quyết định thành lập Mặt trận Việt Minh để đoàn kết các tầng lớp nhân dân."
+    },
+    {
+      "order": 14,
+      "type": "mcq",
+      "topic": "Việt Nam – Kháng chiến chống Pháp",
+      "stem": "Chiến dịch Điện Biên Phủ kết thúc ngày 7/5/1954 khi quân ta",
+      "options": [
+        {
+          "key": "A",
+          "text": "tiến vào Dinh Độc Lập."
+        },
+        {
+          "key": "B",
+          "text": "buộc Mỹ kí Hiệp định Pa-ri."
+        },
+        {
+          "key": "C",
+          "text": "giải phóng Hà Nội."
+        },
+        {
+          "key": "D",
+          "text": "bắt sống tướng Đờ Cát-xtơ-ri và toàn bộ Bộ chỉ huy quân Pháp."
+        }
+      ],
+      "correctKey": "D",
+      "explanation": "Chiều 7/5/1954, quân ta tiến vào hầm chỉ huy, bắt sống tướng Đờ Cát-xtơ-ri cùng toàn bộ Bộ tham mưu, kết thúc chiến dịch. Dinh Độc Lập được giải phóng ngày 30/4/1975."
+    },
+    {
+      "order": 15,
+      "type": "mcq",
+      "topic": "Việt Nam – Kháng chiến chống Mỹ",
+      "stem": "Chiến dịch Hồ Chí Minh toàn thắng vào thời gian nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ngày 27/1/1973."
+        },
+        {
+          "key": "B",
+          "text": "Ngày 7/5/1954."
+        },
+        {
+          "key": "C",
+          "text": "Ngày 30/4/1975."
+        },
+        {
+          "key": "D",
+          "text": "Ngày 2/7/1976."
+        }
+      ],
+      "correctKey": "C",
+      "explanation": "Chiến dịch Hồ Chí Minh (26 – 30/4/1975) kết thúc khi quân ta chiếm Dinh Độc Lập, chính quyền Sài Gòn sụp đổ, miền Nam được giải phóng, kháng chiến chống Mỹ kết thúc."
+    },
+    {
+      "order": 16,
+      "type": "mcq",
+      "topic": "Việt Nam – Xây dựng đất nước",
+      "stem": "Quốc hội khóa VI (kì họp đầu tiên, 1976) đã quyết định đặt tên nước là",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cộng hòa xã hội chủ nghĩa Việt Nam."
+        },
+        {
+          "key": "B",
+          "text": "Đại Việt."
+        },
+        {
+          "key": "C",
+          "text": "Việt Nam Dân chủ Cộng hòa."
+        },
+        {
+          "key": "D",
+          "text": "Cộng hòa Dân chủ Nhân dân Việt Nam."
+        }
+      ],
+      "correctKey": "A",
+      "explanation": "Sau Tổng tuyển cử 25/4/1976 trong cả nước, Quốc hội khóa VI họp (6/1976) quyết định tên nước là Cộng hòa xã hội chủ nghĩa Việt Nam (có hiệu lực từ 2/7/1976), Thủ đô là Hà Nội."
+    },
+    {
+      "order": 17,
+      "type": "mcq",
+      "topic": "Việt Nam – Hội nhập quốc tế",
+      "stem": "Việt Nam và Hoa Kỳ chính thức bình thường hóa quan hệ ngoại giao vào năm nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Năm 1973."
+        },
+        {
+          "key": "B",
+          "text": "Năm 1995."
+        },
+        {
+          "key": "C",
+          "text": "Năm 2007."
+        },
+        {
+          "key": "D",
+          "text": "Năm 1986."
+        }
+      ],
+      "correctKey": "B",
+      "explanation": "Ngày 11/7/1995, hai nước tuyên bố bình thường hóa quan hệ ngoại giao, một mốc quan trọng trong tiến trình hội nhập quốc tế của Việt Nam thời Đổi mới."
+    },
+    {
+      "order": 18,
+      "type": "mcq",
+      "topic": "Thế giới – Chiến tranh thế giới thứ nhất",
+      "stem": "Chiến tranh thế giới thứ nhất diễn ra trong khoảng thời gian nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Từ năm 1914 đến năm 1918."
+        },
+        {
+          "key": "B",
+          "text": "Từ năm 1950 đến năm 1953."
+        },
+        {
+          "key": "C",
+          "text": "Từ năm 1939 đến năm 1945."
+        },
+        {
+          "key": "D",
+          "text": "Từ năm 1904 đến năm 1905."
+        }
+      ],
+      "correctKey": "A",
+      "explanation": "Chiến tranh thế giới thứ nhất bắt đầu tháng 7/1914 và kết thúc với việc Đức kí đình chiến ngày 11/11/1918. Chiến tranh thế giới thứ hai diễn ra 1939 – 1945."
+    },
+    {
+      "order": 19,
+      "type": "mcq",
+      "topic": "Thế giới – Giữa hai cuộc chiến",
+      "stem": "Hiệp ước Véc-xai (1919) có nội dung nào sau đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Buộc Đức phải bồi thường chiến phí và mất thuộc địa, hạn chế quân đội."
+        },
+        {
+          "key": "B",
+          "text": "Công nhận Đức là nước thắng trận."
+        },
+        {
+          "key": "C",
+          "text": "Thành lập Liên hợp quốc."
+        },
+        {
+          "key": "D",
+          "text": "Giải thể Liên Xô."
+        }
+      ],
+      "correctKey": "A",
+      "explanation": "Hiệp ước Véc-xai (28/6/1919) quy định nước Đức phải bồi thường chiến tranh nặng nề, mất thuộc địa và một phần lãnh thổ, bị hạn chế lực lượng quân đội. Liên hợp quốc thành lập năm 1945."
+    },
+    {
+      "order": 20,
+      "type": "mcq",
+      "topic": "Thế giới – Giữa hai cuộc chiến",
+      "stem": "Cuộc khủng hoảng kinh tế thế giới 1929 – 1933 bắt đầu từ nước nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Đức."
+        },
+        {
+          "key": "B",
+          "text": "Nhật Bản."
+        },
+        {
+          "key": "C",
+          "text": "Mỹ."
+        },
+        {
+          "key": "D",
+          "text": "Liên Xô."
+        }
+      ],
+      "correctKey": "C",
+      "explanation": "Khủng hoảng bắt đầu từ sự sụp đổ của thị trường chứng khoán Mỹ (tháng 10/1929) rồi lan ra toàn thế giới tư bản. Liên Xô thời kì này tiến hành các kế hoạch năm năm nên không bị ảnh hưởng nặng."
+    },
+    {
+      "order": 21,
+      "type": "mcq",
+      "topic": "Thế giới – Liên Xô",
+      "stem": "Liên bang Cộng hòa xã hội chủ nghĩa Xô viết (Liên Xô) tan rã vào thời gian nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Năm 1945."
+        },
+        {
+          "key": "B",
+          "text": "Năm 1957."
+        },
+        {
+          "key": "C",
+          "text": "Năm 1922."
+        },
+        {
+          "key": "D",
+          "text": "Cuối năm 1991."
+        }
+      ],
+      "correctKey": "D",
+      "explanation": "Sau cuộc khủng hoảng toàn diện và cuộc đảo chính thất bại (8/1991), Liên Xô chính thức chấm dứt tồn tại vào cuối tháng 12/1991. Năm 1922 là năm Liên Xô thành lập."
+    },
+    {
+      "order": 22,
+      "type": "mcq",
+      "topic": "Thế giới – Liên minh châu Âu",
+      "stem": "Liên minh châu Âu (EU) chính thức ra đời trên cơ sở của hiệp ước nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hiệp ước Ma-xtrích."
+        },
+        {
+          "key": "B",
+          "text": "Hiệp ước Véc-xai."
+        },
+        {
+          "key": "C",
+          "text": "Hiệp ước Giơ-ne-vơ."
+        },
+        {
+          "key": "D",
+          "text": "Hiệp ước Pa-tơ-nốt."
+        }
+      ],
+      "correctKey": "A",
+      "explanation": "Hiệp ước Ma-xtrích (kí 1992, có hiệu lực 1993) đổi Cộng đồng châu Âu thành Liên minh châu Âu, mở rộng hợp tác sang chính trị, đối ngoại và an ninh chung. Véc-xai là hiệp ước sau Chiến tranh thế giới thứ nhất."
+    },
+    {
+      "order": 23,
+      "type": "mcq",
+      "topic": "Thế giới – ASEAN",
+      "stem": "Hiệp hội các quốc gia Đông Nam Á (ASEAN) được thành lập tại đâu và vào thời gian nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ba-li (In-đô-nê-xi-a), năm 2003."
+        },
+        {
+          "key": "B",
+          "text": "Băng Cốc (Thái Lan), ngày 8/8/1967."
+        },
+        {
+          "key": "C",
+          "text": "Ha Nội (Việt Nam), năm 1986."
+        },
+        {
+          "key": "D",
+          "text": "Gia-các-ta (In-đô-nê-xi-a), năm 1995."
+        }
+      ],
+      "correctKey": "B",
+      "explanation": "ASEAN thành lập tại Băng Cốc ngày 8/8/1967 với 5 nước sáng lập: In-đô-nê-xi-a, Ma-lai-xi-a, Phi-líp-pin, Xin-ga-po, Thái Lan. Năm 2003 là Hội nghị Ba-li và Tuyên bố Ba-li II."
+    },
+    {
+      "order": 24,
+      "type": "mcq",
+      "topic": "Thế giới – Chiến tranh lạnh",
+      "stem": "Sự kiện nào năm 1989 trở thành biểu tượng cho sự kết thúc của Chiến tranh lạnh ở châu Âu?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Bức tường Béc-lin sụp đổ."
+        },
+        {
+          "key": "B",
+          "text": "Hội nghị I-an-ta họp."
+        },
+        {
+          "key": "C",
+          "text": "Hiệp ước Véc-xai được kí."
+        },
+        {
+          "key": "D",
+          "text": "Liên Xô phóng vệ tinh Xpút-nhích."
+        }
+      ],
+      "correctKey": "A",
+      "explanation": "Ngày 9/11/1989, Bức tường Béc-lin bị phá bỏ, mở đường cho việc thống nhất nước Đức (1990) và là biểu tượng của sự kết thúc Chiến tranh lạnh. Hội nghị I-an-ta họp năm 1945."
+    },
+    {
+      "order": 25,
+      "type": "true_false",
+      "topic": "Việt Nam – Phong kiến",
+      "stem": "Cho đoạn tư liệu sau đây:",
+      "passage": "“Việc nhân nghĩa cốt ở yên dân, Quân điếu phạt trước lo trừ bạo. Như nước Đại Việt ta từ trước, Vốn xưng nền văn hiến đã lâu, Núi sông bờ cõi đã chia, Phong tục Bắc Nam cũng khác.”",
+      "passageSource": "Nguyễn Trãi: Bình Ngô đại cáo (1428)",
+      "statements": [
+        {
+          "key": "a",
+          "text": "Bình Ngô đại cáo do Nguyễn Trãi soạn thảo, tuyên bố thắng lợi của cuộc khởi nghĩa Lam Sơn năm 1428.",
+          "answer": true,
+          "explanation": "Đúng. Nguyễn Trãi soạn thay lời Lê Lợi, tuyên bố kết thúc cuộc kháng chiến chống quân Minh."
+        },
+        {
+          "key": "b",
+          "text": "Tư tưởng “nhân nghĩa” trong đoạn tư liệu gắn với việc yên dân và trừ bạo.",
+          "answer": true,
+          "explanation": "Đúng. “Nhân nghĩa cốt ở yên dân, quân điếu phạt trước lo trừ bạo” nêu rõ nội dung đó."
+        },
+        {
+          "key": "c",
+          "text": "Đoạn tư liệu khẳng định Đại Việt có nền văn hiến lâu đời, lãnh thổ và phong tục riêng.",
+          "answer": true,
+          "explanation": "Đúng. Các câu “nền văn hiến đã lâu, núi sông bờ cõi đã chia, phong tục Bắc Nam cũng khác” thể hiện ý thức độc lập, tự chủ."
+        },
+        {
+          "key": "d",
+          "text": "Bình Ngô đại cáo ra đời trước khi cuộc khởi nghĩa Lam Sơn bùng nổ năm 1418.",
+          "answer": false,
+          "explanation": "Sai. Văn kiện được viết sau thắng lợi, vào năm 1428."
+        }
+      ]
+    },
+    {
+      "order": 26,
+      "type": "true_false",
+      "topic": "Việt Nam – Phong kiến",
+      "stem": "Cho đoạn tư liệu sau đây:",
+      "passage": "“Nam quốc sơn hà Nam đế cư, / Tiệt nhiên định phận tại thiên thư. / Như hà nghịch lỗ lai xâm phạm, / Nhữ đẳng hành khan thủ bại hư.” (Dịch: Sông núi nước Nam vua Nam ở, / Rành rành định phận ở sách trời. / Cớ sao lũ giặc sang xâm phạm, / Chúng bay sẽ bị đánh tơi bời.)",
+      "passageSource": "Nam quốc sơn hà, gắn với cuộc kháng chiến chống Tống thời Lý",
+      "statements": [
+        {
+          "key": "a",
+          "text": "Bài thơ khẳng định chủ quyền lãnh thổ của nước Nam.",
+          "answer": true,
+          "explanation": "Đúng. “Sông núi nước Nam vua Nam ở” khẳng định lãnh thổ và chủ quyền thuộc về người Nam."
+        },
+        {
+          "key": "b",
+          "text": "Bài thơ gắn với cuộc kháng chiến chống Tống thời Lý (1075 – 1077), thường được coi là bản tuyên ngôn độc lập đầu tiên.",
+          "answer": true,
+          "explanation": "Đúng. Bài thơ được vang lên bên phòng tuyến sông Như Nguyệt, được xem là bản tuyên ngôn độc lập đầu tiên của dân tộc."
+        },
+        {
+          "key": "c",
+          "text": "Bài thơ thể hiện ý chí chấp nhận quyền cai trị của phương Bắc.",
+          "answer": false,
+          "explanation": "Sai. Bài thơ khẳng định chủ quyền và cảnh báo kẻ xâm lược sẽ thất bại."
+        },
+        {
+          "key": "d",
+          "text": "Bài thơ được viết để kêu gọi các nước láng giềng xâm lược Đại Việt.",
+          "answer": false,
+          "explanation": "Sai. Nội dung cảnh báo kẻ nào xâm phạm sẽ bị đánh bại, không kêu gọi xâm lược."
+        }
+      ]
+    },
+    {
+      "order": 27,
+      "type": "true_false",
+      "topic": "Việt Nam – Phong kiến",
+      "stem": "Cho đoạn tư liệu sau đây (trích, bản dịch):",
+      "passage": "“[…] Thành Đại La, ở giữa khu vực trời đất, được thế rồng cuộn hổ ngồi, chính giữa nam bắc đông tây, tiện nghi núi sông sau trước. Vùng này mặt đất rộng mà bằng phẳng, thế đất cao mà thoáng […].”",
+      "passageSource": "Lý Công Uẩn: Chiếu dời đô (1010)",
+      "statements": [
+        {
+          "key": "a",
+          "text": "Chiếu dời đô được ban hành năm 1010, dời đô từ Hoa Lư về Đại La.",
+          "answer": true,
+          "explanation": "Đúng. Năm 1010, Lý Công Uẩn dời đô từ Hoa Lư ra thành Đại La và đổi tên là Thăng Long."
+        },
+        {
+          "key": "b",
+          "text": "Đoạn tư liệu nêu những lợi thế về vị trí địa lí, địa thế của vùng Đại La.",
+          "answer": true,
+          "explanation": "Đúng. Tư liệu nhấn mạnh vị trí trung tâm, thế đất cao, rộng và bằng phẳng."
+        },
+        {
+          "key": "c",
+          "text": "Lí do dời đô nêu trong tư liệu là để tránh quân Nguyên xâm lược.",
+          "answer": false,
+          "explanation": "Sai. Quân Mông – Nguyên xâm lược từ thế kỉ XIII, sau Chiếu dời đô hơn hai trăm năm; tư liệu nêu lí do vị trí thuận lợi."
+        },
+        {
+          "key": "d",
+          "text": "Việc dời đô về Thăng Long góp phần phát triển nhà nước phong kiến Đại Việt.",
+          "answer": true,
+          "explanation": "Đúng. Thăng Long trở thành trung tâm chính trị, kinh tế, văn hóa lâu dài của quốc gia."
+        }
+      ]
+    },
+    {
+      "order": 28,
+      "type": "true_false",
+      "topic": "Thế giới – ASEAN",
+      "stem": "Cho đoạn tư liệu sau đây (trích lược, bản dịch):",
+      "passage": "Tuyên bố Băng Cốc (8/1967) nêu mục tiêu của ASEAN là thúc đẩy tăng trưởng kinh tế, tiến bộ xã hội và phát triển văn hóa trong khu vực, đồng thời thúc đẩy hòa bình và ổn định khu vực.",
+      "passageSource": "Tóm lược Tuyên bố Băng Cốc (1967)",
+      "statements": [
+        {
+          "key": "a",
+          "text": "Tuyên bố Băng Cốc đánh dấu sự ra đời của ASEAN.",
+          "answer": true,
+          "explanation": "Đúng. ASEAN ra đời ngày 8/8/1967 với văn kiện này."
+        },
+        {
+          "key": "b",
+          "text": "Mục tiêu ban đầu của ASEAN là xây dựng một liên minh quân sự chống lại các nước láng giềng.",
+          "answer": false,
+          "explanation": "Sai. Tư liệu nêu mục tiêu hợp tác kinh tế, xã hội, văn hóa và hòa bình khu vực, không phải liên minh quân sự."
+        },
+        {
+          "key": "c",
+          "text": "ASEAN sau này mở rộng thành 10 thành viên và lập Cộng đồng ASEAN (2015).",
+          "answer": true,
+          "explanation": "Đúng. Từ 5 nước sáng lập, ASEAN mở rộng thành 10 nước và Cộng đồng ASEAN được thành lập ngày 31/12/2015."
+        },
+        {
+          "key": "d",
+          "text": "Việt Nam là một trong 5 nước sáng lập ASEAN năm 1967.",
+          "answer": false,
+          "explanation": "Sai. 5 nước sáng lập là In-đô-nê-xi-a, Ma-lai-xi-a, Phi-líp-pin, Xin-ga-po, Thái Lan; Việt Nam gia nhập năm 1995."
+        }
+      ]
+    }
+  ]
+}

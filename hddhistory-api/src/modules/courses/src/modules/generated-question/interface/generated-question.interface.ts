@@ -49,5 +49,7 @@ export interface IGenerateResult {
 
 export interface IExportPathsResult {
   promptVersion: string;
+  /** Seed thực sự đã dùng — gửi lại ở /import để dựng lại đúng các đường đi. */
+  seed: number;
   paths: (IKgPath & { index: number; prompt: string })[];
 }

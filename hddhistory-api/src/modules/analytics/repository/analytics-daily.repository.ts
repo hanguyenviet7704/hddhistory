@@ -34,26 +34,4 @@ export class AnalyticsDailyRepository extends AbstractRepository<AnalyticsDaily>
       { upsert: true },
     );
   }
-
-  async findRange(
-    from: string,
-    to: string,
-    appEnv: string,
-  ): Promise<AnalyticsDaily[]> {
-    return this.model
-      .find({ appEnv, date: { $gte: from, $lte: to } })
-      .sort({ date: 1 })
-      .lean<AnalyticsDaily[]>();
-  }
-
-  /** Latest day already written, so a backfill knows where to resume. */
-  async findLatestDate(appEnv: string): Promise<string | null> {
-    const [row] = await this.model
-      .find({ appEnv }, { date: 1 })
-      .sort({ date: -1 })
-      .limit(1)
-      .lean<{ date: string }[]>();
-
-    return row?.date ?? null;
-  }
 }

@@ -45,21 +45,6 @@ export class CommunityChatMembershipRepository extends AbstractRepository<Commun
     );
   }
 
-  /**
-   * The membership rows for a set of users in one room, in ONE query.
-   *
-   * The push fan-out needs every recipient's read and presence state at once;
-   * asking per user would be one round trip per participant on a write path a
-   * reader is waiting through.
-   */
-  async findManyForRoom(roomId: string, userIds: string[]) {
-    if (!userIds.length) return [];
-
-    return this.model
-      .find({ roomId, userId: { $in: userIds } })
-      .lean() as unknown as CommunityChatMembership[];
-  }
-
   // "N đang online": members whose heartbeat is inside the window.
   async countActiveSince(roomId: string, since: Date) {
     return this.model.countDocuments({ roomId, lastSeenAt: { $gte: since } });

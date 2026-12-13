@@ -1,0 +1,774 @@
+{
+  "code": "MAU01",
+  "title": "Đề mẫu 01 – luyện tập tốt nghiệp THPT môn Lịch sử (không phải đề của Bộ)",
+  "year": 2026,
+  "subject": "history",
+  "source": "Đề mẫu do nhóm soạn theo cấu trúc đề tốt nghiệp THPT (24 trắc nghiệm + 4 đúng/sai, 50 phút). KHÔNG phải đề thi của Bộ Giáo dục và Đào tạo.",
+  "durationMinutes": 50,
+  "answerSource": "Đáp án và lời giải do nhóm soạn, chưa qua giáo viên duyệt.",
+  "answerVerified": false,
+  "explanationStatus": "ai_draft",
+  "status": "draft",
+  "questions": [
+    {
+      "order": 1,
+      "type": "mcq",
+      "topic": "Việt Nam – Phong kiến",
+      "stem": "Người lãnh đạo cuộc khởi nghĩa Lam Sơn (1418 – 1427) chống quân Minh là",
+      "options": [
+        {
+          "key": "A",
+          "text": "Trần Hưng Đạo."
+        },
+        {
+          "key": "B",
+          "text": "Nguyễn Huệ."
+        },
+        {
+          "key": "C",
+          "text": "Lê Lợi."
+        },
+        {
+          "key": "D",
+          "text": "Ngô Quyền."
+        }
+      ],
+      "correctKey": "C",
+      "explanation": "Lê Lợi dựng cờ khởi nghĩa ở Lam Sơn (Thanh Hóa) năm 1418, cùng Nguyễn Trãi lãnh đạo cuộc kháng chiến giành thắng lợi năm 1427. Nguyễn Huệ lãnh đạo Tây Sơn (thế kỉ XVIII), Trần Hưng Đạo chống Mông – Nguyên (thế kỉ XIII), Ngô Quyền đánh quân Nam Hán (938)."
+    },
+    {
+      "order": 2,
+      "type": "mcq",
+      "topic": "Việt Nam – Bắc thuộc",
+      "stem": "Năm 938, ai đã chỉ huy nhân dân ta đánh tan quân Nam Hán trên sông Bạch Đằng?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Đinh Bộ Lĩnh."
+        },
+        {
+          "key": "B",
+          "text": "Lê Hoàn."
+        },
+        {
+          "key": "C",
+          "text": "Lý Công Uẩn."
+        },
+        {
+          "key": "D",
+          "text": "Ngô Quyền."
+        }
+      ],
+      "correctKey": "D",
+      "explanation": "Ngô Quyền dùng kế cắm cọc nhọn dưới lòng sông Bạch Đằng, đánh tan quân Nam Hán, chấm dứt thời kì Bắc thuộc. Lê Hoàn chống Tống (981), Đinh Bộ Lĩnh dẹp loạn 12 sứ quân, Lý Công Uẩn lập nhà Lý (1009)."
+    },
+    {
+      "order": 3,
+      "type": "mcq",
+      "topic": "Việt Nam – Phong kiến",
+      "stem": "Năm nào vua Lý Thái Tổ (Lý Công Uẩn) quyết định dời đô từ Hoa Lư về Thăng Long?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Năm 1054."
+        },
+        {
+          "key": "B",
+          "text": "Năm 1075."
+        },
+        {
+          "key": "C",
+          "text": "Năm 1009."
+        },
+        {
+          "key": "D",
+          "text": "Năm 1010."
+        }
+      ],
+      "correctKey": "D",
+      "explanation": "Năm 1010, Lý Công Uẩn ban Chiếu dời đô, chuyển kinh đô từ Hoa Lư về thành Đại La và đổi tên là Thăng Long. 1009 là năm nhà Lý được thành lập; 1054 là năm đổi quốc hiệu Đại Việt; 1075 gắn với cuộc kháng chiến chống Tống."
+    },
+    {
+      "order": 4,
+      "type": "mcq",
+      "topic": "Việt Nam – Phong kiến",
+      "stem": "Chiến thắng Chi Lăng – Xương Giang (cuối năm 1427) có kết quả nào sau đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Quân Minh buộc phải kí hòa ước và rút quân về nước."
+        },
+        {
+          "key": "B",
+          "text": "Nghĩa quân Lam Sơn rút về Thanh Hóa."
+        },
+        {
+          "key": "C",
+          "text": "Nhà Mạc lên thay nhà Lê."
+        },
+        {
+          "key": "D",
+          "text": "Nhà Hồ được khôi phục."
+        }
+      ],
+      "correctKey": "A",
+      "explanation": "Trận Chi Lăng – Xương Giang tiêu diệt đạo quân cứu viện lớn của nhà Minh, buộc Vương Thông kí hội thề Đông Quan và rút quân, cuộc khởi nghĩa Lam Sơn toàn thắng. Nhà Hồ đã sụp đổ từ 1407; nhà Mạc lập năm 1527."
+    },
+    {
+      "order": 5,
+      "type": "mcq",
+      "topic": "Việt Nam – Cận đại",
+      "stem": "Phong trào Cần vương (1885 – 1896) nổ ra dưới sự lãnh đạo của",
+      "options": [
+        {
+          "key": "A",
+          "text": "Nguyễn Ái Quốc."
+        },
+        {
+          "key": "B",
+          "text": "vua Duy Tân và Phan Bội Châu."
+        },
+        {
+          "key": "C",
+          "text": "vua Quang Trung và Nguyễn Thiếp."
+        },
+        {
+          "key": "D",
+          "text": "vua Hàm Nghi cùng các văn thân, sĩ phu yêu nước."
+        }
+      ],
+      "correctKey": "D",
+      "explanation": "Sau cuộc phản công thất bại ở kinh thành Huế (7/1885), Tôn Thất Thuyết đưa vua Hàm Nghi ra Tân Sở, ra Chiếu Cần vương, kêu gọi văn thân, sĩ phu và nhân dân đứng lên giúp vua cứu nước."
+    },
+    {
+      "order": 6,
+      "type": "mcq",
+      "topic": "Việt Nam – Nguyễn Ái Quốc",
+      "stem": "Ngày 5/6/1911, Nguyễn Tất Thành ra đi tìm đường cứu nước từ địa điểm nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cảng Hải Phòng."
+        },
+        {
+          "key": "B",
+          "text": "Bến cảng Nhà Rồng (Sài Gòn)."
+        },
+        {
+          "key": "C",
+          "text": "Cảng Quy Nhơn."
+        },
+        {
+          "key": "D",
+          "text": "Cảng Đà Nẵng."
+        }
+      ],
+      "correctKey": "B",
+      "explanation": "Người xuống tàu Đô đốc Latouche-Tréville tại bến cảng Nhà Rồng (Sài Gòn), bắt đầu hành trình tìm đường cứu nước, sau này đến nhiều châu lục và tìm thấy con đường cách mạng vô sản."
+    },
+    {
+      "order": 7,
+      "type": "mcq",
+      "topic": "Việt Nam – Đảng Cộng sản",
+      "stem": "Hội nghị hợp nhất các tổ chức cộng sản thành Đảng Cộng sản Việt Nam (đầu năm 1930) được tổ chức ở đâu?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cửu Long (Hương Cảng, Trung Quốc)."
+        },
+        {
+          "key": "B",
+          "text": "Pa-ri (Pháp)."
+        },
+        {
+          "key": "C",
+          "text": "Hà Nội."
+        },
+        {
+          "key": "D",
+          "text": "Quảng Châu (Trung Quốc)."
+        }
+      ],
+      "correctKey": "A",
+      "explanation": "Hội nghị diễn ra từ ngày 6/1 đến 7/2/1930 tại Cửu Long (Hương Cảng) dưới sự chủ trì của Nguyễn Ái Quốc, thông qua Chính cương vắn tắt, Sách lược vắn tắt và thành lập Đảng Cộng sản Việt Nam."
+    },
+    {
+      "order": 8,
+      "type": "mcq",
+      "topic": "Việt Nam – Cách mạng tháng Tám",
+      "stem": "Chỉ thị của Ban Thường vụ Trung ương Đảng ngày 12/3/1945, sau cuộc đảo chính Nhật – Pháp, có tên là",
+      "options": [
+        {
+          "key": "A",
+          "text": "“Kháng chiến kiến quốc”."
+        },
+        {
+          "key": "B",
+          "text": "“Nhật – Pháp bắn nhau và hành động của chúng ta”."
+        },
+        {
+          "key": "C",
+          "text": "“Toàn dân kháng chiến”."
+        },
+        {
+          "key": "D",
+          "text": "“Tất cả để chiến thắng”."
+        }
+      ],
+      "correctKey": "B",
+      "explanation": "Ngày 9/3/1945 Nhật đảo chính Pháp. Ngày 12/3/1945, Ban Thường vụ Trung ương Đảng ra Chỉ thị “Nhật – Pháp bắn nhau và hành động của chúng ta”, xác định kẻ thù chính là phát xít Nhật và phát động cao trào kháng Nhật cứu nước."
+    },
+    {
+      "order": 9,
+      "type": "mcq",
+      "topic": "Việt Nam – Kháng chiến chống Pháp",
+      "stem": "Chiến thắng Việt Bắc thu – đông năm 1947 có ý nghĩa nào sau đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Đánh bại cuộc tiến công lên Việt Bắc, làm phá sản chiến lược “đánh nhanh thắng nhanh” của Pháp."
+        },
+        {
+          "key": "B",
+          "text": "Kết thúc cuộc kháng chiến chống Pháp."
+        },
+        {
+          "key": "C",
+          "text": "Buộc Pháp kí Hiệp định Giơ-ne-vơ."
+        },
+        {
+          "key": "D",
+          "text": "Giải phóng hoàn toàn miền Bắc."
+        }
+      ],
+      "correctKey": "A",
+      "explanation": "Chiến dịch Việt Bắc thu – đông 1947 bảo vệ được cơ quan đầu não kháng chiến, tiêu hao lực lượng Pháp, buộc chúng chuyển sang đánh lâu dài, làm thất bại chiến lược “đánh nhanh thắng nhanh”. Hiệp định Giơ-ne-vơ chỉ được kí năm 1954."
+    },
+    {
+      "order": 10,
+      "type": "mcq",
+      "topic": "Việt Nam – Kháng chiến chống Pháp",
+      "stem": "Chiến dịch Biên giới thu – đông năm 1950 đã",
+      "options": [
+        {
+          "key": "A",
+          "text": "giải phóng thủ đô Hà Nội."
+        },
+        {
+          "key": "B",
+          "text": "khai thông biên giới Việt – Trung, giành quyền chủ động trên chiến trường chính Bắc Bộ."
+        },
+        {
+          "key": "C",
+          "text": "kết thúc hoàn toàn cuộc kháng chiến chống Pháp."
+        },
+        {
+          "key": "D",
+          "text": "buộc Pháp kí Hiệp định Giơ-ne-vơ."
+        }
+      ],
+      "correctKey": "B",
+      "explanation": "Thắng lợi ở Biên giới 1950 phá vỡ thế bao vây của Pháp, mở rộng đường liên lạc với các nước xã hội chủ nghĩa, và ta giành thế chủ động trên chiến trường chính Bắc Bộ."
+    },
+    {
+      "order": 11,
+      "type": "mcq",
+      "topic": "Việt Nam – Kháng chiến chống Pháp",
+      "stem": "Hiệp định Giơ-ne-vơ về chấm dứt chiến tranh ở Đông Dương được kí ngày nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ngày 21/7/1954."
+        },
+        {
+          "key": "B",
+          "text": "Ngày 27/1/1973."
+        },
+        {
+          "key": "C",
+          "text": "Ngày 7/5/1954."
+        },
+        {
+          "key": "D",
+          "text": "Ngày 30/4/1975."
+        }
+      ],
+      "correctKey": "A",
+      "explanation": "Hội nghị Giơ-ne-vơ kết thúc ngày 21/7/1954 với việc kí hiệp định, công nhận các quyền dân tộc cơ bản của Việt Nam, Lào, Cam-pu-chia. Ngày 7/5/1954 là ngày kết thúc chiến dịch Điện Biên Phủ."
+    },
+    {
+      "order": 12,
+      "type": "mcq",
+      "topic": "Việt Nam – Kháng chiến chống Mỹ",
+      "stem": "Phong trào Đồng khởi (1959 – 1960) bùng nổ đầu tiên ở tỉnh nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Bến Tre."
+        },
+        {
+          "key": "B",
+          "text": "Quảng Nam."
+        },
+        {
+          "key": "C",
+          "text": "Cà Mau."
+        },
+        {
+          "key": "D",
+          "text": "Long An."
+        }
+      ],
+      "correctKey": "A",
+      "explanation": "Ngày 17/1/1960, cuộc Đồng khởi ở ba xã điểm của huyện Mỏ Cày (Bến Tre) thắng lợi rồi lan ra toàn miền Nam, đánh dấu bước chuyển từ thế giữ gìn lực lượng sang thế tiến công."
+    },
+    {
+      "order": 13,
+      "type": "mcq",
+      "topic": "Việt Nam – Kháng chiến chống Mỹ",
+      "stem": "Chiến thắng Ấp Bắc (tháng 1/1963) chứng tỏ quân dân miền Nam có khả năng đánh bại chiến lược nào của Mỹ?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Chiến tranh xâm lược thực dân kiểu cũ."
+        },
+        {
+          "key": "B",
+          "text": "Chiến tranh cục bộ."
+        },
+        {
+          "key": "C",
+          "text": "Chiến tranh đặc biệt."
+        },
+        {
+          "key": "D",
+          "text": "Việt Nam hóa chiến tranh."
+        }
+      ],
+      "correctKey": "C",
+      "explanation": "Ấp Bắc (Mỹ Tho) là thắng lợi quân sự đầu tiên đánh bại chiến thuật “trực thăng vận”, “thiết xa vận” của quân Sài Gòn do cố vấn Mỹ chỉ huy, mở ra phong trào “Thi đua Ấp Bắc, giết giặc lập công” trong chiến lược “Chiến tranh đặc biệt”."
+    },
+    {
+      "order": 14,
+      "type": "mcq",
+      "topic": "Việt Nam – Kháng chiến chống Mỹ",
+      "stem": "Hiệp định Pa-ri về chấm dứt chiến tranh, lập lại hòa bình ở Việt Nam được kí ngày nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ngày 21/7/1954."
+        },
+        {
+          "key": "B",
+          "text": "Ngày 27/1/1973."
+        },
+        {
+          "key": "C",
+          "text": "Ngày 2/9/1945."
+        },
+        {
+          "key": "D",
+          "text": "Ngày 30/4/1975."
+        }
+      ],
+      "correctKey": "B",
+      "explanation": "Hiệp định Pa-ri được kí ngày 27/1/1973, Mỹ cam kết tôn trọng độc lập, chủ quyền, thống nhất và toàn vẹn lãnh thổ của Việt Nam và rút hết quân về nước."
+    },
+    {
+      "order": 15,
+      "type": "mcq",
+      "topic": "Việt Nam – Kháng chiến chống Mỹ",
+      "stem": "Mặt trận Dân tộc giải phóng miền Nam Việt Nam được thành lập vào thời gian nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ngày 27/1/1973."
+        },
+        {
+          "key": "B",
+          "text": "Ngày 20/12/1960."
+        },
+        {
+          "key": "C",
+          "text": "Ngày 17/1/1960."
+        },
+        {
+          "key": "D",
+          "text": "Ngày 2/9/1945."
+        }
+      ],
+      "correctKey": "B",
+      "explanation": "Sau phong trào Đồng khởi, ngày 20/12/1960 Mặt trận Dân tộc giải phóng miền Nam Việt Nam ra đời (ở Tây Ninh), tập hợp các tầng lớp nhân dân chống Mỹ và chính quyền Sài Gòn. Ngày 17/1/1960 là ngày Đồng khởi ở Bến Tre."
+    },
+    {
+      "order": 16,
+      "type": "mcq",
+      "topic": "Việt Nam – Đổi mới",
+      "stem": "Đại hội đại biểu toàn quốc lần thứ VI của Đảng Cộng sản Việt Nam (1986) mở đầu",
+      "options": [
+        {
+          "key": "A",
+          "text": "cuộc Tổng tiến công và nổi dậy mùa Xuân 1975."
+        },
+        {
+          "key": "B",
+          "text": "cuộc kháng chiến chống Mỹ."
+        },
+        {
+          "key": "C",
+          "text": "công cuộc Đổi mới đất nước."
+        },
+        {
+          "key": "D",
+          "text": "công cuộc cải cách ruộng đất."
+        }
+      ],
+      "correctKey": "C",
+      "explanation": "Đại hội VI (12/1986) đề ra đường lối Đổi mới toàn diện, trước hết là đổi mới kinh tế, chuyển sang nền kinh tế hàng hóa nhiều thành phần vận hành theo cơ chế thị trường có sự quản lí của Nhà nước."
+    },
+    {
+      "order": 17,
+      "type": "mcq",
+      "topic": "Việt Nam – Hội nhập quốc tế",
+      "stem": "Việt Nam gia nhập Hiệp hội các quốc gia Đông Nam Á (ASEAN) vào năm nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Năm 1995."
+        },
+        {
+          "key": "B",
+          "text": "Năm 1986."
+        },
+        {
+          "key": "C",
+          "text": "Năm 2007."
+        },
+        {
+          "key": "D",
+          "text": "Năm 1967."
+        }
+      ],
+      "correctKey": "A",
+      "explanation": "Ngày 28/7/1995, Việt Nam trở thành thành viên thứ bảy của ASEAN. Năm 1967 là năm ASEAN thành lập; năm 2007 Việt Nam gia nhập Tổ chức Thương mại Thế giới (WTO)."
+    },
+    {
+      "order": 18,
+      "type": "mcq",
+      "topic": "Thế giới – Liên Xô",
+      "stem": "Cách mạng tháng Mười Nga năm 1917 do ai lãnh đạo?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Chính phủ lâm thời tư sản do Kê-ren-xki đứng đầu."
+        },
+        {
+          "key": "B",
+          "text": "Đảng Bôn-sê-vích do Lê-nin đứng đầu."
+        },
+        {
+          "key": "C",
+          "text": "Đảng Dân chủ lập hiến do Mi-li-u-cốp đứng đầu."
+        },
+        {
+          "key": "D",
+          "text": "Đảng Cách mạng xã hội do Tséc-nốp đứng đầu."
+        }
+      ],
+      "correctKey": "B",
+      "explanation": "Đảng Bôn-sê-vích do Lê-nin lãnh đạo đã lật đổ Chính phủ lâm thời, thành lập nhà nước Xô viết đầu tiên trên thế giới. Các phương án còn lại đều đối lập hoặc không lãnh đạo cuộc cách mạng này."
+    },
+    {
+      "order": 19,
+      "type": "mcq",
+      "topic": "Thế giới – Chiến tranh thế giới thứ hai",
+      "stem": "Ngày 15/8/1945 diễn ra sự kiện nào sau đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Liên Xô tiến vào Béc-lin."
+        },
+        {
+          "key": "B",
+          "text": "Đức kí văn kiện đầu hàng Đồng minh."
+        },
+        {
+          "key": "C",
+          "text": "Mỹ ném bom nguyên tử xuống Hi-rô-si-ma."
+        },
+        {
+          "key": "D",
+          "text": "Nhật Bản tuyên bố đầu hàng Đồng minh không điều kiện."
+        }
+      ],
+      "correctKey": "D",
+      "explanation": "Ngày 15/8/1945, Nhật Bản tuyên bố đầu hàng Đồng minh vô điều kiện, tạo thời cơ “ngàn năm có một” cho Cách mạng tháng Tám. Đức đầu hàng ngày 8/5/1945; bom nguyên tử rơi xuống Hi-rô-si-ma ngày 6/8/1945."
+    },
+    {
+      "order": 20,
+      "type": "mcq",
+      "topic": "Thế giới – Liên Xô",
+      "stem": "Năm 1957, Liên Xô đạt thành tựu khoa học – kĩ thuật nổi bật nào sau đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Chế tạo thành công bom nguyên tử đầu tiên."
+        },
+        {
+          "key": "B",
+          "text": "Hoàn thành mạng Internet toàn cầu."
+        },
+        {
+          "key": "C",
+          "text": "Phóng thành công vệ tinh nhân tạo đầu tiên của Trái Đất."
+        },
+        {
+          "key": "D",
+          "text": "Đưa con người lên Mặt Trăng."
+        }
+      ],
+      "correctKey": "C",
+      "explanation": "Ngày 4/10/1957, Liên Xô phóng vệ tinh nhân tạo Xpút-nhích 1, mở đầu kỉ nguyên chinh phục vũ trụ. Bom nguyên tử Liên Xô chế tạo năm 1949; con người lên Mặt Trăng là thành tựu của Mỹ (1969)."
+    },
+    {
+      "order": 21,
+      "type": "mcq",
+      "topic": "Thế giới – Trung Quốc",
+      "stem": "Nước Cộng hòa Nhân dân Trung Hoa được thành lập vào ngày nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ngày 4/5/1919."
+        },
+        {
+          "key": "B",
+          "text": "Ngày 15/8/1945."
+        },
+        {
+          "key": "C",
+          "text": "Ngày 1/1/1912."
+        },
+        {
+          "key": "D",
+          "text": "Ngày 1/10/1949."
+        }
+      ],
+      "correctKey": "D",
+      "explanation": "Sau thắng lợi của cuộc nội chiến, ngày 1/10/1949 Mao Trạch Đông tuyên bố thành lập nước Cộng hòa Nhân dân Trung Hoa. Năm 1912 là Cách mạng Tân Hợi; 4/5/1919 là phong trào Ngũ tứ."
+    },
+    {
+      "order": 22,
+      "type": "mcq",
+      "topic": "Thế giới – Chiến tranh lạnh",
+      "stem": "Năm 1949, Mỹ cùng các nước phương Tây thành lập tổ chức quân sự nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hội đồng tương trợ kinh tế (SEV)."
+        },
+        {
+          "key": "B",
+          "text": "Tổ chức Hiệp ước Vác-sa-va."
+        },
+        {
+          "key": "C",
+          "text": "Liên hợp quốc."
+        },
+        {
+          "key": "D",
+          "text": "Tổ chức Hiệp ước Bắc Đại Tây Dương (NATO)."
+        }
+      ],
+      "correctKey": "D",
+      "explanation": "NATO ra đời tháng 4/1949, là liên minh quân sự của Mỹ và các nước Tây Âu nhằm chống Liên Xô. Hiệp ước Vác-sa-va (1955) và SEV (1949) là các tổ chức của Liên Xô và Đông Âu; Liên hợp quốc thành lập năm 1945."
+    },
+    {
+      "order": 23,
+      "type": "mcq",
+      "topic": "Thế giới – Mỹ La-tinh",
+      "stem": "Cuộc cách mạng ở Cu-ba thắng lợi năm 1959 do ai lãnh đạo?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mô-han-đát Găng-đi."
+        },
+        {
+          "key": "B",
+          "text": "Xu-các-nô."
+        },
+        {
+          "key": "C",
+          "text": "Phi-đen Ca-xtơ-rô."
+        },
+        {
+          "key": "D",
+          "text": "Nen-xơn Man-đê-la."
+        }
+      ],
+      "correctKey": "C",
+      "explanation": "Cuộc đấu tranh vũ trang do Phi-đen Ca-xtơ-rô lãnh đạo lật đổ chế độ độc tài Ba-ti-xta (1/1/1959). Man-đê-la gắn với cuộc đấu tranh chống chế độ A-pác-thai ở Nam Phi, Găng-đi với Ấn Độ, Xu-các-nô với In-đô-nê-xi-a."
+    },
+    {
+      "order": 24,
+      "type": "mcq",
+      "topic": "Thế giới – Nhật Bản",
+      "stem": "Cuộc cải cách Minh Trị ở Nhật Bản bắt đầu từ năm nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Năm 1945."
+        },
+        {
+          "key": "B",
+          "text": "Năm 1905."
+        },
+        {
+          "key": "C",
+          "text": "Năm 1868."
+        },
+        {
+          "key": "D",
+          "text": "Năm 1853."
+        }
+      ],
+      "correctKey": "C",
+      "explanation": "Năm 1868, Thiên hoàng Minh Trị tiến hành cải cách toàn diện, đưa Nhật Bản từ một nước phong kiến lạc hậu thành nước tư bản phát triển, thoát khỏi nguy cơ trở thành thuộc địa."
+    },
+    {
+      "order": 25,
+      "type": "true_false",
+      "topic": "Việt Nam – Cách mạng tháng Tám",
+      "stem": "Cho đoạn tư liệu sau đây:",
+      "passage": "“Pháp chạy, Nhật hàng, vua Bảo Đại thoái vị. Dân ta đã đánh đổ các xiềng xích thực dân gần 100 năm nay để gây dựng nên nước Việt Nam độc lập. Dân ta lại đánh đổ chế độ quân chủ mấy mươi thế kỷ mà lập nên chế độ Dân chủ Cộng hòa.”",
+      "passageSource": "Hồ Chí Minh: Tuyên ngôn Độc lập (2/9/1945)",
+      "statements": [
+        {
+          "key": "a",
+          "text": "Nước Việt Nam Dân chủ Cộng hòa ra đời sau khi chế độ quân chủ ở Việt Nam bị lật đổ.",
+          "answer": true,
+          "explanation": "Đúng. Tư liệu nêu rõ nhân dân đã đánh đổ chế độ quân chủ để lập nên chế độ Dân chủ Cộng hòa."
+        },
+        {
+          "key": "b",
+          "text": "Bản Tuyên ngôn Độc lập do Chủ tịch Hồ Chí Minh đọc tại Quảng trường Ba Đình (Hà Nội) ngày 2/9/1945.",
+          "answer": true,
+          "explanation": "Đúng. Ngày 2/9/1945, Hồ Chí Minh đọc Tuyên ngôn Độc lập khai sinh nước Việt Nam Dân chủ Cộng hòa."
+        },
+        {
+          "key": "c",
+          "text": "Thắng lợi của Cách mạng tháng Tám chỉ lật đổ ách thực dân, chưa lật đổ chế độ quân chủ.",
+          "answer": false,
+          "explanation": "Sai. Tư liệu cho biết nhân dân vừa đánh đổ xiềng xích thực dân, vừa đánh đổ chế độ quân chủ."
+        },
+        {
+          "key": "d",
+          "text": "Cụm từ “Pháp chạy, Nhật hàng” phản ánh bối cảnh Nhật Bản đầu hàng Đồng minh tháng 8/1945.",
+          "answer": true,
+          "explanation": "Đúng. Nhật đầu hàng Đồng minh ngày 15/8/1945; Pháp bị Nhật đảo chính hất cẳng từ 3/1945."
+        }
+      ]
+    },
+    {
+      "order": 26,
+      "type": "true_false",
+      "topic": "Việt Nam – Kháng chiến chống Pháp",
+      "stem": "Cho đoạn tư liệu sau đây:",
+      "passage": "“Hỡi đồng bào toàn quốc! […] Chúng ta thà hy sinh tất cả, chứ nhất định không chịu mất nước, nhất định không chịu làm nô lệ. […] Bất kì đàn ông, đàn bà, bất kì người già, người trẻ, không chia tôn giáo, đảng phái, dân tộc, hễ là người Việt Nam thì phải đứng lên đánh thực dân Pháp để cứu Tổ quốc.”",
+      "passageSource": "Hồ Chí Minh: Lời kêu gọi toàn quốc kháng chiến (19/12/1946)",
+      "statements": [
+        {
+          "key": "a",
+          "text": "Đoạn tư liệu thể hiện quyết tâm bảo vệ độc lập dân tộc của nhân dân Việt Nam.",
+          "answer": true,
+          "explanation": "Đúng. “Thà hy sinh tất cả, chứ nhất định không chịu mất nước” là quyết tâm giữ vững độc lập."
+        },
+        {
+          "key": "b",
+          "text": "Đoạn tư liệu kêu gọi chỉ những người theo một đảng phái hoặc một tôn giáo nhất định đứng lên kháng chiến.",
+          "answer": false,
+          "explanation": "Sai. Lời kêu gọi nêu rõ “không chia tôn giáo, đảng phái, dân tộc”, tức huy động toàn dân."
+        },
+        {
+          "key": "c",
+          "text": "Lời kêu gọi được đưa ra trong bối cảnh thực dân Pháp gây hấn, gửi tối hậu thư vào tháng 12/1946.",
+          "answer": true,
+          "explanation": "Đúng. Ngày 18/12/1946 Pháp gửi tối hậu thư đòi ta giải tán lực lượng tự vệ và giao quyền kiểm soát Hà Nội; ngày 19/12 Hồ Chí Minh ra lời kêu gọi."
+        },
+        {
+          "key": "d",
+          "text": "Đường lối kháng chiến được nêu trong tư liệu là dựa hoàn toàn vào viện trợ của nước ngoài.",
+          "answer": false,
+          "explanation": "Sai. Đường lối kháng chiến là toàn dân, toàn diện, lâu dài, dựa vào sức mình là chính; tư liệu không đề cập viện trợ nước ngoài."
+        }
+      ]
+    },
+    {
+      "order": 27,
+      "type": "true_false",
+      "topic": "Việt Nam – Kháng chiến chống Mỹ",
+      "stem": "Cho đoạn tư liệu sau đây:",
+      "passage": "“Hoa Kỳ và các nước khác tôn trọng độc lập, chủ quyền, thống nhất và toàn vẹn lãnh thổ của nước Việt Nam như Hiệp định Giơ-ne-vơ năm 1954 về Việt Nam đã công nhận.”",
+      "passageSource": "Hiệp định Pa-ri về chấm dứt chiến tranh, lập lại hòa bình ở Việt Nam (27/1/1973), Điều 1",
+      "statements": [
+        {
+          "key": "a",
+          "text": "Hiệp định Pa-ri công nhận các quyền dân tộc cơ bản của Việt Nam.",
+          "answer": true,
+          "explanation": "Đúng. Điều 1 nêu các quyền dân tộc cơ bản: độc lập, chủ quyền, thống nhất và toàn vẹn lãnh thổ."
+        },
+        {
+          "key": "b",
+          "text": "Hiệp định Pa-ri về Việt Nam được kí vào ngày 27/1/1973.",
+          "answer": true,
+          "explanation": "Đúng."
+        },
+        {
+          "key": "c",
+          "text": "Sau khi kí hiệp định, Mỹ chấm dứt hoàn toàn mọi sự can dự và viện trợ cho chính quyền Sài Gòn.",
+          "answer": false,
+          "explanation": "Sai. Mỹ vẫn tiếp tục viện trợ quân sự, kinh tế cho chính quyền Sài Gòn sau Hiệp định Pa-ri."
+        },
+        {
+          "key": "d",
+          "text": "Việc kí Hiệp định Pa-ri đã chấm dứt ngay cuộc chiến tranh ở miền Nam Việt Nam.",
+          "answer": false,
+          "explanation": "Sai. Chiến sự ở miền Nam vẫn tiếp diễn sau hiệp định và chỉ kết thúc với Chiến dịch Hồ Chí Minh năm 1975."
+        }
+      ]
+    },
+    {
+      "order": 28,
+      "type": "true_false",
+      "topic": "Thế giới – Chiến tranh lạnh",
+      "stem": "Cho đoạn tư liệu sau đây (trích lược, bản dịch):",
+      "passage": "Tổng thống Mỹ Tru-man phát biểu trước Quốc hội ngày 12/3/1947, đề nghị viện trợ cho Hi Lạp và Thổ Nhĩ Kì, và nêu chính sách của Mỹ là ủng hộ các dân tộc “tự do” đang chống lại sự áp đặt từ bên ngoài hoặc từ các lực lượng thiểu số có vũ trang.",
+      "passageSource": "Tóm lược Học thuyết Tru-man (1947)",
+      "statements": [
+        {
+          "key": "a",
+          "text": "Học thuyết Tru-man (1947) là một mốc khởi đầu của cuộc Chiến tranh lạnh.",
+          "answer": true,
+          "explanation": "Đúng. Học thuyết Tru-man được xem là sự khởi đầu của Chiến tranh lạnh giữa hai phe."
+        },
+        {
+          "key": "b",
+          "text": "Mục tiêu của chính sách này là ngăn chặn ảnh hưởng của Liên Xô và chủ nghĩa xã hội.",
+          "answer": true,
+          "explanation": "Đúng. Mỹ coi viện trợ là cách “ngăn chặn” sự mở rộng ảnh hưởng của Liên Xô."
+        },
+        {
+          "key": "c",
+          "text": "Để đối phó, Liên Xô và các nước Đông Âu đã lập Hội đồng tương trợ kinh tế (1949) và Tổ chức Hiệp ước Vác-sa-va (1955).",
+          "answer": true,
+          "explanation": "Đúng. SEV và Hiệp ước Vác-sa-va là hai tổ chức đối trọng của phe xã hội chủ nghĩa."
+        },
+        {
+          "key": "d",
+          "text": "Mỹ đưa ra học thuyết này nhằm giúp Liên Xô khôi phục kinh tế sau chiến tranh.",
+          "answer": false,
+          "explanation": "Sai. Học thuyết nhằm chống lại ảnh hưởng của Liên Xô, không phải hỗ trợ Liên Xô."
+        }
+      ]
+    }
+  ]
+}

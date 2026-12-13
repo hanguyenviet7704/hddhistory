@@ -40,10 +40,6 @@ export class UserLessonPracticeService {
 
   constructor(private readonly userLessonRepository: UserLessonRepository) {}
 
-  static sectionIdFor(userLessonId: string): string {
-    return `${UserLessonPracticeService.SECTION_PREFIX}${userLessonId}`;
-  }
-
   /**
    * The lesson id inside a section id, or null when this is not one of ours.
    *

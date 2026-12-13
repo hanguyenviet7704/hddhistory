@@ -11,6 +11,9 @@ export type SpacedReviewLogRow = Omit<
   '_id' | 'createdAt' | 'updatedAt' | 'createdBy' | 'updatedBy'
 >;
 
+/** Chỉ log của lịch theo câu; dòng cũ theo keypoint không có `questionKey`. */
+const QUESTION_LOGS = { questionKey: { $type: 'string' } };
+
 @Injectable()
 export class SpacedReviewLogRepository extends AbstractRepository<SpacedReviewLog> {
   protected readonly logger = new Logger(SpacedReviewLogRepository.name);
@@ -27,9 +30,10 @@ export class SpacedReviewLogRepository extends AbstractRepository<SpacedReviewLo
     await this.model.insertMany(rows, { ordered: false });
   }
 
-  /** userId có ít nhất `minReviews` dòng log. */
+  /** userId có ít nhất `minReviews` dòng log theo câu. */
   async findUsersWithAtLeast(minReviews: number): Promise<string[]> {
     const rows = await this.model.aggregate<{ _id: string }>([
+      { $match: QUESTION_LOGS },
       { $group: { _id: '$userId', n: { $sum: 1 } } },
       { $match: { n: { $gte: minReviews } } },
     ]);
@@ -44,7 +48,7 @@ export class SpacedReviewLogRepository extends AbstractRepository<SpacedReviewLo
   ): Promise<number[]> {
     const rows = await this.model
       .find(
-        { userId, responseTimeMs: { $ne: null } },
+        { userId, responseTimeMs: { $ne: null }, ...QUESTION_LOGS },
         { responseTimeMs: 1, _id: 0 },
       )
       .sort({ reviewedAt: -1 })
@@ -56,14 +60,16 @@ export class SpacedReviewLogRepository extends AbstractRepository<SpacedReviewLo
       .filter(ms => Number.isFinite(ms) && ms > 0);
   }
 
-  /** Toàn bộ log của một người, cũ trước — đầu vào cho tối ưu trọng số. */
+  /** Toàn bộ log theo câu của một người, cũ trước — đầu vào cho tối ưu trọng số. */
   async findByUser(
     userId: string,
-  ): Promise<Pick<SpacedReviewLog, 'keypointId' | 'reviewedAt' | 'rating' | 'correct'>[]> {
+  ): Promise<
+    Pick<SpacedReviewLog, 'questionKey' | 'reviewedAt' | 'rating' | 'correct'>[]
+  > {
     return this.model
       .find(
-        { userId },
-        { keypointId: 1, reviewedAt: 1, rating: 1, correct: 1, _id: 0 },
+        { userId, ...QUESTION_LOGS },
+        { questionKey: 1, reviewedAt: 1, rating: 1, correct: 1, _id: 0 },
       )
       .sort({ reviewedAt: 1 })
       .lean() as any;

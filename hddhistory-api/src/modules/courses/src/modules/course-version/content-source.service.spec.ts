@@ -504,3 +504,56 @@ describe('getCourseFields', () => {
     ).toBeNull();
   });
 });
+
+describe('locateExercises', () => {
+  const source = (owners: { exerciseId: string; keypointId: string }[]) => {
+    const lessonRepository = {
+      findByKeypointIds: jest.fn(async (ids: string[]) =>
+        [
+          { _id: 'l1', courseId: 'c1', keypoints: ['k1', 'k2'] },
+          { _id: 'l2', courseId: 'c2', keypoints: ['k1'] },
+        ].filter(l => l.keypoints.some(k => ids.includes(k))),
+      ),
+    };
+    const learningItemRepository = {
+      findKeypointIdsByExerciseIds: jest.fn(async () => owners),
+    };
+    const none = {} as any;
+
+    return {
+      lessonRepository,
+      content: new ContentSource(
+        none,
+        none,
+        none,
+        none,
+        lessonRepository as any,
+        none,
+        learningItemRepository as any,
+        none,
+        none,
+      ),
+    };
+  };
+
+  it('nối câu → keypoint → bài đầu tiên chứa keypoint (và khoá của bài)', async () => {
+    const { content } = source([
+      { exerciseId: 'e1', keypointId: 'k1' },
+      { exerciseId: 'e2', keypointId: 'k2' },
+      { exerciseId: 'e3', keypointId: 'k-orphan' },
+    ]);
+    const out = await content.locateExercises(['e1', 'e2', 'e3', 'missing']);
+
+    expect(out.get('e1')).toEqual({ keypointId: 'k1', lessonId: 'l1', courseId: 'c1' });
+    expect(out.get('e2')).toEqual({ keypointId: 'k2', lessonId: 'l1', courseId: 'c1' });
+    // Keypoint không thuộc bài nào: vẫn trả keypoint, bài/khoá rỗng.
+    expect(out.get('e3')).toEqual({ keypointId: 'k-orphan', lessonId: '', courseId: '' });
+    expect(out.has('missing')).toBe(false);
+  });
+
+  it('không tìm thấy câu nào → không đọc bài', async () => {
+    const { content, lessonRepository } = source([]);
+    expect((await content.locateExercises(['x'])).size).toBe(0);
+    expect(lessonRepository.findByKeypointIds).not.toHaveBeenCalled();
+  });
+});

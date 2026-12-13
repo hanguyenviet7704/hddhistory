@@ -1,9 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
 import { IUserMeta } from '@base/database/mongodb/abstract.interface';
-import { KgSnapshot } from 'src/modules/knowledge-graph/interface/kg-snapshot.interface';
-import { KnowledgeGraphSnapshotService } from 'src/modules/knowledge-graph/knowledge-graph-snapshot.service';
 
+import { CoachGraph, ICoachRefs } from './coach.graph';
 import { COACH_ENGINE } from './enum/coach.enum';
 import {
   ListCoachTurnsDto,
@@ -16,7 +15,8 @@ import {
 } from './interface/coach.interface';
 import { HistoryCoachConfigRepository } from './repository/history-coach-config.repository';
 import { HistoryCoachTurnRepository } from './repository/history-coach-turn.repository';
-import { toAdminTurnView } from './util/coach-view.mapper';
+import { HistoryCoachTurn } from './schema/history-coach-turn.schema';
+import { refIdsFor, toAdminTurnView } from './util/coach-view.mapper';
 
 /** Cấu hình và nhật ký câu hỏi của coach cho trang admin (design §7). */
 @Injectable()
@@ -24,7 +24,7 @@ export class CoachAdminService {
   constructor(
     private readonly configRepository: HistoryCoachConfigRepository,
     private readonly turnRepository: HistoryCoachTurnRepository,
-    private readonly snapshotService: KnowledgeGraphSnapshotService,
+    private readonly graph: CoachGraph,
   ) {}
 
   async getConfig(): Promise<CoachConfigView> {
@@ -56,20 +56,20 @@ export class CoachAdminService {
       page,
       limit,
     });
-    const snapshot = await this.snapshotOrNull();
+    const refs = await this.refsOrNull(items);
 
     return {
-      items: items.map(turn => toAdminTurnView(turn, snapshot)),
+      items: items.map(turn => toAdminTurnView(turn, refs)),
       total,
       page,
       limit,
     };
   }
 
-  /** Nhật ký vẫn đọc được khi Neo4j chết — đó chính là lúc cần đọc nó. */
-  private async snapshotOrNull(): Promise<KgSnapshot | null> {
+  /** Nhật ký vẫn đọc được khi đồ thị chết — đó chính là lúc cần đọc nó. */
+  private async refsOrNull(turns: HistoryCoachTurn[]): Promise<ICoachRefs | null> {
     try {
-      return await this.snapshotService.get();
+      return await this.graph.refs(refIdsFor(turns));
     } catch {
       return null;
     }

@@ -9,6 +9,7 @@ import { GeminiQuestionClient } from './ai/gemini-question.client';
 import { GeneratedQuestionGenerateService } from './generated-question-generate.service';
 import { GeneratedQuestionPublishService } from './generated-question-publish.service';
 import { GeneratedQuestionController } from './generated-question.controller';
+import { GeneratedQuestionGraph } from './generated-question.graph';
 import { GeneratedQuestionService } from './generated-question.service';
 import { GeneratedQuestionRepository } from './repository/generated-question.repository';
 import { ReviewTargetRepository } from './repository/review-target.repository';
@@ -24,8 +25,8 @@ import {
 
 /**
  * Câu hỏi trắc nghiệm sinh từ đường đi trên đồ thị tri thức + hàng đợi duyệt.
- * Đọc đồ thị qua `KnowledgeGraphSnapshotService` (trong bộ nhớ), đăng câu đã
- * duyệt vào `learning_item` của keypoint.
+ * Phần chạy trên đồ thị (đường đi, prompt, kiểm tra luật) ở kg-service qua
+ * `GeneratedQuestionGraph`; đăng câu đã duyệt vào `learning_item` của keypoint.
  */
 @Module({
   imports: [
@@ -49,6 +50,7 @@ import {
     GeneratedQuestionService,
     GeneratedQuestionGenerateService,
     GeneratedQuestionPublishService,
+    GeneratedQuestionGraph,
   ],
 })
 export class GeneratedQuestionModule {}

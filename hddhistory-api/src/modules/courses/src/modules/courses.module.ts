@@ -10,6 +10,7 @@ import { InAppSurveyModule } from './feedback/in-app-survey/in-app-survey.module
 import { IssueReportModule } from './feedback/issue-report/issue-report.module';
 import { FeedbackModule } from './feedback/user-feedback/user-feedback.module';
 import { GeneratedQuestionModule } from './generated-question/generated-question.module';
+import { HistoryVideoModule } from './history-video/history-video.module';
 import { IconModule } from './icon/icon.module';
 import { CourseImportModule } from './import/course-import.module';
 import { KeypointModule } from './keypoint/keypoint.module';
@@ -40,6 +41,7 @@ import { WarmUpConfigModule } from './warm-up-config/warm-up-config.module';
     IssueReportModule,
     FeedbackModule,
     GeneratedQuestionModule,
+    HistoryVideoModule,
     IconModule,
     CourseImportModule,
     KeypointModule,

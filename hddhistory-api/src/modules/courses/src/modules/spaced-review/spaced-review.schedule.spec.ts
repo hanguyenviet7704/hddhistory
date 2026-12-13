@@ -1,16 +1,14 @@
-import {
-  firstReviewAt,
-  nextReview,
-  REVIEW_INTERVAL_DAYS,
-} from './spaced-review.schedule';
+import { nextReview, REVIEW_INTERVAL_DAYS } from './spaced-review.schedule';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const now = new Date('2026-10-28T08:00:00.000Z');
 const daysFromNow = (date: Date) => (date.getTime() - now.getTime()) / DAY_MS;
 
 describe('spaced-review schedule', () => {
-  it('đưa keypoint vừa học vào ôn sau 1 ngày', () => {
-    expect(daysFromNow(firstReviewAt(now))).toBe(1);
+  it('bậc 0 (câu mới vào lịch, hoặc ôn sai) → ôn sau 1 ngày', () => {
+    const next = nextReview(0, false, now);
+    expect(next.step).toBe(0);
+    expect(daysFromNow(next.dueAt)).toBe(1);
   });
 
   it('ôn đúng thì leo lần lượt 3 → 7 → 14 → 30 ngày', () => {

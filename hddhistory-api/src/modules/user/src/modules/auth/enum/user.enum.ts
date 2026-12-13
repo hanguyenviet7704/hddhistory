@@ -12,9 +12,3 @@ export enum ProviderType {
   GOOGLE = 'google.com',
   APPLE = 'apple.com',
 }
-
-export enum GenderType {
-  Male = 'Male',
-  Female = 'Female',
-  Other = 'Other',
-}

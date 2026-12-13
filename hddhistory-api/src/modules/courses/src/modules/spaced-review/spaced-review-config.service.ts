@@ -3,9 +3,9 @@ import { Injectable, OnModuleInit } from '@nestjs/common';
 import { RequestService } from '@base/service/request.service';
 
 import { UpdateSpacedReviewConfigDto } from './dto/spaced-review-config.dto';
-import { IGrsrParams, resolveGrsrParams } from './grsr/grsr.params';
 import { SpacedReviewConfigRepository } from './repository/spaced-review-config.repository';
 import { SpacedReviewConfig } from './schema/spaced-review-config.schema';
+import { normalizeScheduler } from './schema/spaced-review-log.schema';
 import { applyTestClock, testClockAllowed } from './spaced-review.clock';
 
 export type SpacedReviewConfigView = SpacedReviewConfig & {
@@ -19,14 +19,19 @@ const defined = <T extends object>(value: T | undefined): Partial<T> =>
     Object.entries(value ?? {}).filter(([, v]) => v !== undefined),
   ) as Partial<T>;
 
-/** Config kèm tham số GRSR đã ghép mặc định — admin luôn thấy đủ trường. */
-const withGrsrDefaults = (value: SpacedReviewConfig): SpacedReviewConfig => {
+/**
+ * Config đã chuẩn hoá: lịch `'grsr'` (đã gỡ) đọc thành FSRS, bỏ khối tham số
+ * `grsr` còn sót trong dòng cũ, đồng hồ test luôn đủ trường cho admin.
+ */
+const withDefaults = (value: SpacedReviewConfig): SpacedReviewConfig => {
   if (!value) return value;
   applyTestClock(value.testClock);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { grsr, ...rest } = value as SpacedReviewConfig & { grsr?: unknown };
 
   return {
-    ...value,
-    grsr: resolveGrsrParams(value.grsr),
+    ...rest,
+    scheduler: normalizeScheduler(value.scheduler),
     testClock: {
       enabled: Boolean(value.testClock?.enabled),
       daySeconds: value.testClock?.daySeconds ?? 60,
@@ -63,7 +68,7 @@ export class SpacedReviewConfigService implements OnModuleInit {
   }
 
   async getConfig(): Promise<SpacedReviewConfig> {
-    const value = withGrsrDefaults(
+    const value = withDefaults(
       await this.configRepository.findOrCreateDefault(),
     );
     this.cached = { value, at: Date.now() };
@@ -101,29 +106,13 @@ export class SpacedReviewConfigService implements OnModuleInit {
         ...defined(dto.testClock),
       };
     }
-    if (dto.grsr !== undefined) {
-      const stored = (await this.configRepository.findOrCreateDefault()).grsr;
-      patch.grsr = {
-        ...(stored ?? {}),
-        ...defined(dto.grsr),
-        classWeights: {
-          ...(stored?.classWeights ?? {}),
-          ...defined(dto.grsr.classWeights),
-        } as IGrsrParams['classWeights'],
-      } as Partial<IGrsrParams>;
-    }
 
     const value = await this.configRepository.upsertConfig(
       patch,
       this.requestService.user,
     );
-    this.cached = { value: withGrsrDefaults(value), at: Date.now() };
+    this.cached = { value: withDefaults(value), at: Date.now() };
 
     return { ...this.cached.value, testClockAllowed: testClockAllowed() };
-  }
-
-  /** Tham số GRSR đang dùng (đã ghép mặc định). */
-  async grsrParams(): Promise<IGrsrParams> {
-    return resolveGrsrParams((await this.current()).grsr);
   }
 }

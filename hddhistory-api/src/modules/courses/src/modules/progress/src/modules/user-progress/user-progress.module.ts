@@ -24,6 +24,7 @@ import { FeedbackModule } from '../../../../feedback/user-feedback/user-feedback
 import { KeypointModule } from '../../../../keypoint/keypoint.module';
 import { LearningItemModule } from '../../../../learning-item/learning-item.module';
 import { LessonModule } from '../../../../lesson/lesson.module';
+import { SpacedReviewModule } from '../../../../spaced-review/spaced-review.module';
 import { CategoryRepository } from '../../../../category/repository/category.repository';
 import {
   Category,
@@ -54,6 +55,8 @@ import { UserStreakModule } from '../user-streak/user-streak.module';
     // access imports this module, and the ledger is a leaf precisely so this
     // import cannot close a cycle.
     KeypointQuotaLedgerModule,
+    // SpacedReviewSubmitService: câu trắc nghiệm đã làm trong bài vào lịch ôn.
+    forwardRef(() => SpacedReviewModule),
   ],
   controllers: [UserProgressController],
   providers: [

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
-import { Connection, FilterQuery, Model, Types } from 'mongoose';
+import { Connection, FilterQuery, Model } from 'mongoose';
 import { I18nContext } from 'nestjs-i18n/dist';
 
 import { AbstractRepository } from '@base/database/mongodb/abstract.repository';
@@ -123,10 +123,6 @@ export class LessonRepository extends AbstractRepository<Lesson> {
       .lean();
   }
 
-  async countByCourse(courseId: string): Promise<number> {
-    return this.model.countDocuments({ courseId });
-  }
-
   // Flattened, de-duplicated keypoint ids of a course (in lesson → keypoint
   // order), used to drive per-course voiceover generation.
   /**
@@ -140,30 +136,6 @@ export class LessonRepository extends AbstractRepository<Lesson> {
       .find({ keypoints: { $in: keypointIds } })
       .select('courseId keypoints')
       .lean();
-  }
-
-  /**
-   * The FIRST lesson of each course, with its keypoints.
-   *
-   * For the Coach's card rule: "khoá gợi ra phải có BÀI ĐẦU TIÊN chứa habit
-   * đó". A course whose habit only turns up in lesson nine is not a door into
-   * that habit — the reader would have to walk past eight other things first.
-   * One aggregate rather than a query per course: the candidate list is the
-   * whole point of the rule, so it is never one id.
-   */
-  async findFirstByCourseIds(courseIds: string[]) {
-    if (!courseIds.length) return [];
-
-    return this.model.aggregate([
-      { $match: { courseId: { $in: courseIds.map((id) => new Types.ObjectId(id)) } } },
-      { $sort: { courseId: 1, index: 1 } },
-      {
-        $group: {
-          _id: '$courseId',
-          keypoints: { $first: '$keypoints' },
-        },
-      },
-    ]);
   }
 
   async findKeypointIdsByCourse(courseId: string): Promise<string[]> {

@@ -1,10 +1,11 @@
 import { dayMs } from './spaced-review.clock';
 
 /**
- * Lặp lại ngắt quãng kiểu Leitner, có chủ đích đơn giản: mỗi keypoint đứng ở
- * một "bậc", bậc quyết định bao lâu nữa mới phải ôn lại.
+ * Lặp lại ngắt quãng kiểu Leitner (lịch thay thế, admin bật được), có chủ đích
+ * đơn giản: mỗi CÂU HỎI trong lịch đứng ở một "bậc", bậc quyết định bao lâu
+ * nữa mới phải ôn lại.
  *
- * - Học xong keypoint → bậc 0, ôn lần đầu sau 1 ngày.
+ * - Trả lời câu lần đầu (đúng hay sai) → vào lịch ở bậc 0, ôn sau 1 ngày.
  * - Ôn đúng → lên một bậc (1 → 3 → 7 → 14 → 30 ngày), kịch trần ở 30.
  * - Ôn sai → về bậc 0, mai ôn lại.
  */
@@ -12,17 +13,16 @@ export const REVIEW_INTERVAL_DAYS = [1, 3, 7, 14, 30];
 
 
 /**
- * Keypoint không có câu hỏi ôn nào (admin chưa gắn `isDailyWarmUp`) bị lùi
- * hẳn ra sau thay vì nằm mãi ở đầu hàng đợi và chặn những keypoint ôn được.
+ * Câu đến hạn mà nội dung không còn (câu/đề đã xoá, không còn là câu trắc
+ * nghiệm hỏi được) bị GÁC: lùi hạn 30 ngày lịch ôn, giữ nguyên trạng thái nhớ,
+ * không ghi log — thay vì nằm mãi ở đầu hàng đợi và chặn những câu ôn được.
+ * Không xoá: nội dung có thể quay lại (đổi tag, khôi phục đề), khi đó câu ôn
+ * tiếp từ đúng trạng thái cũ.
  */
-export const NO_QUESTION_PARK_DAYS = 30;
+export const MISSING_CONTENT_PARK_DAYS = 30;
 
 export const addDays = (from: Date, days: number): Date =>
   new Date(from.getTime() + days * dayMs());
-
-/** Lần ôn đầu tiên của một keypoint vừa học xong. */
-export const firstReviewAt = (learnedAt: Date): Date =>
-  addDays(learnedAt, REVIEW_INTERVAL_DAYS[0]);
 
 export interface IReviewStep {
   step: number;

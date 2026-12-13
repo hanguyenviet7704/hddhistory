@@ -4,7 +4,6 @@ import { DeepPartial, Repository } from 'typeorm';
 
 import { AbstractRepository } from '@base/database/mysql/abstract.repository';
 
-import { PaymentPlatform } from '../../enum/payment.enum';
 import { VoucherProductMapping } from '../entitys/voucher-product-mapping.entity';
 
 @Injectable()
@@ -18,13 +17,6 @@ export class VoucherProductMappingRepository extends AbstractRepository<VoucherP
 
   async findByVoucherId(voucherId: string): Promise<VoucherProductMapping[]> {
     return this.repository.find({ where: { voucherId } });
-  }
-
-  async findByVoucherIdAndPlatform(
-    voucherId: string,
-    platform: PaymentPlatform,
-  ): Promise<VoucherProductMapping[]> {
-    return this.repository.find({ where: { voucherId, platform } });
   }
 
   async deleteByVoucherId(voucherId: string) {

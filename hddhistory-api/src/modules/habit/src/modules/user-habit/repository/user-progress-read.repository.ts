@@ -23,18 +23,6 @@ export class UserProgressReadRepository extends AbstractRepository<UserProgress>
     super(model, connection);
   }
 
-  /** Number of lessons the user has passed (LessonResult.passed) across all
-   * of their courses. */
-  async countPassedLessons(userId: string): Promise<number> {
-    const result = await this.model.aggregate<{ total: number }>([
-      { $match: { userId } },
-      { $unwind: '$lessonsResult' },
-      { $match: { 'lessonsResult.passed': true } },
-      { $count: 'total' },
-    ]);
-    return result[0]?.total ?? 0;
-  }
-
   /** Lessons the user passed in [from, toExclusive) by `submittedAt` — used by
    * the Weekly recap so "Total lessons" reflects the recapped week, not the
    * user's lifetime. Results with no `submittedAt` (legacy rows) are excluded,

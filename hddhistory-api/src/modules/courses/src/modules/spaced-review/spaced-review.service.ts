@@ -1,44 +1,41 @@
 import { Injectable } from '@nestjs/common';
 
 import { RequestService } from '@base/service/request.service';
+import { ExamPaperRepository } from 'src/modules/exam/repository/exam-paper.repository';
 
 import {
-  ISpacedReviewKeypoint,
+  ISpacedReviewQuestion,
   ISpacedReviewTodayResponse,
 } from './interface/spaced-review.interface';
-import { SpacedReviewItemRepository } from './repository/spaced-review-item.repository';
+import { SpacedReviewQuestionRepository } from './repository/spaced-review-question.repository';
+import { SpacedReviewQuestion } from './schema/spaced-review-question.schema';
 import { SpacedReviewConfigService } from './spaced-review-config.service';
 import {
-  MAX_QUESTIONS_PER_KEYPOINT,
-  pickRandom,
-  SpacedReviewSessionService,
-} from './spaced-review-session.service';
+  choiceQuestionsByExerciseId,
+  examMcqAsExercise,
+  examMcqAt,
+} from './spaced-review.question-content';
 import {
-  addDays,
-  firstReviewAt,
-  NO_QUESTION_PARK_DAYS,
-} from './spaced-review.schedule';
+  parseQuestionKey,
+  SpacedReviewQuestionSource,
+} from './spaced-review.question-key';
+import { addDays, MISSING_CONTENT_PARK_DAYS } from './spaced-review.schedule';
+import {
+  DUE_WINDOW,
+  MAX_QUESTIONS_PER_SESSION,
+  SECONDS_PER_QUESTION,
+} from './spaced-review.session';
 import { ContentSource } from '../course-version/content-source.service';
-import { LearningItemType } from '../learning-item/enum/learning-item.enum';
-import { ExerciseInput } from '../learning-item/interface/learning-item.interface';
-import { UserProgressRepository } from '../progress/src/modules/user-progress/repository/user-progress.repository';
-
-/**
- * Lấy rộng hơn số cần dùng để còn chỗ bỏ qua keypoint không có câu hỏi ôn mà
- * vẫn đủ phiên — chỉ là số dòng lịch đọc lên, không phải nội dung.
- */
-const DUE_WINDOW = 30;
 
 type Doc = Record<string, any>;
 
 @Injectable()
 export class SpacedReviewService {
   constructor(
-    private readonly spacedReviewItemRepository: SpacedReviewItemRepository,
-    private readonly userProgressRepository: UserProgressRepository,
+    private readonly questionRepository: SpacedReviewQuestionRepository,
+    private readonly examPaperRepository: ExamPaperRepository,
     private readonly contentSource: ContentSource,
     private readonly requestService: RequestService,
-    private readonly sessionService: SpacedReviewSessionService,
     private readonly configService: SpacedReviewConfigService,
   ) {}
 
@@ -46,153 +43,153 @@ export class SpacedReviewService {
     return this.requestService.user.id.toString();
   }
 
+  /**
+   * Quy tắc 4: phiên hôm nay = các câu đến hạn sớm nhất, tối đa 10 câu. Câu
+   * đến hạn mà nội dung không còn bị gác (lùi hạn, giữ trạng thái — xem
+   * `MISSING_CONTENT_PARK_DAYS`) và không vào phiên.
+   */
   async getToday(): Promise<ISpacedReviewTodayResponse> {
     const userId = this.userId;
     // Nạp lại config (≤10 s cache) để đồng hồ test đổi trên admin có hiệu lực.
     await this.configService.current();
     const now = new Date();
 
-    await this.syncFromProgress(userId);
-
-    const due = await this.spacedReviewItemRepository.findDue(
-      userId,
-      now,
-      DUE_WINDOW,
-    );
+    const due = await this.questionRepository.findDue(userId, now, DUE_WINDOW);
     if (!due.length) {
       return {
         dueCount: 0,
-        keypoints: [],
-        nextDueAt: await this.spacedReviewItemRepository.findNextDueAt(userId),
+        questions: [],
+        estimatedSeconds: 0,
+        nextDueAt: await this.questionRepository.findNextDueAt(userId),
       };
     }
 
-    const dueKeypointIds = due.map(item => item.keypointId);
-    const questionsByKeypoint = await this.reviewQuestionsByKeypoint(
-      dueKeypointIds,
-    );
+    const resolved = await this.resolveQuestions(due);
 
-    // Keypoint đến hạn mà không có câu nào để hỏi thì không ôn được; để yên
-    // thì nó nằm mãi đầu hàng đợi (hạn sớm nhất) và lần nào cũng phải bỏ qua.
-    const unaskable = dueKeypointIds.filter(
-      id => !questionsByKeypoint.get(id)?.length,
-    );
-    await this.spacedReviewItemRepository.postpone(
+    const missing = due
+      .filter(row => !resolved.has(row.questionKey))
+      .map(row => row.questionKey);
+    await this.questionRepository.park(
       userId,
-      unaskable,
-      addDays(now, NO_QUESTION_PARK_DAYS),
-    );
-
-    const chosen = await this.sessionService.choose(
-      userId,
-      due.filter(item => questionsByKeypoint.get(item.keypointId)?.length),
-      id => questionsByKeypoint.get(id)?.length ?? 0,
+      missing,
+      addDays(now, MISSING_CONTENT_PARK_DAYS),
       now,
     );
-    const session = chosen.items;
 
-    const titles = await this.keypointTitles(
-      session.map(item => item.keypointId),
-    );
-
-    const keypoints: ISpacedReviewKeypoint[] = session.map(item => ({
-      keypointId: item.keypointId,
-      lessonId: item.lessonId ?? '',
-      courseId: item.courseId ?? '',
-      title: titles.get(item.keypointId) ?? {},
-      questions: pickRandom(
-        questionsByKeypoint.get(item.keypointId) ?? [],
-        MAX_QUESTIONS_PER_KEYPOINT,
-      ),
-    }));
+    // `due` đã xếp hạn sớm nhất trước.
+    const questions = due
+      .map(row => resolved.get(row.questionKey))
+      .filter((q): q is ISpacedReviewQuestion => !!q)
+      .slice(0, MAX_QUESTIONS_PER_SESSION);
 
     return {
-      // Đếm SAU khi đã lùi các keypoint không hỏi được, nên chúng không có ở đây.
-      dueCount: await this.spacedReviewItemRepository.countDue(userId, now),
-      keypoints,
+      // Đếm SAU khi đã gác các câu không còn nội dung, nên chúng không có ở đây.
+      dueCount: await this.questionRepository.countDue(userId, now),
+      questions,
+      estimatedSeconds: questions.length * SECONDS_PER_QUESTION,
       nextDueAt: null,
-      // Chỉ có dưới lịch GRSR (trường thêm, app cũ bỏ qua).
-      ...(chosen.budgetSeconds != null
-        ? {
-            budgetSeconds: chosen.budgetSeconds,
-            estimatedSeconds: chosen.estimatedSeconds,
-          }
-        : {}),
     };
   }
 
-  /** Thêm lịch cho mọi keypoint đã qua mà chưa có lịch. */
-  private async syncFromProgress(userId: string): Promise<void> {
-    const [passed, known] = await Promise.all([
-      this.userProgressRepository.findPassedKeypoints(userId),
-      this.spacedReviewItemRepository.findKeypointIds(userId),
-    ]);
-    const knownIds = new Set(known);
-    const now = new Date();
+  /** Nội dung hiện tại của các câu; câu không còn thì không có trong map. */
+  private async resolveQuestions(
+    rows: SpacedReviewQuestion[],
+  ): Promise<Map<string, ISpacedReviewQuestion>> {
+    const out = new Map<string, ISpacedReviewQuestion>();
+    const lessonRows: { row: SpacedReviewQuestion; exerciseId: string }[] = [];
+    const examRows: {
+      row: SpacedReviewQuestion;
+      paperId: string;
+      order: number;
+    }[] = [];
 
-    await this.spacedReviewItemRepository.insertMissing(
-      passed
-        .filter(row => !knownIds.has(row.keypointId))
-        .map(row => ({
-          userId,
-          keypointId: row.keypointId,
-          lessonId: row.lessonId,
-          courseId: row.courseId,
-          dueAt: firstReviewAt(row.submittedAt ?? now),
-        })),
-    );
+    for (const row of rows) {
+      const parsed = parseQuestionKey(row.questionKey);
+      if (parsed?.source === SpacedReviewQuestionSource.LESSON) {
+        lessonRows.push({ row, exerciseId: parsed.exerciseId });
+      } else if (parsed?.source === SpacedReviewQuestionSource.EXAM) {
+        examRows.push({ row, paperId: parsed.paperId, order: parsed.order });
+      }
+    }
+
+    await this.resolveLessonQuestions(lessonRows, out);
+    await this.resolveExamQuestions(examRows, out);
+
+    return out;
   }
 
   /**
-   * Câu hỏi ôn = các câu admin đã gắn `isDailyWarmUp` (đúng nguồn Warm-up đang
-   * dùng), đọc theo tag đang phát hành của từng khoá.
-   *
-   * Lọc loại item bằng `LearningItemType` chứ không qua `warmUpQuestionsOf`:
-   * hàm đó so với `'EXERCISE'` viết hoa, còn item lưu `'exercise'`.
+   * Câu bài học: đọc các learning item của keypoint (theo tag đang phát hành
+   * của khoá) rồi tìm câu theo `exerciseId`.
    */
-  private async reviewQuestionsByKeypoint(
-    keypointIds: string[],
-  ): Promise<Map<string, ExerciseInput[]>> {
-    const items =
-      await this.contentSource.getLearningItemsByKeypointIdsAcrossVersions(
+  private async resolveLessonQuestions(
+    rows: { row: SpacedReviewQuestion; exerciseId: string }[],
+    out: Map<string, ISpacedReviewQuestion>,
+  ): Promise<void> {
+    const keypointIds = [
+      ...new Set(rows.map(({ row }) => row.keypointId).filter(Boolean)),
+    ] as string[];
+    if (!keypointIds.length) return;
+
+    const [items, briefs] = await Promise.all([
+      this.contentSource.getLearningItemsByKeypointIdsAcrossVersions(
         keypointIds,
         this.requestService.headers,
-      );
+      ),
+      this.contentSource.getKeypointBriefsAcrossVersions(
+        keypointIds,
+        this.requestService.headers,
+      ),
+    ]);
+    const byExerciseId = choiceQuestionsByExerciseId(items);
+    const titles = new Map(
+      briefs.map((brief: Doc) => [String(brief._id), brief.title ?? {}]),
+    );
 
-    const byKeypoint = new Map<string, ExerciseInput[]>();
-    const exercises = items
-      .filter(
-        (item: Doc) =>
-          String(item.type ?? '').toLowerCase() === LearningItemType.EXERCISE,
-      )
-      .sort((a: Doc, b: Doc) => Number(a.index ?? 0) - Number(b.index ?? 0));
-
-    for (const item of exercises) {
-      const keypointId = String(item.keypointId ?? '');
-      if (!keypointId) continue;
-      const questions = ((item.questions ?? []) as Doc[]).filter(
-        question => question?.isDailyWarmUp,
-      ) as ExerciseInput[];
-      if (!questions.length) continue;
-      byKeypoint.set(keypointId, [
-        ...(byKeypoint.get(keypointId) ?? []),
-        ...questions,
-      ]);
+    for (const { row, exerciseId } of rows) {
+      const question = byExerciseId.get(exerciseId);
+      if (!question) continue;
+      out.set(row.questionKey, {
+        questionKey: row.questionKey,
+        source: SpacedReviewQuestionSource.LESSON,
+        keypointId: row.keypointId ?? '',
+        lessonId: row.lessonId ?? '',
+        courseId: row.courseId ?? '',
+        examPaperId: '',
+        title: titles.get(String(row.keypointId)) ?? {},
+        dueAt: row.dueAt,
+        question,
+      });
     }
-
-    return byKeypoint;
   }
 
-  private async keypointTitles(
-    keypointIds: string[],
-  ): Promise<Map<string, Doc>> {
-    const briefs = await this.contentSource.getKeypointBriefsAcrossVersions(
-      keypointIds,
-      this.requestService.headers,
-    );
+  /** Câu luyện đề: đọc đề theo id, lấy câu trắc nghiệm theo số thứ tự. */
+  private async resolveExamQuestions(
+    rows: { row: SpacedReviewQuestion; paperId: string; order: number }[],
+    out: Map<string, ISpacedReviewQuestion>,
+  ): Promise<void> {
+    if (!rows.length) return;
 
-    return new Map(
-      briefs.map(brief => [String(brief._id), (brief.title ?? {}) as Doc]),
-    );
+    const papers = await this.examPaperRepository.findQuestionsByIds([
+      ...new Set(rows.map(({ paperId }) => paperId)),
+    ]);
+    const byId = new Map(papers.map(paper => [String(paper._id), paper]));
+
+    for (const { row, paperId, order } of rows) {
+      const paper = byId.get(paperId);
+      const question = examMcqAt(paper, order);
+      if (!paper || !question) continue;
+      out.set(row.questionKey, {
+        questionKey: row.questionKey,
+        source: SpacedReviewQuestionSource.EXAM,
+        keypointId: '',
+        lessonId: '',
+        courseId: '',
+        examPaperId: paperId,
+        title: { vi: paper.title ?? '' },
+        dueAt: row.dueAt,
+        question: examMcqAsExercise(question, row.questionKey),
+      });
+    }
   }
 }

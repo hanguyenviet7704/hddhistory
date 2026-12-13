@@ -73,10 +73,6 @@ export class PurchaseRepository extends AbstractRepository<Purchase> {
     });
   }
 
-  async findByIdempotency(id: string) {
-    return this.repository.findOne({ where: { idempotencyKey: id } });
-  }
-
   async findByTransaction(id: string) {
     return this.repository.findOne({ where: { storeTransactionId: id } });
   }
@@ -87,20 +83,6 @@ export class PurchaseRepository extends AbstractRepository<Purchase> {
 
   async findByUser(userId: string) {
     return this.repository.find({ where: { userId } });
-  }
-
-  /**
-   * Count of this user's PAID purchases already carrying this voucher code --
-   * used to enforce Voucher.perUserLimit. Only PAID counts as a genuine
-   * redemption (pending/failed/canceled/refunded do not consume the cap).
-   */
-  async countPaidByUserAndVoucherCode(
-    userId: string,
-    voucherCode: string,
-  ): Promise<number> {
-    return this.repository.count({
-      where: { userId, voucherCode, status: PurchaseStatus.PAID },
-    });
   }
 
   /**

@@ -440,6 +440,57 @@ export class ContentSource {
     );
   }
 
+  /**
+   * Where lesson questions live, by `exerciseId`: the keypoint holding each
+   * one, and the first lesson (with its course) referencing that keypoint.
+   * Found through the working tree — an `exerciseId` never changes across tags
+   * — so a caller that needs the question AS PUBLISHED re-reads it with
+   * `getLearningItemsByKeypointIdsAcrossVersions`. Unknown ids are absent.
+   */
+  async locateExercises(
+    exerciseIds: string[],
+  ): Promise<
+    Map<string, { keypointId: string; lessonId: string; courseId: string }>
+  > {
+    const out = new Map<
+      string,
+      { keypointId: string; lessonId: string; courseId: string }
+    >();
+    if (!exerciseIds.length) return out;
+
+    const owners =
+      await this.learningItemRepository.findKeypointIdsByExerciseIds(
+        exerciseIds,
+      );
+    if (!owners.length) return out;
+
+    const lessons = await this.lessonRepository.findByKeypointIds([
+      ...new Set(owners.map(owner => owner.keypointId)),
+    ]);
+    const lessonByKeypoint = new Map<string, { id: string; courseId: string }>();
+    for (const lesson of lessons as Doc[]) {
+      for (const keypointId of (lesson.keypoints as unknown[]) ?? []) {
+        const key = String(keypointId);
+        if (lessonByKeypoint.has(key)) continue;
+        lessonByKeypoint.set(key, {
+          id: String(lesson._id),
+          courseId: lesson.courseId ? String(lesson.courseId) : '',
+        });
+      }
+    }
+
+    for (const { exerciseId, keypointId } of owners) {
+      const lesson = lessonByKeypoint.get(keypointId);
+      out.set(exerciseId, {
+        keypointId,
+        lessonId: lesson?.id ?? '',
+        courseId: lesson?.courseId ?? '',
+      });
+    }
+
+    return out;
+  }
+
   // ------------------------------------------------------------------- reads
 
   /**

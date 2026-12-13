@@ -109,38 +109,6 @@ export class HabitContentResolver {
   }
 
   /**
-   * Courses whose FIRST lesson carries one of these keypoints.
-   *
-   * The Coach's card rule, straight from the doc: "khoá gợi ra phải có BÀI ĐẦU
-   * TIÊN chứa habit đó. Không có khoá nào thoả → KHÔNG hiện card." Built on top
-   * of the same lesson lookup as `coursesForKeypoints`, then narrowed — the
-   * candidate set is small (a habit maps to a handful of lessons), so the extra
-   * aggregate costs one round trip and saves offering a course whose first
-   * lesson is about something else.
-   */
-  async coursesWithKeypointsInFirstLesson(keypointIds: string[]) {
-    const candidates = await this.coursesForKeypoints(keypointIds);
-    if (!candidates.length) return [];
-
-    const wanted = new Set(keypointIds.map((id) => id.toString()));
-    const firsts = (await this.lessonRepository.findFirstByCourseIds(
-      candidates.map((course) => course.id),
-    )) as Array<{ _id: unknown; keypoints?: unknown[] }>;
-
-    const opensWith = new Set(
-      firsts
-        .filter((lesson) =>
-          ((lesson.keypoints ?? []) as unknown[]).some((id) =>
-            wanted.has(String(id)),
-          ),
-        )
-        .map((lesson) => String(lesson._id)),
-    );
-
-    return candidates.filter((course) => opensWith.has(course.id));
-  }
-
-  /**
    * The two sides of a title only have to agree on the characters a human
    * would read.
    *

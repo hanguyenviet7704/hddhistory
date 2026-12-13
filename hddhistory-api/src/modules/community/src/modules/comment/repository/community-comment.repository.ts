@@ -130,13 +130,6 @@ export class CommunityCommentRepository extends AbstractRepository<CommunityComm
     );
   }
 
-  async countVisibleForPost(postId: string) {
-    return this.model.countDocuments({
-      postId,
-      status: CommunityContentStatus.VISIBLE,
-    });
-  }
-
   /**
    * Everyone who has written a visible comment on a post.
    *

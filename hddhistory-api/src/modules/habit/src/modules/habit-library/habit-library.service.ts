@@ -117,54 +117,6 @@ export class HabitLibraryService {
     return courses.slice(0, HabitLibraryService.COURSES_FOR_HABIT_LIMIT);
   }
 
-  /**
-   * Courses that OPEN with this habit — see
-   * `HabitContentResolver.coursesWithKeypointsInFirstLesson`.
-   */
-  async coursesOpeningWithHabit(id: string) {
-    const habit = await this.habitLibraryRepository.findById(id);
-    if (!habit) return [];
-
-    const keypointIds = (((habit as any).keypointIds ?? []) as any[]).map((kp) =>
-      kp.toString(),
-    );
-
-    return this.resolver.coursesWithKeypointsInFirstLesson(keypointIds);
-  }
-
-  /**
-   * Published courses whose lessons contain this keypoint, best match first.
-   *
-   * Ưu tiên 1 of the Coach's course card — "khoá chứa keypoint Coach vừa dùng ở
-   * nhịp 4". Unlike `coursesOpeningWithHabit` the keypoint may sit in any
-   * lesson: the promise here is "the thing I just said is in this course", not
-   * "this course starts with it".
-   */
-  async coursesWithKeypoint(keypointId: string) {
-    if (!keypointId) return [];
-
-    return this.resolver.coursesForKeypoints([keypointId]);
-  }
-
-  /**
-   * Published courses whose lessons CONTAIN this habit, best match first.
-   *
-   * The Coach's course card selects from these — the owner's call of
-   * 2026-08-27 loosened the doc's "bài đầu tiên chứa habit" rule to "khoá chứa
-   * habit": on real content almost no course opened with a habit, so the card
-   * never appeared at all. A promise kept on lesson three beats one never made.
-   */
-  async coursesWithHabit(id: string) {
-    const habit = await this.habitLibraryRepository.findById(id);
-    if (!habit) return [];
-
-    const keypointIds = (((habit as any).keypointIds ?? []) as any[]).map((kp) =>
-      kp.toString(),
-    );
-
-    return this.resolver.coursesForKeypoints(keypointIds);
-  }
-
   async create(dto: CreateHabitLibraryDto, user?: IUser) {
     return this.habitLibraryRepository.create(
       { ...dto } as unknown as Partial<HabitLibrary>,

@@ -48,26 +48,6 @@ export class UserRepository extends AbstractRepository<User> {
       .lean();
   }
 
-  /**
-   * Identity for a batch of user ids, for ADMIN reads: name, email, anonymous.
-   *
-   * Separate from `findIdentitiesByIds` rather than a projection added to it:
-   * that one feeds the community feed, where an email address next to a post
-   * would be a leak. This one is only ever reached through a guarded admin
-   * controller, and email is what makes a row in a support ticket findable.
-   */
-  async findAdminIdentitiesByIds(ids: string[]) {
-    const valid = ids.filter((id) => Types.ObjectId.isValid(id));
-    if (!valid.length) return [];
-
-    return this.model
-      .find(
-        { _id: { $in: valid.map((id) => new Types.ObjectId(id)) } },
-        { name: 1, email: 1, anonymous: 1 },
-      )
-      .lean();
-  }
-
   async findOption(getListUserDto: GetListUserDto) {
     const where: FilterQuery<User> = {};
 

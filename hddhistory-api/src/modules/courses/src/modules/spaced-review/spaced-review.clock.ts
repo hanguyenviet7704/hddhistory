@@ -6,7 +6,7 @@ import { Logger } from '@nestjs/common';
  * Chỉ để test tay ở máy local: admin bật "Đồng hồ test" trên trang "Lịch ôn"
  * (`testClock: { enabled, daySeconds }` trong spaced_review_configs) thì một
  * ngày lịch ôn dài `daySeconds` giây ở MỌI chỗ đổi ngày ↔ thời gian (Leitner,
- * FSRS-6, GRSR, lan truyền), nên cả lịch co lại nhất quán.
+ * FSRS-6), nên cả lịch co lại nhất quán.
  *
  * Server chỉ nghe theo khi env `SPACED_REVIEW_TEST_CLOCK_ALLOWED=true` và
  * `NODE_ENV` không phải `production`; ngược lại giá trị lưu bị bỏ qua.

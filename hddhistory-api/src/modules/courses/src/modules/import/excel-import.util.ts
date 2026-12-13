@@ -21,9 +21,6 @@ export const SUPPORTED_IMPORT_LANGUAGE_CODES = [
   'ko',
 ] as const;
 
-export type ImportLanguageCode =
-  (typeof SUPPORTED_IMPORT_LANGUAGE_CODES)[number];
-
 export async function readWorkbook(file: Express.Multer.File) {
   if (!file?.buffer) {
     throw new BadRequestException('Excel file is required');
@@ -147,10 +144,6 @@ export function translation(vi?: any, en?: any) {
   if (viText) result.vi = viText;
   if (enText) result.en = enText;
   return Object.keys(result).length ? result : undefined;
-}
-
-export function hasTranslationValue(vi?: any, en?: any) {
-  return Boolean(text(vi) || text(en));
 }
 
 export function translationFromValues(

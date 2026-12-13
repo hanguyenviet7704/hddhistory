@@ -133,34 +133,6 @@ export class LearningItemRepository extends AbstractRepository<LearningItem> {
       .lean();
   }
 
-  /**
-   * The exercises belonging to any of these keypoints, in display order.
-   *
-   * Backs habit practice, which is derived from the keypoint rather than stored:
-   * a habit hangs off `habits.keypointIds`, and practising it means doing that
-   * keypoint's own exercises.
-   *
-   * `questions.0` must exist. An exercise folder with no questions authored yet
-   * is a real state in the catalogue, and offering it as practice would open a
-   * deck with nothing in it — a dead end with nothing to report.
-   *
-   * Only EXERCISE. Video and roleplay items on a keypoint are its teaching
-   * material, not its practice, so those stay an explicit admin choice through
-   * `habit_practices`.
-   */
-  async findExercisesByKeypoints(keypointIds: string[]) {
-    if (!keypointIds.length) return [];
-
-    return this.model
-      .find({
-        keypointId: { $in: keypointIds },
-        type: LearningItemType.EXERCISE,
-        'questions.0': { $exists: true },
-      })
-      .sort({ keypointId: 1, index: 1 })
-      .lean();
-  }
-
   async findDailyWarmUpQuestions(
     keypointId: string,
     exerciseIds: string[],
@@ -203,6 +175,58 @@ export class LearningItemRepository extends AbstractRepository<LearningItem> {
     if (!ids.length) return [];
     const items = await this.model.find({ _id: { $in: ids } }).lean();
     return items as unknown as LearningItem[];
+  }
+
+  /**
+   * The keypoint each question lives in, by `exerciseId` -- searched in every
+   * place `ensureExerciseIdsInPayload` assigns one (`questions`,
+   * `subQuestions`, roleplay and video questions). Ids found nowhere are simply
+   * absent from the result. Working tree only: the caller re-reads the content
+   * at the published tag before trusting a question.
+   */
+  async findKeypointIdsByExerciseIds(
+    exerciseIds: string[],
+  ): Promise<{ exerciseId: string; keypointId: string }[]> {
+    if (!exerciseIds.length) return [];
+
+    const wanted = new Set(exerciseIds);
+    const items = await this.model
+      .find({
+        $or: [
+          { 'questions.exerciseId': { $in: exerciseIds } },
+          { 'subQuestions.exerciseId': { $in: exerciseIds } },
+          { 'roleplay.contents.exercise.exerciseId': { $in: exerciseIds } },
+          { 'videoQuestions.exercise.exerciseId': { $in: exerciseIds } },
+        ],
+      })
+      .select(
+        'keypointId questions.exerciseId subQuestions.exerciseId ' +
+          'roleplay.contents.exercise.exerciseId ' +
+          'videoQuestions.exercise.exerciseId',
+      )
+      .lean<Record<string, any>[]>();
+
+    const out: { exerciseId: string; keypointId: string }[] = [];
+    const seen = new Set<string>();
+    for (const item of items) {
+      if (!item?.keypointId) continue;
+      const ids = [
+        ...(item.questions ?? []).map((q: any) => q?.exerciseId),
+        ...(item.subQuestions ?? []).map((q: any) => q?.exerciseId),
+        ...(item.roleplay?.contents ?? []).map(
+          (c: any) => c?.exercise?.exerciseId,
+        ),
+        ...(item.videoQuestions ?? []).map((v: any) => v?.exercise?.exerciseId),
+      ];
+      for (const raw of ids) {
+        const id = raw ? String(raw) : '';
+        if (!id || !wanted.has(id) || seen.has(id)) continue;
+        seen.add(id);
+        out.push({ exerciseId: id, keypointId: String(item.keypointId) });
+      }
+    }
+
+    return out;
   }
 
   /**

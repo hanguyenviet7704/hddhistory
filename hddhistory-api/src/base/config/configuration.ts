@@ -46,9 +46,9 @@ export class Configuration {
       // Đồ thị tri thức (module knowledge-graph). Để optional có chủ đích: mọi
       // môi trường đang chạy đều chưa có 3 biến này, bắt buộc sẽ làm app crash
       // ngay lúc khởi động. Thiếu cấu hình thì module trả 503 thay vì chết app.
-      NEO4J_URI: Joi.string().optional(),
-      NEO4J_USER: Joi.string().optional(),
-      NEO4J_PASSWORD: Joi.string().optional(),
+      KG_SERVICE_HOST: Joi.string().allow('').optional(),
+      KG_SERVICE_TOKEN: Joi.string().allow('').optional(),
+      KG_SERVICE_TIMEOUT_MS: Joi.string().allow('').optional(),
       NODE_ENV: Joi.string().valid('development', 'production').required(),
     }).unknown();
     const { error, value } = schema.validate(env);
@@ -83,22 +83,17 @@ export class Configuration {
     return this.envConfig.AUTH_TOKEN_NO_EXPIRY === 'true';
   }
 
-  // Neo4j — đồ thị tri thức lịch sử
-  get neo4jUri(): string {
-    return this.envConfig.NEO4J_URI;
+  // kg-service (Python): chủ duy nhất của Neo4j và mọi logic chạy trên đồ thị
+  // tri thức (tra cứu, Coach lịch sử, sinh câu hỏi). Không đặt host → các
+  // endpoint đó trả 503, app vẫn khởi động.
+  get getKgServiceHost(): string | undefined {
+    return this.envConfig.KG_SERVICE_HOST;
   }
-  get neo4jUser(): string {
-    return this.envConfig.NEO4J_USER;
+  get getKgServiceToken(): string | undefined {
+    return this.envConfig.KG_SERVICE_TOKEN;
   }
-  get neo4jPassword(): string {
-    return this.envConfig.NEO4J_PASSWORD;
-  }
-  get isNeo4jConfigured(): boolean {
-    return Boolean(
-      this.envConfig.NEO4J_URI &&
-        this.envConfig.NEO4J_USER &&
-        this.envConfig.NEO4J_PASSWORD,
-    );
+  get getKgServiceTimeoutMs(): string | undefined {
+    return this.envConfig.KG_SERVICE_TIMEOUT_MS;
   }
 
   // Apple

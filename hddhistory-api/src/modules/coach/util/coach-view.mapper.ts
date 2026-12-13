@@ -1,5 +1,3 @@
-import { KgSnapshot } from 'src/modules/knowledge-graph/interface/kg-snapshot.interface';
-
 import {
   CoachAdminTurnView,
   CoachConversationView,
@@ -8,16 +6,16 @@ import {
   CoachTurnView,
   ICoachFact,
 } from '../interface/coach.interface';
-import { displayName } from '../retrieval/kg-graph.util';
-import { suggestionsForContext } from '../retrieval/suggestions';
+import { ICoachRefs } from '../coach.graph';
 import { HistoryCoachConversation } from '../schema/history-coach-conversation.schema';
 import { HistoryCoachTurn } from '../schema/history-coach-turn.schema';
 
 /**
  * Bản ghi Mongo → hình dạng HTTP (design §5b). Thuần.
  *
- * `snapshot` có thể null: đọc lại lịch sử không được chết theo Neo4j. Khi đó
- * tham chiếu thực thể bị bỏ (không có tên/loại để trả) và tên nguồn rơi về id.
+ * Tên thực thể, tên nguồn và gợi ý đến từ kg-service (`ICoachRefs`, xem
+ * `refIdsFor`). `refs` có thể null: đọc lại lịch sử không được chết theo đồ
+ * thị — khi đó tham chiếu thực thể bị bỏ và tên nguồn rơi về id.
  */
 
 function iso(value: Date | string | undefined): string {
@@ -25,22 +23,30 @@ function iso(value: Date | string | undefined): string {
   return Number.isNaN(date.getTime()) ? new Date(0).toISOString() : date.toISOString();
 }
 
-export function entityRef(
-  id: string,
-  snapshot: KgSnapshot | null,
-): CoachEntityRef | null {
-  const entity = snapshot?.entities.get(id);
-  return entity
-    ? { id: entity.id, type: entity.type, name: displayName(entity) }
-    : null;
+/** Các id cần tra ở kg-service để dựng view cho những bản ghi này. */
+export function refIdsFor(
+  turns: readonly HistoryCoachTurn[],
+  conversation?: HistoryCoachConversation | null,
+): { entityIds: string[]; sourceIds: string[] } {
+  const entityIds = new Set<string>(conversation?.contextEntityIds ?? []);
+  const sourceIds = new Set<string>();
+  for (const turn of turns) {
+    for (const id of turn.seedEntityIds ?? []) entityIds.add(id);
+    for (const id of turn.followUpEntityIds ?? []) entityIds.add(id);
+    const cited = new Set(turn.citedFacts ?? []);
+    for (const fact of turn.facts ?? []) {
+      if (cited.has(fact.n)) for (const id of fact.sourceIds ?? []) sourceIds.add(id);
+    }
+  }
+  return { entityIds: [...entityIds], sourceIds: [...sourceIds] };
 }
 
 export function entityRefs(
   ids: readonly string[] | undefined,
-  snapshot: KgSnapshot | null,
+  refs: ICoachRefs | null,
 ): CoachEntityRef[] {
   return (ids ?? [])
-    .map(id => entityRef(id, snapshot))
+    .map(id => refs?.entities[id] ?? null)
     .filter((ref): ref is CoachEntityRef => !!ref);
 }
 
@@ -51,7 +57,7 @@ export function entityRefs(
 export function citedFactViews(
   facts: readonly ICoachFact[],
   citedFacts: readonly number[],
-  snapshot: KgSnapshot | null,
+  refs: ICoachRefs | null,
 ): CoachFactView[] {
   const byN = new Map(facts.map(fact => [fact.n, fact]));
   const views: CoachFactView[] = [];
@@ -61,9 +67,7 @@ export function citedFactViews(
     views.push({
       n: views.length + 1,
       text: fact.text,
-      sources: [...new Set(fact.sourceIds)].map(
-        id => snapshot?.sources.get(id)?.title ?? id,
-      ),
+      sources: [...new Set(fact.sourceIds)].map(id => refs?.sources[id] ?? id),
     });
   }
   return views;
@@ -71,16 +75,16 @@ export function citedFactViews(
 
 export function toTurnView(
   turn: HistoryCoachTurn,
-  snapshot: KgSnapshot | null,
+  refs: ICoachRefs | null,
 ): CoachTurnView {
   return {
     id: String(turn._id),
     question: turn.question,
     answer: turn.answer,
     status: turn.status,
-    facts: citedFactViews(turn.facts ?? [], turn.citedFacts ?? [], snapshot),
-    entities: entityRefs(turn.seedEntityIds, snapshot),
-    followUps: entityRefs(turn.followUpEntityIds, snapshot),
+    facts: citedFactViews(turn.facts ?? [], turn.citedFacts ?? [], refs),
+    entities: entityRefs(turn.seedEntityIds, refs),
+    followUps: entityRefs(turn.followUpEntityIds, refs),
     suggestions: [...(turn.suggestions ?? [])],
     createdAt: iso(turn.createdAt),
   };
@@ -88,10 +92,10 @@ export function toTurnView(
 
 export function toAdminTurnView(
   turn: HistoryCoachTurn,
-  snapshot: KgSnapshot | null,
+  refs: ICoachRefs | null,
 ): CoachAdminTurnView {
   return {
-    ...toTurnView(turn, snapshot),
+    ...toTurnView(turn, refs),
     conversationId: String(turn.conversationId),
     userId: String(turn.userId),
     linkMethod: turn.linkMethod,
@@ -102,22 +106,21 @@ export function toAdminTurnView(
   };
 }
 
+/** `refs` phải được tra kèm `contextEntityIds` để có `suggestions`. */
 export function toConversationView(
   conversation: HistoryCoachConversation,
   turns: readonly HistoryCoachTurn[],
-  snapshot: KgSnapshot | null,
+  refs: ICoachRefs | null,
 ): CoachConversationView {
   return {
     id: String(conversation._id),
     context: {
       kind: conversation.contextKind,
       title: conversation.title ?? null,
-      entities: entityRefs(conversation.contextEntityIds, snapshot),
+      entities: entityRefs(conversation.contextEntityIds, refs),
     },
-    suggestions: snapshot
-      ? suggestionsForContext(conversation.contextEntityIds ?? [], snapshot)
-      : [],
-    turns: turns.map(turn => toTurnView(turn, snapshot)),
+    suggestions: refs?.suggestions ?? [],
+    turns: turns.map(turn => toTurnView(turn, refs)),
     createdAt: iso(conversation.createdAt),
   };
 }

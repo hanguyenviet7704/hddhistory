@@ -28,30 +28,6 @@ export function buildDocuments(
     });
 }
 
-export function buildDocumentsByOwnerValues(
-  rows: ImportRow[],
-  ownerColumn: string,
-  ownerValues: string[],
-  cdn?: string,
-  explanationOptions: ImportRow[] = [],
-): IDocument[] {
-  let nextId = 1;
-  const owners = new Set(ownerValues);
-
-  return rows
-    .filter(row =>
-      text(row.values[ownerColumn])
-        .split(',')
-        .map(item => item.trim())
-        .some(owner => owners.has(owner)),
-    )
-    .map(row => {
-      const document = buildDocument(row, nextId, cdn, explanationOptions);
-      nextId += 1;
-      return document;
-    });
-}
-
 export function buildQuestionDocumentGroups(
   rows: ImportRow[],
   questionCode: string,

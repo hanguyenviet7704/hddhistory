@@ -4,11 +4,8 @@ export enum GeneratedQuestionStatus {
   REJECTED = 'rejected',
 }
 
-/**
- * Phiên bản prompt ràng buộc theo đường đi. Đổi chữ trong prompt thì tăng số,
- * để câu sinh bằng prompt cũ vẫn truy được về đúng prompt đã đo.
- */
-export const GENERATED_QUESTION_PROMPT_VERSION = 'kg-path-constrained-v1';
+// Phiên bản prompt ràng buộc theo đường đi nằm ở kg-service cùng chính prompt
+// (`kg_service/questions/prompt.py`), trả về ở mỗi lần lấy đường đi.
 
 /** Trần số câu một lần bấm "Sinh câu hỏi" (mỗi câu = một lượt gọi LLM). */
 export const GENERATED_QUESTION_MAX_PER_REQUEST = 20;

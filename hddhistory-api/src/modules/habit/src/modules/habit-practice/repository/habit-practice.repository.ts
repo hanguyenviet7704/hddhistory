@@ -34,27 +34,7 @@ export class HabitPracticeRepository extends AbstractRepository<HabitPractice> {
       .lean();
   }
 
-  async findByHabitIds(habitIds: string[]) {
-    if (!habitIds.length) return [];
-    return this.model
-      .find({
-        habitId: { $in: habitIds },
-        status: HabitPracticeStatus.PUBLISHED,
-      })
-      .sort({ order: 1 })
-      .lean();
-  }
-
   async deleteById(id: string) {
     return this.model.deleteOne({ _id: id });
-  }
-
-  /**
-   * Clear every practice pointing at a learning item. Called when that item is
-   * deleted — otherwise the habit keeps offering a practice whose content is
-   * gone, which surfaces as an empty screen with no error anywhere.
-   */
-  async deleteByLearningItemId(learningItemId: string) {
-    return this.model.deleteMany({ learningItemId });
   }
 }

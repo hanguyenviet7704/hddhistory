@@ -22,6 +22,7 @@ import { CommunityModule } from './modules/community/community.module';
 import { CoursesModule } from './modules/courses/src/modules/courses.module';
 import { DeeplinkModule } from './modules/deeplink/deeplink.module';
 import { DownloadLinkModule } from './modules/download-link/download-link.module';
+import { ExamModule } from './modules/exam/exam.module';
 import { FileModule } from './modules/file/file.module';
 import { HabitModule } from './modules/habit/habit.module';
 import { HomeBannerModule } from './modules/home-banner/home-banner.module';
@@ -72,6 +73,7 @@ import { UserModule } from './modules/user/user.module';
     PaywallConfigModule,
     DownloadLinkModule,
     DeeplinkModule,
+    ExamModule,
     HomeBannerModule,
     HomePopupModule,
     SegmentModule,

@@ -39,10 +39,6 @@ export class ReanchorReasonRepository extends AbstractRepository<ReanchorReason>
       .lean();
   }
 
-  async deleteByCourseId(courseId: string) {
-    return this.model.deleteMany({ courseId });
-  }
-
   async insertManyDocs(docs: Partial<ReanchorReason>[]) {
     if (!docs.length) return [];
     return this.model.insertMany(docs);

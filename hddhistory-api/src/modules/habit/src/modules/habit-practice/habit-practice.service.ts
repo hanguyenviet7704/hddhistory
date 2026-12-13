@@ -367,43 +367,6 @@ export class HabitPracticeService {
     return this.attemptRepository.findForUserHabit(userHabitId);
   }
 
-  /** Admin: attempts across all users for one adopted habit row. */
-  async findAttemptsForUserHabits(userHabitIds: string[]) {
-    return this.attemptRepository.findForUserHabits(userHabitIds);
-  }
-
-  /** Called when a learning item is deleted, so no practice aims at nothing. */
-  async removeByLearningItemId(learningItemId: string) {
-    return this.habitPracticeRepository.deleteByLearningItemId(learningItemId);
-  }
-
-  /**
-   * How many practices each habit offers — lets a client hide an empty method.
-   *
-   * Counts what [findForHabit] would actually return, derivation included. A count
-   * taken from `habit_practices` alone would read 0 for nearly every habit now
-   * that the keypoint's exercises are the default, and a client would hide the
-   * practice option on habits that do have one.
-   */
-  async countPublishedByHabitIds(habitIds: string[]) {
-    const practices = await this.habitPracticeRepository.findByHabitIds(
-      habitIds,
-    );
-    const counts = new Map<string, number>();
-    for (const practice of practices as any[]) {
-      const key = practice.habitId?.toString();
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
-
-    const derived = await this.deriveFromKeypoints(
-      habitIds.filter(id => !counts.get(id)),
-    );
-    for (const [habitId, rows] of derived) {
-      if (rows.length) counts.set(habitId, rows.length);
-    }
-    return counts;
-  }
-
   /** Guard for the admin UI: only these statuses exist. */
   static get statuses() {
     return Object.values(HabitPracticeStatus);

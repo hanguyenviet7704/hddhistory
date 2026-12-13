@@ -6,30 +6,21 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 
-import { KgSnapshot } from 'src/modules/knowledge-graph/interface/kg-snapshot.interface';
-import { KnowledgeGraphSnapshotService } from 'src/modules/knowledge-graph/knowledge-graph-snapshot.service';
-
 import { GeminiQuestionClient } from './ai/gemini-question.client';
 import {
   GenerateQuestionsDto,
   ImportGeneratedQuestionsDto,
 } from './dto/generated-question.dto';
-import {
-  GENERATED_QUESTION_PROMPT_VERSION,
-  GeneratedQuestionStatus,
-} from './enum/generated-question.enum';
+import { GeneratedQuestionStatus } from './enum/generated-question.enum';
+import { GeneratedQuestionGraph, IGraphPath } from './generated-question.graph';
 import {
   IExportPathsResult,
   IGenerateResult,
   IKeypointCandidate,
-  IKgPath,
 } from './interface/generated-question.interface';
 import { GeneratedQuestionRepository } from './repository/generated-question.repository';
 import { ReviewTargetRepository } from './repository/review-target.repository';
 import { GeneratedQuestion } from './schema/generated-question.schema';
-import { extractKgPaths } from './util/kg-path.extractor';
-import { buildConstrainedPrompt } from './util/question-prompt.builder';
-import { parseQuestionJson, validateQuestion } from './util/question-validator';
 import { pickKeypoint } from './util/review-question.mapper';
 
 const DEFAULT_COUNT = 5;
@@ -37,16 +28,16 @@ const DEFAULT_COUNT = 5;
 const MAX_CONSECUTIVE_FAILURES = 2;
 
 /**
- * Sinh câu hỏi nháp: đường đi 1–2 bước trên bản chụp đồ thị trong bộ nhớ →
- * prompt ràng buộc → Gemini → bộ kiểm tra luật → gợi ý keypoint → lưu nháp.
- * Không câu nào tới người học trước khi giáo viên duyệt.
+ * Sinh câu hỏi nháp: đường đi 1–2 bước trên đồ thị + prompt ràng buộc
+ * (kg-service) → Gemini → bộ kiểm tra luật (kg-service) → gợi ý keypoint → lưu
+ * nháp. Không câu nào tới người học trước khi giáo viên duyệt.
  */
 @Injectable()
 export class GeneratedQuestionGenerateService {
   private readonly logger = new Logger(GeneratedQuestionGenerateService.name);
 
   constructor(
-    private readonly snapshotService: KnowledgeGraphSnapshotService,
+    private readonly graph: GeneratedQuestionGraph,
     private readonly client: GeminiQuestionClient,
     private readonly questionRepository: GeneratedQuestionRepository,
     private readonly targetRepository: ReviewTargetRepository,
@@ -58,10 +49,10 @@ export class GeneratedQuestionGenerateService {
    * nên cùng seed + cùng đồ thị cho ra đúng các đường đi đó.
    */
   private async resolvePaths(dto: GenerateQuestionsDto) {
-    const snapshot = await this.snapshotService.get();
     const anchors: string[] = [];
     if (dto.entityId) {
-      if (!snapshot.entities.has(dto.entityId)) {
+      const { missing } = await this.graph.checkEntities([dto.entityId]);
+      if (missing.length) {
         throw new NotFoundException(`Không có thực thể ${dto.entityId}`);
       }
       anchors.push(dto.entityId);
@@ -81,7 +72,7 @@ export class GeneratedQuestionGenerateService {
     }
 
     const count = dto.count ?? DEFAULT_COUNT;
-    const paths = extractKgPaths(snapshot, {
+    const result = await this.graph.paths({
       count,
       anchorEntityIds: anchors,
       periodId: dto.periodId,
@@ -91,21 +82,21 @@ export class GeneratedQuestionGenerateService {
     const candidates = fixedKeypoint
       ? [fixedKeypoint]
       : await this.targetRepository.findKeypointsByEntityIds([
-          ...new Set(paths.flatMap(p => p.entityIds)),
+          ...new Set(result.paths.flatMap(p => p.entityIds)),
         ]);
 
-    return { snapshot, count, paths, candidates };
+    return { count, candidates, ...result };
   }
 
-  private buildRow(
+  private async buildRow(
     raw: string,
     model: string,
     generator: string | null,
-    path: IKgPath,
+    path: IGraphPath,
     candidates: IKeypointCandidate[],
-    snapshot: KgSnapshot,
-  ): Partial<GeneratedQuestion> {
-    const draft = parseQuestionJson(raw);
+    promptVersion: string,
+  ): Promise<Partial<GeneratedQuestion>> {
+    const { draft, validation } = await this.graph.validate(raw, path);
     const match = pickKeypoint(candidates, path.entityIds);
     return {
       keypointId: match?.keypointId ?? null,
@@ -121,8 +112,8 @@ export class GeneratedQuestionGenerateService {
       usedFacts: draft?.usedFacts ?? [],
       model,
       generator,
-      promptVersion: GENERATED_QUESTION_PROMPT_VERSION,
-      validation: validateQuestion(draft, path, snapshot),
+      promptVersion,
+      validation,
       status: GeneratedQuestionStatus.DRAFT,
     };
   }
@@ -132,7 +123,7 @@ export class GeneratedQuestionGenerateService {
       throw new ServiceUnavailableException('Chưa cấu hình khoá Gemini');
     }
 
-    const { snapshot, count, paths, candidates } = await this.resolvePaths(dto);
+    const { count, paths, candidates, promptVersion } = await this.resolvePaths(dto);
 
     const rows: Partial<GeneratedQuestion>[] = [];
     let failedCalls = 0;
@@ -140,7 +131,7 @@ export class GeneratedQuestionGenerateService {
     for (const path of paths) {
       let call: { text: string; model: string };
       try {
-        call = await this.client.generate(buildConstrainedPrompt(path.facts));
+        call = await this.client.generate(path.prompt);
         consecutive = 0;
       } catch (error) {
         failedCalls += 1;
@@ -150,7 +141,7 @@ export class GeneratedQuestionGenerateService {
         continue;
       }
       rows.push(
-        this.buildRow(call.text, call.model, null, path, candidates, snapshot),
+        await this.buildRow(call.text, call.model, null, path, candidates, promptVersion),
       );
     }
 
@@ -167,17 +158,12 @@ export class GeneratedQuestionGenerateService {
   /**
    * Xuất đúng đường đi + prompt mà `generate` sẽ gửi Gemini, để một bộ sinh
    * khác (vd tác tử Claude Code) soạn câu. Không gọi LLM, không ghi gì.
+   * `seed` là seed thực sự đã dùng (kể cả khi người gọi không gửi) — gửi lại
+   * nó ở `/import` để dựng lại đúng các đường đi này.
    */
   async exportPaths(dto: GenerateQuestionsDto): Promise<IExportPathsResult> {
-    const { paths } = await this.resolvePaths(dto);
-    return {
-      promptVersion: GENERATED_QUESTION_PROMPT_VERSION,
-      paths: paths.map((path, index) => ({
-        index,
-        ...path,
-        prompt: buildConstrainedPrompt(path.facts),
-      })),
-    };
+    const { promptVersion, seed, paths } = await this.resolvePaths(dto);
+    return { promptVersion, seed, paths };
   }
 
   /**
@@ -192,7 +178,7 @@ export class GeneratedQuestionGenerateService {
     if (dto.seed === undefined || dto.seed === null) {
       throw new BadRequestException('Cần seed đã dùng khi gọi /paths');
     }
-    const { snapshot, count, paths, candidates } = await this.resolvePaths(dto);
+    const { count, paths, candidates, promptVersion } = await this.resolvePaths(dto);
     const rows: Partial<GeneratedQuestion>[] = [];
     let failedCalls = 0;
     for (const item of dto.items) {
@@ -202,13 +188,13 @@ export class GeneratedQuestionGenerateService {
         continue;
       }
       rows.push(
-        this.buildRow(
+        await this.buildRow(
           item.raw,
           dto.model,
           dto.generator,
           path,
           candidates,
-          snapshot,
+          promptVersion,
         ),
       );
     }

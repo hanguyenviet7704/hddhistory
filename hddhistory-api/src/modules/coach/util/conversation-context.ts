@@ -1,18 +1,15 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
 import { KeypointRepository } from 'src/modules/courses/src/modules/keypoint/repository/keypoint.repository';
-import { KgSnapshot } from 'src/modules/knowledge-graph/interface/kg-snapshot.interface';
-import { KnowledgeGraphSnapshotService } from 'src/modules/knowledge-graph/knowledge-graph-snapshot.service';
 
+import { CoachGraph } from '../coach.graph';
 import { CreateCoachConversationDto } from '../dto/coach-request.dto';
 import { CoachContextKind } from '../enum/coach.enum';
-import { displayName, existingIds } from '../retrieval/kg-graph.util';
 
 /** Tối đa thực thể ngữ cảnh khi mở từ keypoint. */
 const MAX_CONTEXT_ENTITIES = 5;
 
 export interface ConversationContext {
-  snapshot: KgSnapshot;
   contextKind: CoachContextKind;
   entityId?: string;
   keypointId?: string;
@@ -23,7 +20,7 @@ export interface ConversationContext {
 /** Cuộc trò chuyện mở từ đâu: tự do, một thực thể, hay một bài học (keypoint). */
 export async function resolveConversationContext(
   dto: CreateCoachConversationDto,
-  snapshotService: KnowledgeGraphSnapshotService,
+  graph: CoachGraph,
   keypointRepository: KeypointRepository,
 ): Promise<ConversationContext> {
   const entityId = dto.entityId?.trim() || undefined;
@@ -35,18 +32,16 @@ export async function resolveConversationContext(
   }
 
   if (entityId) {
-    const snapshot = await snapshotService.get();
-    const entity = snapshot.entities.get(entityId);
+    const entity = (await graph.refs({ entityIds: [entityId] })).entities[entityId];
     if (!entity) {
       throw new BadRequestException(
         `Không có thực thể '${entityId}' trong tư liệu lịch sử`,
       );
     }
     return {
-      snapshot,
       contextKind: CoachContextKind.ENTITY,
       entityId,
-      title: displayName(entity),
+      title: entity.name,
       contextEntityIds: [entity.id],
     };
   }
@@ -54,18 +49,19 @@ export async function resolveConversationContext(
   if (keypointId) {
     const keypoint = await keypointRepository.findEntityContextById(keypointId);
     if (!keypoint) throw new NotFoundException('Không tìm thấy bài học');
-    const snapshot = await snapshotService.get();
+    const { existing } = await graph.refs({
+      candidateEntityIds: keypoint.entityIds ?? [],
+      maxCandidates: MAX_CONTEXT_ENTITIES,
+    });
     return {
-      snapshot,
       contextKind: CoachContextKind.KEYPOINT,
       keypointId,
       title: keypoint.title?.vi?.trim() || null,
-      contextEntityIds: existingIds(keypoint.entityIds, snapshot, MAX_CONTEXT_ENTITIES),
+      contextEntityIds: existing ?? [],
     };
   }
 
   return {
-    snapshot: await snapshotService.get(),
     contextKind: CoachContextKind.FREE,
     title: null,
     contextEntityIds: [],

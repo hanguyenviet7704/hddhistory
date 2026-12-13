@@ -1,4 +1,4 @@
-import { KgEntityType } from 'src/modules/knowledge-graph/interface/kg-snapshot.interface';
+import { KgEntityType } from 'src/modules/knowledge-graph/interface/entity-profile.interface';
 
 import { CoachContextKind, CoachTurnStatus } from '../enum/coach.enum';
 

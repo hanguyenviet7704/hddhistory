@@ -72,11 +72,23 @@
   "REANCHOR": {
     "NOT_FOUND": "Không tìm thấy lý do re-anchor"
   },
+  "HISTORY_VIDEO": {
+    "NOT_FOUND": "Không tìm thấy video lịch sử",
+    "EXISTS": "Số tập hoặc slug video lịch sử đã tồn tại"
+  },
   "STUDY_THEME": {
     "NOT_FOUND": "Không tìm thấy theme nền học tập",
     "KEY_EXISTS": "Key theme nền học tập đã tồn tại"
   },
   "PAYMENT": {
     "TRANSACTION_LINKED_TO_ANOTHER_USER": "Tài khoản cửa hàng bạn dùng để thanh toán đã gắn gói với một tài khoản HDDhistory khác. Hãy đăng nhập đúng tài khoản đó để dùng gói, hoặc thanh toán bằng tài khoản cửa hàng khác."
+  },
+  "EXAM": {
+    "NOT_FOUND": "Không tìm thấy đề thi",
+    "ATTEMPT_NOT_FOUND": "Không tìm thấy lượt làm bài",
+    "EXISTS": "Đề thi cùng năm và mã đề đã tồn tại",
+    "INVALID": "Đề thi không hợp lệ",
+    "NOT_PUBLISHED": "Đề thi chưa được xuất bản",
+    "ATTEMPT_CLOSED": "Lượt làm bài này đã được nộp"
   }
 }

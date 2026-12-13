@@ -4,7 +4,7 @@ import { getConnectionToken, getModelToken } from '@nestjs/mongoose';
 
 import { Configuration } from '@base/config/configuration';
 import { RequestService } from '@base/service/request.service';
-import { KnowledgeGraphSnapshotService } from 'src/modules/knowledge-graph/knowledge-graph-snapshot.service';
+import { KgServiceClient } from 'src/modules/knowledge-graph/kg-service.client';
 
 import { GeneratedQuestionController } from './generated-question.controller';
 import { GeneratedQuestionModule } from './generated-question.module';
@@ -24,7 +24,7 @@ jest.mock('@base/config/configuration.provider', () => ({
 /**
  * Mọi provider module khai dựng được qua injector thật của Nest (cùng cách
  * `coach-di.check.ts`, repo không có `@nestjs/testing`) — chỉ thay hạ tầng
- * (Mongo, Neo4j, request) bằng giả. Bắt lỗi "provider thiếu phụ thuộc" mà tsc
+ * (Mongo, kg-service, request) bằng giả. Bắt lỗi "provider thiếu phụ thuộc" mà tsc
  * và nest build không thấy.
  */
 describe('GeneratedQuestionModule DI', () => {
@@ -41,7 +41,7 @@ describe('GeneratedQuestionModule DI', () => {
         { provide: getModelToken(GeneratedQuestion.name), useValue: {} },
         { provide: getModelToken(Keypoint.name), useValue: {} },
         { provide: getModelToken(LearningItem.name), useValue: {} },
-        { provide: KnowledgeGraphSnapshotService, useValue: {} },
+        { provide: KgServiceClient, useValue: {} },
         { provide: RequestService, useValue: { user: null } },
       ],
     })
@@ -68,7 +68,7 @@ describe('GeneratedQuestionModule DI', () => {
     expect(meta('controllers')).toContain(GeneratedQuestionController);
   });
 
-  it('imports the KG module (snapshot) and AuthModule (guard context)', () => {
+  it('imports the KG module (kg-service client) and AuthModule (guard context)', () => {
     const names = meta('imports').map(
       i => i?.name ?? i?.forwardRef?.()?.name ?? i?.module?.name,
     );

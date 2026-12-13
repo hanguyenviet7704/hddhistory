@@ -7,27 +7,34 @@ import {
   IKgOverview,
   IKgRelatedEntity,
 } from './interface/entity-profile.interface';
-import { KnowledgeGraphRepository } from './repository/knowledge-graph.repository';
+import { KgServiceClient } from './kg-service.client';
 
+/** Tra cứu đồ thị: kiểm tra đầu vào ở controller, phần đọc đồ thị ở kg-service. */
 @Injectable()
 export class KnowledgeGraphService {
-  constructor(
-    private readonly knowledgeGraphRepository: KnowledgeGraphRepository,
-  ) {}
+  constructor(private readonly kg: KgServiceClient) {}
 
   async search(dto: SearchEntityDto): Promise<IKgEntitySummary[]> {
-    return this.knowledgeGraphRepository.search(dto.q ?? '', dto.limit ?? 20, {
-      type: dto.type,
-      periodId: dto.periodId,
-    });
+    return (
+      (await this.kg.get<IKgEntitySummary[]>('/v1/entities', {
+        q: dto.q ?? '',
+        limit: dto.limit ?? 20,
+        type: dto.type,
+        periodId: dto.periodId,
+      })) ?? []
+    );
   }
 
   async getOverview(): Promise<IKgOverview> {
-    return this.knowledgeGraphRepository.findOverview();
+    const overview = await this.kg.get<IKgOverview>('/v1/overview');
+    if (!overview) throw new NotFoundException('Chưa có đồ thị tri thức');
+    return overview;
   }
 
   async getProfile(id: string): Promise<IKgEntityProfile> {
-    const profile = await this.knowledgeGraphRepository.findProfile(id);
+    const profile = await this.kg.get<IKgEntityProfile>(
+      `/v1/entities/${encodeURIComponent(id)}`,
+    );
     if (!profile) {
       throw new NotFoundException(`Không tìm thấy thực thể có id '${id}'`);
     }
@@ -38,16 +45,14 @@ export class KnowledgeGraphService {
     id: string,
     dto: GetRelatedEntityDto,
   ): Promise<IKgRelatedEntity[]> {
-    // Phân biệt rõ hai trường hợp: thực thể không tồn tại (404) và thực thể
-    // tồn tại nhưng chưa nối quan hệ nào (danh sách rỗng, vẫn là 200).
-    const exists = await this.knowledgeGraphRepository.exists(id);
-    if (!exists) {
+    // 404 khi thực thể không tồn tại; tồn tại mà chưa nối quan hệ nào → [] (200).
+    const related = await this.kg.get<IKgRelatedEntity[]>(
+      `/v1/entities/${encodeURIComponent(id)}/related`,
+      { maxHops: dto.maxHops ?? 2, limit: dto.limit ?? 20 },
+    );
+    if (!related) {
       throw new NotFoundException(`Không tìm thấy thực thể có id '${id}'`);
     }
-    return this.knowledgeGraphRepository.findRelated(
-      id,
-      dto.maxHops ?? 2,
-      dto.limit ?? 20,
-    );
+    return related;
   }
 }

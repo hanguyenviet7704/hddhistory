@@ -56,65 +56,6 @@ export class ImageCompressionService {
     private readonly logger: LoggerService,
   ) {}
 
-  /**
-   * Compresses a single in-memory image buffer for the upload path: same
-   * transform as the batch tool (downscale to `maxEdge` + WebP at `quality`),
-   * but with no R2 download/backup round-trip. Returns `null` when compression
-   * shouldn't apply — below `minBytes`, sharp unavailable on this runtime, the
-   * transform failed, or the result isn't actually smaller — so the caller
-   * uploads the original bytes untouched instead of ever failing the upload.
-   */
-  async compressBufferForUpload(
-    input: Buffer,
-    opts?: { maxEdge?: number; quality?: number; minBytes?: number },
-  ): Promise<{ buffer: Buffer; contentType: 'image/webp'; cacheControl: string } | null> {
-    const maxEdge = opts?.maxEdge ?? UPLOAD_MAX_EDGE;
-    const quality = opts?.quality ?? UPLOAD_QUALITY;
-    const minBytes = opts?.minBytes ?? UPLOAD_MIN_BYTES;
-
-    if (input.length < minBytes) return null;
-
-    let sharpModule: typeof import('sharp');
-    try {
-      sharpModule = (await import('sharp')).default as unknown as typeof import('sharp');
-    } catch (error: any) {
-      this.logger.error(
-        `sharp unavailable, uploading image without compression: ${error?.message}`,
-        error?.stack,
-        ImageCompressionService.name,
-      );
-      return null;
-    }
-
-    try {
-      const output = await sharpModule(input)
-        .rotate()
-        .resize({
-          width: maxEdge,
-          height: maxEdge,
-          fit: 'inside',
-          withoutEnlargement: true,
-        })
-        .webp({ quality })
-        .toBuffer();
-
-      if (output.length >= input.length) return null;
-
-      return {
-        buffer: output,
-        contentType: 'image/webp',
-        cacheControl: CACHE_CONTROL,
-      };
-    } catch (error: any) {
-      this.logger.error(
-        `Failed to compress uploaded image, using original: ${error?.message}`,
-        error?.stack,
-        ImageCompressionService.name,
-      );
-      return null;
-    }
-  }
-
   async compress(dto: CompressImagesDto): Promise<CompressImagesReport> {
     const prefix = dto.prefix ?? 'images/';
     const apply = dto.apply === true;

@@ -1,26 +1,3 @@
-import { PaymentPlatform } from '../../enum/payment.enum';
-
-export interface IVoucher {
-  id: string;
-  code: string;
-  owner?: string;
-  discountPercent?: number;
-  validFrom?: Date;
-  validTo?: Date;
-  maxUses?: number;
-  usedCount: number;
-  perUserLimit?: number;
-  countries?: string[];
-  isActive: boolean;
-}
-
-export interface IVoucherProductMapping {
-  id: string;
-  voucherId: string;
-  platform: PaymentPlatform;
-  baseProductId: string;
-  targetProductId: string;
-}
 
 export interface IVoucherValidateProduct {
   baseProductId: string;

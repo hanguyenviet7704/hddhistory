@@ -1,0 +1,366 @@
+{
+  "code": "0801",
+  "title": "Đề thi chính thức tốt nghiệp THPT 2026 – Lịch sử (mã đề 0801)",
+  "year": 2026,
+  "subject": "history",
+  "source": "Bộ Giáo dục và Đào tạo – Kỳ thi tốt nghiệp THPT năm 2026, đề thi chính thức, mã đề 0801 (đề thi có 04 trang)",
+  "durationMinutes": 50,
+  "answerSource": "Đáp án mã đề 0801 theo bản tổng hợp của Tuyensinh247 (không phải bản của Bộ); cần đối chiếu với đáp án chính thức của Bộ GD&ĐT trước khi công bố.",
+  "answerVerified": false,
+  "explanationStatus": "ai_draft",
+  "status": "draft",
+  "questions": [
+    {
+      "order": 1, "type": "mcq", "topic": "Thế giới – ASEAN",
+      "stem": "Các nước ASEAN đã kí kết văn kiện nào sau đây vào năm 2003?",
+      "options": [
+        {"key": "A", "text": "Tuyên bố Ba-li II."},
+        {"key": "B", "text": "Tuyên ngôn Quốc tế Nhân quyền."},
+        {"key": "C", "text": "Hiến chương Liên hợp quốc."},
+        {"key": "D", "text": "Hiến chương ASEAN."}
+      ],
+      "correctKey": "A",
+      "explanation": "Tại Hội nghị cấp cao ASEAN lần thứ 9 (Ba-li, In-đô-nê-xi-a, 10/2003), các nước ASEAN kí Tuyên bố Hòa hợp ASEAN II (còn gọi là Tuyên bố Ba-li II), quyết định xây dựng Cộng đồng ASEAN. Phương án sai: B là văn kiện của Liên hợp quốc năm 1948; C là văn kiện thành lập Liên hợp quốc năm 1945; D là Hiến chương ASEAN, được kí năm 2007."
+    },
+    {
+      "order": 2, "type": "mcq", "topic": "Việt Nam – Đổi mới",
+      "stem": "Đường lối đổi mới về kinh tế ở Việt Nam từ năm 2006 đến nay có nội dung nào sau đây?",
+      "options": [
+        {"key": "A", "text": "Bắt đầu xây dựng và hoàn thiện nhà nước pháp quyền xã hội chủ nghĩa."},
+        {"key": "B", "text": "Tiếp tục đẩy mạnh công nghiệp hóa, hiện đại hóa đất nước."},
+        {"key": "C", "text": "Bước đầu xây dựng cơ chế quản lí kinh tế tập trung quan liêu, bao cấp."},
+        {"key": "D", "text": "Kết thúc quá trình xây dựng cơ sở vật chất, kĩ thuật cho chủ nghĩa xã hội."}
+      ],
+      "correctKey": "B",
+      "explanation": "Từ Đại hội X (2006), Đảng chủ trương tiếp tục đẩy mạnh công nghiệp hóa, hiện đại hóa gắn với phát triển kinh tế tri thức, hoàn thiện kinh tế thị trường định hướng xã hội chủ nghĩa. Phương án sai: A nói về lĩnh vực chính trị, không phải nội dung kinh tế; C sai vì cơ chế tập trung quan liêu, bao cấp là cơ chế cũ đã bị xóa bỏ từ khi Đổi mới (1986); D sai vì quá trình xây dựng cơ sở vật chất – kĩ thuật vẫn tiếp tục chứ chưa kết thúc."
+    },
+    {
+      "order": 3, "type": "mcq", "topic": "Việt Nam – Bắc thuộc",
+      "stem": "Cuộc khởi nghĩa nào sau đây chống lại ách đô hộ của nhà Đông Hán bùng nổ vào năm 40?",
+      "options": [
+        {"key": "A", "text": "Khởi nghĩa Hai Bà Trưng."},
+        {"key": "B", "text": "Khởi nghĩa Phùng Hưng."},
+        {"key": "C", "text": "Khởi nghĩa Bà Triệu."},
+        {"key": "D", "text": "Khởi nghĩa Lý Bí."}
+      ],
+      "correctKey": "A",
+      "explanation": "Mùa xuân năm 40, Hai Bà Trưng phất cờ khởi nghĩa ở Hát Môn, chống lại ách đô hộ của nhà Đông Hán, đánh đuổi Thái thú Tô Định. Phương án sai: khởi nghĩa Bà Triệu (248) chống Đông Ngô; khởi nghĩa Lý Bí (542) chống nhà Lương; khởi nghĩa Phùng Hưng (cuối thế kỉ VIII) chống nhà Đường."
+    },
+    {
+      "order": 4, "type": "mcq", "topic": "Việt Nam – Kháng chiến chống Mỹ, đối ngoại",
+      "stem": "Quá trình từ đàm phán đến kí kết Hiệp định Pa-ri (1968 – 1973) đã để lại bài học kinh nghiệm nào sau đây cho hoạt động đối ngoại của Việt Nam hiện nay?",
+      "options": [
+        {"key": "A", "text": "Thực lực quốc gia là một trong những điều kiện đưa đến thành công của hoạt động đối ngoại."},
+        {"key": "B", "text": "Đặt trọng tâm vào việc duy trì, phát triển đồng đều mối quan hệ với các đối tác truyền thống."},
+        {"key": "C", "text": "Tranh thủ sự ủng hộ của quốc tế để hoàn thành cuộc cách mạng dân tộc dân chủ nhân dân."},
+        {"key": "D", "text": "Linh hoạt trong hoạt động đối ngoại để giải quyết triệt để lợi ích của các nước."}
+      ],
+      "correctKey": "A",
+      "explanation": "Hiệp định Pa-ri chỉ đạt được khi ta có thế mạnh trên chiến trường và chính trị (nhất là sau cuộc Tiến công chiến lược 1972 và chiến thắng “Hà Nội – Điện Biên Phủ trên không”), buộc Mỹ phải kí. Bài học còn giá trị hiện nay: sức mạnh, thực lực của quốc gia là điều kiện quan trọng để đối ngoại thành công. Phương án sai: B không phải bài học rút ra từ đàm phán Pa-ri; C là nhiệm vụ lịch sử của giai đoạn trước, không còn là bài học áp dụng cho hiện nay; D sai vì đối ngoại của Việt Nam bảo vệ lợi ích quốc gia – dân tộc, không phải “giải quyết triệt để lợi ích của các nước”."
+    },
+    {
+      "order": 5, "type": "mcq", "topic": "Việt Nam – Kháng chiến chống Pháp",
+      "stem": "Tổ chức nào sau đây được thành lập để củng cố sức mạnh khối đại đoàn kết toàn dân Việt Nam vào năm 1951?",
+      "options": [
+        {"key": "A", "text": "Hội Chấn Hoa Hưng Á."},
+        {"key": "B", "text": "Hội Liên hiệp thuộc địa."},
+        {"key": "C", "text": "Mặt trận Liên Việt."},
+        {"key": "D", "text": "Việt Nam Quang phục Hội."}
+      ],
+      "correctKey": "C",
+      "explanation": "Tháng 3/1951, Hội nghị đại biểu Mặt trận Việt Minh và Hội Liên Việt đã quyết định thống nhất hai tổ chức thành Mặt trận Liên Việt, nhằm củng cố, mở rộng khối đại đoàn kết toàn dân trong kháng chiến chống thực dân Pháp. Phương án sai: B là tổ chức do Nguyễn Ái Quốc tham gia sáng lập ở Pa-ri năm 1921; D do Phan Bội Châu thành lập năm 1912; A không thành lập năm 1951."
+    },
+    {
+      "order": 6, "type": "mcq", "topic": "Việt Nam – Phong kiến",
+      "stem": "Nhân vật lịch sử nào sau đây đã lãnh đạo quân Tây Sơn giành thắng lợi trong cuộc kháng chiến chống quân Thanh xâm lược vào cuối thế kỉ XVIII?",
+      "options": [
+        {"key": "A", "text": "Trần Quốc Tuấn."},
+        {"key": "B", "text": "Lê Hoàn."},
+        {"key": "C", "text": "Lý Thường Kiệt."},
+        {"key": "D", "text": "Quang Trung."}
+      ],
+      "correctKey": "D",
+      "explanation": "Năm 1789, Nguyễn Huệ (lên ngôi hoàng đế, niên hiệu Quang Trung) chỉ huy quân Tây Sơn đại phá quân Thanh trong trận Ngọc Hồi – Đống Đa. Phương án sai: Trần Quốc Tuấn lãnh đạo kháng chiến chống Mông – Nguyên (thế kỉ XIII); Lê Hoàn chống Tống (981); Lý Thường Kiệt chống Tống (1075 – 1077)."
+    },
+    {
+      "order": 7, "type": "mcq", "topic": "Thế giới – Liên hợp quốc",
+      "stem": "Liên hợp quốc có hoạt động nào sau đây để bảo đảm quyền con người?",
+      "options": [
+        {"key": "A", "text": "Xây dựng và kí kết các văn bản, điều ước quốc tế về quyền con người."},
+        {"key": "B", "text": "Can thiệp trực tiếp vào các nước nhằm thi hành triệt để quyền con người."},
+        {"key": "C", "text": "Xây dựng thể chế chính trị thống nhất cho các quốc gia."},
+        {"key": "D", "text": "Thành lập khối phòng thủ chung dựa trên cơ sở đồng thuận."}
+      ],
+      "correctKey": "A",
+      "explanation": "Liên hợp quốc xây dựng và thông qua nhiều văn kiện về quyền con người như Tuyên ngôn Quốc tế Nhân quyền (1948), các Công ước quốc tế về quyền dân sự – chính trị và về quyền kinh tế – xã hội – văn hóa (1966). Phương án sai: B trái với nguyên tắc tôn trọng độc lập, chủ quyền, không can thiệp vào công việc nội bộ của Hiến chương; C và D không phải hoạt động của Liên hợp quốc trong lĩnh vực này."
+    },
+    {
+      "order": 8, "type": "mcq", "topic": "Thế giới – Sau Chiến tranh lạnh",
+      "stem": "Một trong những xu thế phát triển chính của thế giới sau cuộc Chiến tranh lạnh là",
+      "options": [
+        {"key": "A", "text": "chấm dứt ngay mọi xung đột giữa các nước."},
+        {"key": "B", "text": "hạn chế liên kết về kinh tế giữa tất cả các nước."},
+        {"key": "C", "text": "đối thoại và hợp tác trong quan hệ quốc tế."},
+        {"key": "D", "text": "đối đầu giữa Liên Xô và Mỹ."}
+      ],
+      "correctKey": "C",
+      "explanation": "Sau Chiến tranh lạnh, các nước chuyển từ đối đầu sang đối thoại, hợp tác cùng phát triển, đồng thời xu thế toàn cầu hóa, khu vực hóa phát triển mạnh. Phương án sai: A sai vì xung đột cục bộ, khu vực vẫn còn; B ngược với xu thế liên kết kinh tế; D là đặc trưng của thời kì Chiến tranh lạnh và Liên Xô đã tan rã năm 1991."
+    },
+    {
+      "order": 9, "type": "mcq", "topic": "Việt Nam – Đảng Cộng sản",
+      "stem": "So với Hội nghị thành lập Đảng Cộng sản Việt Nam (1930), Hội nghị Ban Chấp hành Trung ương Đảng Cộng sản Đông Dương lần thứ 8 (1941) có điểm mới nào sau đây?",
+      "options": [
+        {"key": "A", "text": "Chủ trương giải quyết vấn đề dân tộc cho phù hợp với điều kiện lịch sử cụ thể của Việt Nam."},
+        {"key": "B", "text": "Thể hiện vai trò của Nguyễn Ái Quốc trong việc hoạch định đường lối chiến lược cách mạng Việt Nam."},
+        {"key": "C", "text": "Diễn ra trong bối cảnh cách mạng Việt Nam đã có sự lãnh đạo thống nhất của một chính đảng cộng sản."},
+        {"key": "D", "text": "Góp phần định hướng, thúc đẩy sự phát triển của phong trào giải phóng dân tộc ở Việt Nam."}
+      ],
+      "correctKey": "C",
+      "explanation": "Hội nghị đầu năm 1930 là hội nghị hợp nhất các tổ chức cộng sản để thành lập Đảng, tức lúc đó chưa có một chính đảng thống nhất. Đến Hội nghị Trung ương 8 (5/1941), cách mạng đã có Đảng Cộng sản lãnh đạo thống nhất, nên Đảng có thể hoạch định chiến lược cho toàn cục (đặt nhiệm vụ giải phóng dân tộc lên hàng đầu, thành lập Mặt trận Việt Minh). Các phương án A, B, D đều đúng với hội nghị 1941 nhưng cũng là đặc điểm chung của đường lối cách mạng, không phải điểm khác biệt nổi bật về bối cảnh như C."
+    },
+    {
+      "order": 10, "type": "mcq", "topic": "Việt Nam – Hội nhập quốc tế",
+      "stem": "Nhận định nào sau đây là đúng về quá trình hội nhập quốc tế của Việt Nam từ năm 2006 đến nay?",
+      "options": [
+        {"key": "A", "text": "Là quá trình phá thế bị bao vây và cô lập toàn diện để hội nhập quốc tế."},
+        {"key": "B", "text": "Thường xuyên nâng tầm hợp tác với hệ thống xã hội chủ nghĩa."},
+        {"key": "C", "text": "Ngày càng mở rộng quan hệ đối tác chiến lược toàn diện với nhiều nước."},
+        {"key": "D", "text": "Đánh dấu sự khởi đầu cho hợp tác đa phương giữa Việt Nam với các nước."}
+      ],
+      "correctKey": "C",
+      "explanation": "Từ 2006 đến nay Việt Nam chủ động, tích cực hội nhập sâu rộng, ngày càng mở rộng quan hệ đối tác chiến lược, đối tác chiến lược toàn diện với nhiều quốc gia. Phương án sai: A là nhiệm vụ của giai đoạn đầu Đổi mới, trước khi bình thường hóa quan hệ với Mỹ (1995); B sai vì hệ thống xã hội chủ nghĩa đã sụp đổ từ đầu thập niên 1990; D sai vì hợp tác đa phương của Việt Nam đã bắt đầu từ trước (gia nhập ASEAN năm 1995)."
+    },
+    {
+      "order": 11, "type": "mcq", "topic": "Thế giới – ASEAN",
+      "stem": "Quá trình phát triển của Hiệp hội các quốc gia Đông Nam Á từ năm 1967 đến năm 2015 có đặc điểm nào sau đây?",
+      "options": [
+        {"key": "A", "text": "Xuất phát từ liên minh quân sự phát triển thành tổ chức liên kết kinh tế, chính trị."},
+        {"key": "B", "text": "Có sự phát triển từng bước về cơ cấu tổ chức, phạm vi và mức độ hợp tác."},
+        {"key": "C", "text": "Trọng tâm của quá trình hợp tác có sự chuyển dịch từng bước từ nội khối sang ngoại khối."},
+        {"key": "D", "text": "Quá trình hình thành, phát triển chịu sự chi phối thường xuyên của cuộc Chiến tranh lạnh."}
+      ],
+      "correctKey": "B",
+      "explanation": "ASEAN từ 5 nước sáng lập (1967) mở rộng thành 10 nước, từ hợp tác lỏng lẻo tiến tới Hiến chương (2007) và Cộng đồng ASEAN (2015); lĩnh vực hợp tác và mức độ liên kết cũng ngày càng sâu. Phương án sai: A sai vì ASEAN ra đời để hợp tác kinh tế, văn hóa, không phải liên minh quân sự; C không phải đặc điểm chính; D sai vì ASEAN phát triển mạnh nhất sau Chiến tranh lạnh, không bị chi phối thường xuyên."
+    },
+    {
+      "order": 12, "type": "mcq", "topic": "Việt Nam – Hồ Chí Minh",
+      "stem": "Quốc gia nào sau đây ở châu Mỹ đã dựng tượng Chủ tịch Hồ Chí Minh?",
+      "options": [
+        {"key": "A", "text": "Phi-líp-pin."},
+        {"key": "B", "text": "Xin-ga-po."},
+        {"key": "C", "text": "Cam-pu-chia."},
+        {"key": "D", "text": "Mê-hi-cô."}
+      ],
+      "correctKey": "D",
+      "explanation": "Câu hỏi giới hạn ở châu Mỹ. Phi-líp-pin, Xin-ga-po, Cam-pu-chia đều thuộc châu Á; chỉ có Mê-hi-cô thuộc châu Mỹ, nơi đã dựng tượng Chủ tịch Hồ Chí Minh để tưởng niệm Người, người anh hùng giải phóng dân tộc và danh nhân văn hóa thế giới."
+    },
+    {
+      "order": 13, "type": "mcq", "topic": "Việt Nam – Kháng chiến chống Mỹ",
+      "stem": "Cuộc kháng chiến chống Mỹ, cứu nước (1954 – 1975) của nhân dân Việt Nam đã để lại bài học kinh nghiệm nào sau đây cho công cuộc xây dựng và bảo vệ Tổ quốc Việt Nam hiện nay?",
+      "options": [
+        {"key": "A", "text": "Phát huy cao độ sức mạnh dân tộc và sức mạnh thời đại trong kỉ nguyên mới."},
+        {"key": "B", "text": "Cần thống nhất về tổ chức của các mặt trận nhân dân thế giới ủng hộ Việt Nam."},
+        {"key": "C", "text": "Duy trì, phát triển mối quan hệ liên minh phòng thủ với các nước Đông Dương."},
+        {"key": "D", "text": "Kết hợp hài hòa, thường xuyên giữa đấu tranh chính trị với đấu tranh quân sự."}
+      ],
+      "correctKey": "A",
+      "explanation": "Một bài học lớn của kháng chiến chống Mỹ là kết hợp sức mạnh dân tộc với sức mạnh thời đại; bài học này vẫn còn nguyên giá trị khi xây dựng, bảo vệ Tổ quốc trong thời kì mới. Phương án sai: B không phải bài học (không có việc thống nhất tổ chức mặt trận thế giới); C sai vì quan hệ với Đông Dương là liên minh chiến đấu trong chiến tranh, không phải liên minh phòng thủ hiện nay; D là phương thức đấu tranh trong chiến tranh, không phải bài học áp dụng trực tiếp cho công cuộc xây dựng, bảo vệ Tổ quốc hiện nay."
+    },
+    {
+      "order": 14, "type": "mcq", "topic": "Thế giới – ASEAN",
+      "stem": "Quốc gia nào sau đây là thành viên của Cộng đồng ASEAN vào năm 2015?",
+      "options": [
+        {"key": "A", "text": "Thái Lan."},
+        {"key": "B", "text": "Cu-ba."},
+        {"key": "C", "text": "Ma-rốc."},
+        {"key": "D", "text": "Hàn Quốc."}
+      ],
+      "correctKey": "A",
+      "explanation": "Cộng đồng ASEAN thành lập ngày 31/12/2015 gồm 10 nước Đông Nam Á (Thái Lan là một trong 5 thành viên sáng lập năm 1967). Cu-ba (Mỹ La-tinh), Ma-rốc (châu Phi) và Hàn Quốc (Đông Bắc Á) không phải thành viên."
+    },
+    {
+      "order": 15, "type": "mcq", "topic": "Thế giới – Trật tự Ianta",
+      "stem": "Một trong những nguyên nhân dẫn đến sự sụp đổ của Trật tự thế giới hai cực I-an-ta là do",
+      "options": [
+        {"key": "A", "text": "tác động trực tiếp của cuộc Chiến tranh thế giới thứ nhất."},
+        {"key": "B", "text": "sự ra đời của Cộng đồng Chính trị – An ninh ASEAN."},
+        {"key": "C", "text": "thắng lợi của phong trào giải phóng dân tộc trên thế giới."},
+        {"key": "D", "text": "Mỹ không còn là siêu cường kinh tế số một thế giới."}
+      ],
+      "correctKey": "C",
+      "explanation": "Thắng lợi của phong trào giải phóng dân tộc làm tan rã hệ thống thuộc địa, làm thay đổi cục diện thế giới, là một trong những nguyên nhân làm xói mòn và dẫn đến sụp đổ Trật tự hai cực I-an-ta (cùng với khủng hoảng và tan rã của Liên Xô, Đông Âu). Phương án sai: A sai vì Chiến tranh thế giới thứ nhất kết thúc từ 1918, trước khi Trật tự I-an-ta hình thành (1945); B xảy ra sau khi trật tự này đã sụp đổ; D sai vì Mỹ vẫn là siêu cường kinh tế hàng đầu."
+    },
+    {
+      "order": 16, "type": "mcq", "topic": "Việt Nam – Kháng chiến chống Mỹ",
+      "stem": "So với chiến lược “Chiến tranh đặc biệt” (1961 – 1965), chiến lược “Chiến tranh cục bộ” (1965 – 1968) của Mỹ thực hiện ở miền Nam Việt Nam có điểm khác biệt nào sau đây?",
+      "options": [
+        {"key": "A", "text": "Tiến hành bằng lực lượng quân đội Sài Gòn dưới sự chỉ huy của hệ thống cố vấn Mỹ."},
+        {"key": "B", "text": "Đưa số lượng lớn quân đồng minh của Mỹ vào trực tiếp tham chiến trên chiến trường."},
+        {"key": "C", "text": "Sử dụng vũ khí, trang bị kĩ thuật và phương tiện chiến tranh của Mỹ."},
+        {"key": "D", "text": "Diễn ra trong bối cảnh Mỹ đang chống lại phe xã hội chủ nghĩa."}
+      ],
+      "correctKey": "B",
+      "explanation": "“Chiến tranh cục bộ” là chiến tranh xâm lược thực dân mới do quân Mỹ và quân đồng minh của Mỹ (Hàn Quốc, Ô-xtrây-li-a, Thái Lan…) trực tiếp tham chiến, kết hợp với quân đội Sài Gòn; đây là điểm khác biệt căn bản. Phương án sai: A là đặc điểm của “Chiến tranh đặc biệt”; C và D là điểm chung của cả hai chiến lược."
+    },
+    {
+      "order": 17, "type": "mcq", "topic": "Việt Nam – Đổi mới",
+      "stem": "Nhận định nào sau đây là đúng về công cuộc Đổi mới ở Việt Nam từ năm 1986 đến nay?",
+      "options": [
+        {"key": "A", "text": "Diễn ra đồng bộ và sâu rộng nhưng độc lập trên các lĩnh vực kinh tế – xã hội."},
+        {"key": "B", "text": "Là sự thay đổi hình thức, bước đi và biện pháp để thực hiện mục tiêu xã hội chủ nghĩa."},
+        {"key": "C", "text": "Có sự điều hành trực tiếp của nhà nước vào những quy trình sản xuất của các doanh nghiệp."},
+        {"key": "D", "text": "Hạn chế sự phát triển của kinh tế tư nhân để tập trung phát triển kinh tế nhà nước."}
+      ],
+      "correctKey": "B",
+      "explanation": "Đổi mới không thay đổi mục tiêu xây dựng chủ nghĩa xã hội mà đổi mới cách làm: hình thức, bước đi, biện pháp phù hợp với thực tiễn Việt Nam. Phương án sai: A sai vì các lĩnh vực đổi mới có quan hệ gắn bó, không độc lập; C ngược với việc xóa bỏ cơ chế quan liêu, bao cấp, trao quyền tự chủ cho doanh nghiệp; D sai vì Đổi mới khuyến khích phát triển kinh tế nhiều thành phần, trong đó có kinh tế tư nhân."
+    },
+    {
+      "order": 18, "type": "mcq", "topic": "Thế giới – Chiến tranh lạnh",
+      "stem": "Nguyên thủ của những quốc gia nào sau đây cùng tuyên bố chấm dứt Chiến tranh lạnh vào năm 1989?",
+      "options": [
+        {"key": "A", "text": "Pháp và Nhật Bản."},
+        {"key": "B", "text": "Anh và Hà Lan."},
+        {"key": "C", "text": "Ấn Độ và Ai Cập."},
+        {"key": "D", "text": "Mỹ và Liên Xô."}
+      ],
+      "correctKey": "D",
+      "explanation": "Tháng 12/1989, tại cuộc gặp ở đảo Man-ta, Tổng thống Mỹ Bu-sơ (cha) và Tổng Bí thư Liên Xô Goóc-ba-chốp cùng tuyên bố chấm dứt Chiến tranh lạnh. Chiến tranh lạnh là cuộc đối đầu giữa hai siêu cường Mỹ và Liên Xô, nên chỉ nguyên thủ hai nước này mới có thể tuyên bố chấm dứt."
+    },
+    {
+      "order": 19, "type": "mcq", "topic": "Việt Nam – Cận đại",
+      "stem": "Phan Bội Châu có hoạt động đối ngoại nào sau đây vào đầu thế kỉ XX?",
+      "options": [
+        {"key": "A", "text": "Tham dự Đại hội lần thứ XVIII của Đảng Xã hội Pháp."},
+        {"key": "B", "text": "Đàm phán với Pháp để thực hiện cải cách cho Việt Nam."},
+        {"key": "C", "text": "Vận động sự ủng hộ của Nhật Bản để giải phóng dân tộc."},
+        {"key": "D", "text": "Liên hệ với lực lượng Đồng minh chống phát xít."}
+      ],
+      "correctKey": "C",
+      "explanation": "Năm 1905, Phan Bội Châu sang Nhật Bản, vận động sự giúp đỡ về vũ khí và đưa thanh niên sang học tập (phong trào Đông du, 1905 – 1909) để chuẩn bị khởi nghĩa giành độc lập. Phương án sai: A là hoạt động của Nguyễn Ái Quốc tại Đại hội Tua (1920) của Đảng Xã hội Pháp; B thể hiện chủ trương cải cách, dựa vào Pháp (gần với khuynh hướng của Phan Châu Trinh); D thuộc bối cảnh Chiến tranh thế giới thứ hai, khi Phan Bội Châu không còn hoạt động."
+    },
+    {
+      "order": 20, "type": "mcq", "topic": "Việt Nam – Kháng chiến chống Mỹ",
+      "stem": "Thắng lợi của cuộc Tiến công chiến lược năm 1972 của quân và dân Việt Nam có ý nghĩa nào sau đây?",
+      "options": [
+        {"key": "A", "text": "Kết thúc cuộc cách mạng dân tộc dân chủ nhân dân ở miền Nam Việt Nam."},
+        {"key": "B", "text": "Buộc Mỹ phải xuống thang chiến tranh, lập tức rút hết quân về nước."},
+        {"key": "C", "text": "Giáng đòn quyết định làm sụp đổ hoàn toàn chính quyền Sài Gòn."},
+        {"key": "D", "text": "Buộc Mỹ phải thừa nhận sự thất bại của chiến lược “Việt Nam hóa chiến tranh”."}
+      ],
+      "correctKey": "D",
+      "explanation": "Cuộc Tiến công chiến lược 1972 (mở đầu bằng trận Quảng Trị) giáng đòn nặng vào quân đội Sài Gòn – lực lượng chủ yếu của “Việt Nam hóa chiến tranh”, buộc Mỹ phải tuyên bố “Mỹ hóa” trở lại chiến tranh (leo thang bằng không quân, hải quân) và thừa nhận sự thất bại của chiến lược này. Phương án sai: A (cách mạng dân tộc dân chủ nhân dân kết thúc năm 1975); B (Mỹ rút hết quân theo Hiệp định Pa-ri 1973, không phải “lập tức” sau 1972); C (chính quyền Sài Gòn sụp đổ năm 1975)."
+    },
+    {
+      "order": 21, "type": "mcq", "topic": "Việt Nam – Nguyễn Ái Quốc",
+      "stem": "Nguyễn Ái Quốc không có hoạt động nào sau đây trong giai đoạn 1920 – 1930?",
+      "options": [
+        {"key": "A", "text": "Tham dự Đại hội V của Quốc tế Cộng sản."},
+        {"key": "B", "text": "Soạn thảo Tuyên ngôn Độc lập của Việt Nam."},
+        {"key": "C", "text": "Soạn thảo Chính cương vắn tắt, Sách lược vắn tắt."},
+        {"key": "D", "text": "Tham gia sáng lập Đảng Cộng sản Pháp."}
+      ],
+      "correctKey": "B",
+      "explanation": "Nguyễn Ái Quốc soạn thảo và đọc Tuyên ngôn Độc lập ngày 2/9/1945, ngoài giai đoạn 1920 – 1930. Trong giai đoạn 1920 – 1930, Người tham gia sáng lập Đảng Cộng sản Pháp (12/1920, Đại hội Tua), dự Đại hội V Quốc tế Cộng sản (1924) và soạn thảo Chính cương vắn tắt, Sách lược vắn tắt (đầu 1930)."
+    },
+    {
+      "order": 22, "type": "mcq", "topic": "Thế giới – Liên Xô",
+      "stem": "Quốc gia nào sau đây tham gia thành lập Liên bang Cộng hòa xã hội chủ nghĩa Xô viết vào năm 1922?",
+      "options": [
+        {"key": "A", "text": "Anh."},
+        {"key": "B", "text": "Nga."},
+        {"key": "C", "text": "Bồ Đào Nha."},
+        {"key": "D", "text": "Lào."}
+      ],
+      "correctKey": "B",
+      "explanation": "Tháng 12/1922, Liên bang Cộng hòa xã hội chủ nghĩa Xô viết (Liên Xô) được thành lập, gồm bốn nước cộng hòa: Nga, U-crai-na, Bê-lô-rút-xi-a và Ngoại Cáp-ca-dơ. Anh, Bồ Đào Nha, Lào không tham gia."
+    },
+    {
+      "order": 23, "type": "mcq", "topic": "Việt Nam – Cách mạng tháng Tám",
+      "stem": "Thắng lợi của Cách mạng tháng Tám (1945) ở Việt Nam đã",
+      "options": [
+        {"key": "A", "text": "mở ra kỉ nguyên độc lập, tự do của dân tộc."},
+        {"key": "B", "text": "dẫn đến sự sụp đổ của hệ thống tư bản chủ nghĩa."},
+        {"key": "C", "text": "lật đổ hoàn toàn chế độ thực dân trên thế giới."},
+        {"key": "D", "text": "chấm dứt sự tồn tại của chế độ phong kiến ở châu Á."}
+      ],
+      "correctKey": "A",
+      "explanation": "Cách mạng tháng Tám lật đổ ách thống trị của thực dân Pháp và phát xít Nhật, chấm dứt chế độ quân chủ chuyên chế, lập ra nước Việt Nam Dân chủ Cộng hòa, mở ra kỉ nguyên độc lập, tự do của dân tộc. Phương án sai: B, C, D phóng đại phạm vi ảnh hưởng: cách mạng Việt Nam không làm sụp đổ hệ thống tư bản chủ nghĩa, chưa lật đổ hoàn toàn chế độ thực dân trên thế giới, và không chấm dứt chế độ phong kiến ở cả châu Á."
+    },
+    {
+      "order": 24, "type": "mcq", "topic": "Việt Nam – Hội nhập quốc tế",
+      "stem": "Việt Nam đạt được thành tựu nào sau đây trong hội nhập quốc tế vào năm 2007?",
+      "options": [
+        {"key": "A", "text": "Tham gia Công ước Luật biển của Liên hợp quốc."},
+        {"key": "B", "text": "Gia nhập Hội đồng tương trợ kinh tế."},
+        {"key": "C", "text": "Gia nhập Hiệp hội các quốc gia Đông Nam Á."},
+        {"key": "D", "text": "Trở thành thành viên của Tổ chức Thương mại Thế giới."}
+      ],
+      "correctKey": "D",
+      "explanation": "Ngày 11/1/2007, Việt Nam chính thức trở thành thành viên thứ 150 của Tổ chức Thương mại Thế giới (WTO). Phương án sai: B Việt Nam gia nhập Hội đồng tương trợ kinh tế năm 1978; C gia nhập ASEAN năm 1995; A Việt Nam tham gia Công ước Luật biển 1982 của Liên hợp quốc vào năm 1994."
+    },
+    {
+      "order": 25, "type": "true_false", "topic": "Thế giới – Chủ nghĩa tư bản hiện đại",
+      "stem": "Cho thông tin, đoạn tư liệu sau đây:",
+      "passage": "Tác giả của cuốn sách Chủ nghĩa tư bản lịch sử thăng trầm 120 năm (1900 – 2020) đã viết về chủ nghĩa tư bản hiện đại như sau: “[…], chủ nghĩa tư bản hiện đại vẫn là một chế độ áp bức, bóc lột, bất công, mặc dù các hình thức bóc lột luôn được che đậy và thay đổi dựa trên việc áp dụng những thành tựu của cuộc cách mạng khoa học – công nghệ.[…]. Đồng thời, sự bóc lột của chủ nghĩa tư bản hiện đại đã vượt ra khỏi biên giới quốc gia và được triển khai trên phạm vi quốc tế thông qua các hình thức như: xuất khẩu tư bản và hàng hóa, đầu tư, săn lùng chất xám và nhân công giá rẻ ở các nước đang phát triển”.",
+      "passageSource": "Trần Thị Vinh: Chủ nghĩa tư bản lịch sử thăng trầm 120 năm (1900 – 2020), Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2019, tr.70-71",
+      "statements": [
+        {"key": "a", "text": "Từ năm 1945 đến nay, các hình thức bóc lột của chủ nghĩa tư bản hiện đại ngày càng tinh vi hơn.", "answer": true,
+         "explanation": "Đúng. Đoạn tư liệu cho biết các hình thức bóc lột “luôn được che đậy và thay đổi” nhờ áp dụng thành tựu khoa học – công nghệ và còn vượt ra phạm vi quốc tế, tức ngày càng tinh vi."},
+        {"key": "b", "text": "Từ những hạn chế của chủ nghĩa tư bản hiện đại cho thấy sự đúng đắn của Đảng Cộng sản Việt Nam trong việc kiên trì mục tiêu độc lập dân tộc và chủ nghĩa xã hội.", "answer": true,
+         "explanation": "Đúng. Chủ nghĩa tư bản hiện đại vẫn là chế độ áp bức, bóc lột, bất công; vì vậy việc Đảng kiên trì con đường độc lập dân tộc gắn liền với chủ nghĩa xã hội là đúng đắn."},
+        {"key": "c", "text": "Thông tin trong đoạn tư liệu phản ánh về một số thách thức của chủ nghĩa tư bản hiện đại.", "answer": false,
+         "explanation": "Sai (theo đáp án tham khảo). Đoạn tư liệu chủ yếu nêu bản chất áp bức, bóc lột và các hình thức bóc lột của chủ nghĩa tư bản hiện đại, chứ không nói về những thách thức mà chủ nghĩa tư bản phải đối mặt. Cần giáo viên duyệt cách diễn giải."},
+        {"key": "d", "text": "Xuất khẩu tư bản là một hình thức đầu tư mới của chủ nghĩa tư bản hiện đại.", "answer": false,
+         "explanation": "Sai. Tư liệu xếp xuất khẩu tư bản vào các hình thức bóc lột trên phạm vi quốc tế; xuất khẩu tư bản đã xuất hiện từ cuối thế kỉ XIX – đầu thế kỉ XX (giai đoạn chủ nghĩa đế quốc), nên không phải hình thức “mới” của chủ nghĩa tư bản hiện đại."}
+      ]
+    },
+    {
+      "order": 26, "type": "true_false", "topic": "Việt Nam – Kháng chiến chống Pháp",
+      "stem": "Cho đoạn tư liệu sau đây:",
+      "passage": "“Thực hiện hướng chiến lược tấn công ở Hà Nội và các thành phố, đô thị có quân địch đóng trên bắc vĩ tuyến 16 và cuộc chiến đấu của quân dân ta hãm địch trong các đô thị (kéo dài trong vòng 2 đến 3 tháng), tiêu hao và tiêu diệt được một số sinh lực địch trong điều kiện so sánh lực lượng ta và địch còn chênh lệch mà vẫn bảo toàn được lực lượng nhằm chuyển toàn bộ đất nước sang kháng chiến lâu dài là một thắng lợi có ý nghĩa chiến lược đầu tiên trong cuộc kháng chiến toàn quốc của quân và dân Việt Nam”.",
+      "passageSource": "Viện Sử học: Lịch sử Việt Nam, tập 10, Nxb. Khoa học xã hội, Hà Nội, 2017, tr.211",
+      "statements": [
+        {"key": "a", "text": "Thắng lợi của cuộc chiến đấu ở các đô thị phía Bắc vĩ tuyến 16 đã đưa đến việc quân và dân Việt Nam giành được quyền chủ động tiến công chiến lược trên chiến trường chính Bắc Bộ.", "answer": false,
+         "explanation": "Sai. Tư liệu chỉ nói cuộc chiến đấu giúp tiêu hao, tiêu diệt một phần sinh lực địch và bảo toàn lực lượng để chuyển sang kháng chiến lâu dài; lúc đó ta chưa giành được quyền chủ động tiến công chiến lược (thế chủ động đến sau chiến dịch Việt Bắc thu – đông 1947 và nhất là Biên giới 1950)."},
+        {"key": "b", "text": "Thắng lợi của cuộc chiến đấu ở các đô thị phía Bắc vĩ tuyến 16 đã tạo điều kiện để đưa các cơ quan của Đảng Cộng sản Đông Dương và Chính phủ Việt Nam Dân chủ Cộng hòa rút lên căn cứ kháng chiến an toàn.", "answer": true,
+         "explanation": "Đúng. Việc hãm địch trong các đô thị 2 – 3 tháng và bảo toàn lực lượng tạo thời gian cho các cơ quan đầu não, kho tàng, nhân lực rút lên căn cứ địa Việt Bắc an toàn."},
+        {"key": "c", "text": "Cuộc chiến đấu ở các đô thị phía Bắc vĩ tuyến 16 của quân và dân Việt Nam đã tiêu diệt được một bộ phận sinh lực địch.", "answer": true,
+         "explanation": "Đúng. Tư liệu nêu rõ cuộc chiến đấu “tiêu hao và tiêu diệt được một số sinh lực địch”."},
+        {"key": "d", "text": "Cuộc chiến đấu ở các đô thị phía Bắc vĩ tuyến 16 là sự kiện khởi đầu của cuộc kháng chiến chống thực dân Pháp xâm lược, góp phần tạo điều kiện cho cả nước bước vào cuộc kháng chiến lâu dài.", "answer": false,
+         "explanation": "Sai (theo đáp án tham khảo). Cuộc kháng chiến toàn quốc mở đầu bằng Lời kêu gọi toàn quốc kháng chiến (19 – 20/12/1946); cuộc chiến đấu trong các đô thị là thắng lợi “có ý nghĩa chiến lược đầu tiên”, chứ không phải sự kiện khởi đầu của cuộc kháng chiến chống thực dân Pháp (thực dân Pháp đã nổ súng xâm lược Nam Bộ từ 1945). Cần giáo viên duyệt cách diễn giải."}
+      ]
+    },
+    {
+      "order": 27, "type": "true_false", "topic": "Việt Nam – Kháng chiến chống Mỹ",
+      "stem": "Cho đoạn tư liệu sau đây:",
+      "passage": "“Một trong những nội dung cơ bản của đường lối và nghệ thuật tổ chức của cuộc kháng chiến chống Mỹ là: Xây dựng khối đoàn kết toàn dân theo tư tưởng của Chủ tịch Hồ Chí Minh […]. Nghĩa là, tập hợp tất cả mọi tầng lớp người Việt Nam trong một mặt trận dân tộc thống nhất nhằm chống đế quốc Mỹ xâm lược, vì độc lập, tự do, vì thống nhất Tổ quốc, vì chủ nghĩa xã hội. Tư tưởng “Đoàn kết, đoàn kết, đại đoàn kết. Thành công, thành công, đại thành công” của Hồ Chí Minh được vận dụng vào điều kiện lịch sử mới của đất nước – đất nước chia làm hai miền, đồng thời thực hiện hai chiến lược cách mạng”.",
+      "passageSource": "Ban Chỉ đạo tổng kết chiến tranh trực thuộc Bộ Chính trị: Tổng kết cuộc kháng chiến chống Mỹ, cứu nước: Thắng lợi và bài học, Nxb. Chính trị quốc gia, Hà Nội, 1995, tr.190",
+      "statements": [
+        {"key": "a", "text": "Đại đoàn kết toàn dân tộc là một trong những truyền thống quý báu của dân tộc Việt Nam được khởi nguồn, vận dụng sáng tạo và phát huy mạnh mẽ trong thời kì Đổi mới.", "answer": false,
+         "explanation": "Sai. Truyền thống đại đoàn kết đã có từ lâu đời trong lịch sử dân tộc (khởi nguồn từ các cuộc kháng chiến dựng nước và giữ nước), không phải “khởi nguồn” từ thời kì Đổi mới."},
+        {"key": "b", "text": "Xây dựng khối đại đoàn kết toàn dân tộc là một trong những nhiệm vụ quan trọng của Hội Liên Việt trong cuộc kháng chiến chống Mỹ, cứu nước.", "answer": false,
+         "explanation": "Sai. Hội Liên Việt hoạt động trong kháng chiến chống Pháp và đã hợp nhất với Mặt trận Việt Minh thành Mặt trận Liên Việt (1951); trong kháng chiến chống Mỹ, các mặt trận là Mặt trận Tổ quốc Việt Nam (miền Bắc) và Mặt trận Dân tộc giải phóng miền Nam Việt Nam."},
+        {"key": "c", "text": "Mặt trận Dân tộc Giải phóng miền Nam Việt Nam là tổ chức đoàn kết các tầng lớp nhân dân đấu tranh để hoàn thành cuộc cách mạng dân tộc dân chủ nhân dân.", "answer": true,
+         "explanation": "Đúng. Mặt trận Dân tộc giải phóng miền Nam Việt Nam (thành lập 12/1960) tập hợp mọi tầng lớp nhân dân miền Nam đấu tranh đánh đổ ách thống trị của Mỹ và chính quyền Sài Gòn, hoàn thành cách mạng dân tộc dân chủ nhân dân ở miền Nam."},
+        {"key": "d", "text": "Trong thời kì kháng chiến chống Mỹ, cứu nước, Mặt trận Dân tộc Giải phóng miền Nam Việt Nam đã tập hợp và thống nhất các mặt trận dân tộc ở hai miền Nam – Bắc để phát huy sức mạnh khối đại đoàn kết toàn dân tiến tới thống nhất đất nước.", "answer": false,
+         "explanation": "Sai. Mặt trận Dân tộc giải phóng chỉ hoạt động ở miền Nam; việc thống nhất các mặt trận ở hai miền diễn ra sau 1975 (Mặt trận Tổ quốc Việt Nam thống nhất năm 1977)."}
+      ]
+    },
+    {
+      "order": 28, "type": "true_false", "topic": "Việt Nam – Đổi mới",
+      "stem": "Cho đoạn tư liệu sau đây:",
+      "passage": "“Trong suốt 40 năm đổi mới, nền kinh tế Việt Nam đã đạt được những thành tựu to lớn. Từ một quốc gia lạc hậu, thiếu đói thường xuyên, chúng ta đã vươn lên thoát khỏi tình trạng nước nghèo, kém phát triển, trở thành nước đang phát triển, có mức thu nhập trung bình. Đời sống Nhân dân cả về vật chất và tinh thần được cải thiện rõ rệt. Đất nước ta chưa bao giờ có được cơ đồ, tiềm lực, vị thế và uy tín quốc tế như ngày nay”.",
+      "passageSource": "Đảng Cộng sản Việt Nam: Văn kiện Đại hội đại biểu toàn quốc lần thứ XIV, tập II, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2026, tr.105",
+      "statements": [
+        {"key": "a", "text": "Những thành tựu của công cuộc Đổi mới đưa Việt Nam từ một nước nghèo, kém phát triển trở thành một nước đang phát triển, có mức thu nhập trung bình.", "answer": true,
+         "explanation": "Đúng. Đoạn tư liệu nêu rõ: “vươn lên thoát khỏi tình trạng nước nghèo, kém phát triển, trở thành nước đang phát triển, có mức thu nhập trung bình”."},
+        {"key": "b", "text": "Từ thực tiễn 40 năm đổi mới đất nước cho thấy mối quan hệ hài hòa giữa phát triển kinh tế với tiến bộ xã hội, đồng thời khẳng định nền kinh tế thị trường là điểm sáng tạo riêng của Việt Nam.", "answer": false,
+         "explanation": "Sai (theo đáp án tham khảo). Tư liệu nêu thành tựu kinh tế và đời sống nhân dân nhưng không khẳng định “nền kinh tế thị trường là điểm sáng tạo riêng của Việt Nam”; kinh tế thị trường là mô hình đã có trong lịch sử thế giới, Việt Nam vận dụng với định hướng xã hội chủ nghĩa. Cần giáo viên duyệt cách diễn giải."},
+        {"key": "c", "text": "Những thông tin của đoạn tư liệu cho biết về một phần thực trạng của Việt Nam trong công cuộc Đổi mới đất nước.", "answer": true,
+         "explanation": "Đúng. Đoạn tư liệu mô tả một phần thực trạng đất nước sau 40 năm đổi mới: kinh tế, đời sống nhân dân, vị thế quốc tế."},
+        {"key": "d", "text": "Đời sống vật chất và tinh thần của nhân dân được nâng cao là một trong những thành quả của công cuộc Đổi mới ở Việt Nam.", "answer": true,
+         "explanation": "Đúng. Tư liệu nêu: “Đời sống Nhân dân cả về vật chất và tinh thần được cải thiện rõ rệt”."}
+      ]
+    }
+  ]
+}

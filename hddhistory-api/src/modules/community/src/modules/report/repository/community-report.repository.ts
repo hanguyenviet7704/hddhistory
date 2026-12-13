@@ -86,22 +86,4 @@ export class CommunityReportRepository extends AbstractRepository<CommunityRepor
       },
     );
   }
-
-  async countPendingByTarget(
-    targetType: CommunityTargetType,
-    targetIds: string[],
-  ): Promise<Map<string, number>> {
-    if (!targetIds.length) return new Map();
-    const rows = await this.model.aggregate<{ _id: string; count: number }>([
-      {
-        $match: {
-          targetType,
-          targetId: { $in: targetIds },
-          status: CommunityReportStatus.PENDING,
-        },
-      },
-      { $group: { _id: '$targetId', count: { $sum: 1 } } },
-    ]);
-    return new Map(rows.map((row) => [String(row._id), row.count]));
-  }
 }

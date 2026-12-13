@@ -5,7 +5,6 @@ import { AbstractDocument } from '@base/database/mongodb/abstract.schema';
 
 import { SpacedReviewScheduler } from './spaced-review-log.schema';
 import { FSRS_MIN_REVIEWS_FOR_OPTIMIZE } from '../fsrs/fsrs.params';
-import { IGrsrParams } from '../grsr/grsr.params';
 import { ITestClock } from '../spaced-review.clock';
 
 export const SPACED_REVIEW_CONFIG_KEY = 'default';
@@ -16,11 +15,11 @@ export class SpacedReviewConfig extends AbstractDocument {
   @Prop({ type: String, default: SPACED_REVIEW_CONFIG_KEY, unique: true })
   configKey: string;
 
-  /** "Lịch ôn: Leitner | FSRS | GRSR". Mặc định Leitner. */
+  /** "Lịch ôn: Leitner | FSRS-6". Mặc định FSRS-6. */
   @Prop({
     type: String,
     enum: Object.values(SpacedReviewScheduler),
-    default: SpacedReviewScheduler.LEITNER,
+    default: SpacedReviewScheduler.FSRS,
   })
   scheduler: SpacedReviewScheduler;
 
@@ -30,13 +29,6 @@ export class SpacedReviewConfig extends AbstractDocument {
 
   @Prop({ type: Number, default: FSRS_MIN_REVIEWS_FOR_OPTIMIZE })
   minReviewsForOptimize: number;
-
-  /**
-   * Tham số GRSR (tuỳ chọn, thêm sau). Thiếu trường nào → mặc định ở
-   * `grsr.params.ts`; dòng config cũ không có trường này vẫn đọc được.
-   */
-  @Prop({ type: SchemaTypes.Mixed, default: undefined })
-  grsr?: Partial<IGrsrParams>;
 
   /**
    * Đồng hồ test (chỉ local): 1 ngày lịch ôn = `daySeconds` giây. Mặc định

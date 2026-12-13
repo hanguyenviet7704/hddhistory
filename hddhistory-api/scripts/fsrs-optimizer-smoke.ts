@@ -1,7 +1,7 @@
 /**
  * Kiểm tra thật đường fsrs-rs (native, ESM) mà jest không nạp được:
  *   npx ts-node -r tsconfig-paths/register scripts/fsrs-optimizer-smoke.ts
- * Mô phỏng 300 keypoint × 6 lần ôn theo FSRS mặc định rồi tối ưu lại.
+ * Mô phỏng 300 câu × 6 lần ôn theo FSRS mặc định rồi tối ưu lại.
  */
 import { optimizeWeights } from '../src/modules/courses/src/modules/spaced-review/fsrs/fsrs-optimizer';
 import { fsrsReview } from '../src/modules/courses/src/modules/spaced-review/fsrs/fsrs-scheduler';
@@ -17,7 +17,7 @@ for (let k = 0; k < 300; k += 1) {
   for (let i = 0; i < 6; i += 1) {
     const correct = rand() < 0.9;
     const out = fsrsReview(item, correct ? 3 : 1, now);
-    rows.push({ keypointId: `kp${k}`, reviewedAt: now, correct, rating: correct ? 3 : 1 });
+    rows.push({ questionKey: `ex:q${k}`, reviewedAt: now, correct, rating: correct ? 3 : 1 });
     item = out.state;
     now = out.dueAt;
   }

@@ -76,6 +76,10 @@ import { ILessonBrief2 } from '../../../../lesson/interface/lesson.interface';
 import { LessonRepository } from '../../../../lesson/repository/lesson.repository';
 import { CategoryStatus } from '../../../../category/enum/category.enum';
 import { CategoryRepository } from '../../../../category/repository/category.repository';
+import { SpacedReviewLogContext } from '../../../../spaced-review/schema/spaced-review-log.schema';
+import { SpacedReviewSubmitService } from '../../../../spaced-review/spaced-review-submit.service';
+import { isScheduledExerciseType } from '../../../../spaced-review/spaced-review.question-content';
+import { lessonQuestionKey } from '../../../../spaced-review/spaced-review.question-key';
 import { UserStreakService } from '../user-streak/user-streak.service';
 
 interface AchievementsCatalog {
@@ -129,6 +133,7 @@ export class UserProgressService {
     private readonly i18n: I18nService,
     private readonly keypointQuotaLedgerService: KeypointQuotaLedgerService,
     private readonly contentSource: ContentSource,
+    private readonly spacedReviewSubmitService: SpacedReviewSubmitService,
   ) {}
 
   private get user() {
@@ -513,7 +518,50 @@ export class UserProgressService {
       await this.spendDailyQuotaOnCompletions(userId, keypoints, passedBeforeWrite);
     }
 
+    if (grade === GradeResultType.EXERCISE) {
+      await this.scheduleAnsweredQuestions(userId, dto, exercises);
+    }
+
     return progress;
+  }
+
+  /**
+   * Lịch ôn theo câu: app gửi từng câu ngay khi bấm kiểm tra. Câu trắc nghiệm
+   * trả lời LẦN ĐẦU vào lịch ôn (đúng → Good, sai → Again; request không có
+   * thời gian trả lời nên đúng luôn là Good). Câu đã có lịch: sai → một lần ôn
+   * Again; đúng → không đổi, để làm lại bài không thổi phồng độ bền.
+   *
+   * Người được ghi là người ĐĂNG NHẬP, không phải `dto.userId` (cùng lý do với
+   * `spendDailyQuotaOnCompletions`). Không bao giờ ném lỗi.
+   */
+  private async scheduleAnsweredQuestions(
+    bodyUserId: string,
+    dto: { keypointId?: string; lessonId?: string; courseId?: string },
+    exercises: { exerciseId?: string; type?: string; passed?: boolean }[] | undefined,
+  ): Promise<void> {
+    const userId = this.user?.id?.toString();
+    if (!userId || (bodyUserId && bodyUserId.toString() !== userId)) return;
+
+    // `passed` thiếu → không biết đúng/sai → không ghi.
+    const answered = (exercises ?? []).filter(
+      exercise =>
+        exercise?.exerciseId &&
+        typeof exercise.passed === 'boolean' &&
+        isScheduledExerciseType(exercise.type),
+    );
+    if (!answered.length) return;
+
+    await this.spacedReviewSubmitService.recordOutsideAnswers(
+      userId,
+      SpacedReviewLogContext.LESSON,
+      answered.map(exercise => ({
+        questionKey: lessonQuestionKey(String(exercise.exerciseId)),
+        correct: exercise.passed === true,
+        keypointId: dto.keypointId ?? null,
+        lessonId: dto.lessonId ?? null,
+        courseId: dto.courseId ?? null,
+      })),
+    );
   }
 
   /**

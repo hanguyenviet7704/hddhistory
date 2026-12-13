@@ -1,13 +1,15 @@
 import { Rating } from 'ts-fsrs';
 
 import { fsrsReview, predictRecall } from './fsrs/fsrs-scheduler';
-import { daysSince } from './grsr/grsr-memory';
 import {
   applyTestClock,
   dayMs,
   resolveDaySeconds,
 } from './spaced-review.clock';
-import { firstReviewAt, nextReview } from './spaced-review.schedule';
+import { nextReview } from './spaced-review.schedule';
+
+/** Câu vào lịch lúc `at` → hạn ôn đầu tiên (Leitner bậc 0). */
+const firstReviewAt = (at: Date) => nextReview(0, false, at).dueAt;
 
 const T = new Date('2026-11-29T08:00:00.000Z');
 const ALLOWED = { SPACED_REVIEW_TEST_CLOCK_ALLOWED: 'true' };
@@ -45,7 +47,7 @@ describe('spaced-review clock', () => {
   describe('đồng hồ test 60 s', () => {
     beforeEach(() => useDaySeconds('60'));
 
-    it('keypoint qua bài lúc T đến hạn lúc T + 60 s', () => {
+    it('câu vào lịch lúc T đến hạn lúc T + 60 s', () => {
       expect(firstReviewAt(T).getTime() - T.getTime()).toBe(60_000);
     });
 
@@ -96,7 +98,9 @@ describe('spaced-review clock', () => {
         fsrsLapses: 0,
         fsrsLastReview: new Date(T.getTime() - 7 * 60_000),
       };
-      expect(daysSince(state, T)).toBeCloseTo(7, 9);
+      const daysSince =
+        (T.getTime() - state.fsrsLastReview.getTime()) / dayMs();
+      expect(daysSince).toBeCloseTo(7, 9);
       expect(predictRecall(state, T)).toBeCloseTo(0.9, 2);
     });
   });

@@ -1,12 +1,5 @@
 import { ApiPropertyOptional, IntersectionType } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import {
-  IsDateString,
-  IsIn,
-  IsNumber,
-  IsOptional,
-  IsString,
-} from 'class-validator';
+import { IsDateString, IsIn, IsOptional, IsString } from 'class-validator';
 
 import { PageOptionsDto } from '@utils/dto/paging/page.dto';
 import { OrderType } from '@utils/type/orderByType';
@@ -85,18 +78,4 @@ export class StartInAppSurveySessionDto {
   @IsOptional()
   @IsDateString()
   startedAt?: string;
-}
-
-export class GetInAppSurveyDateRangePageDto extends InAppSurveyDateRangeDto {
-  @ApiPropertyOptional({ default: 1 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  page?: number = 1;
-
-  @ApiPropertyOptional({ default: 20 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  take?: number = 20;
 }

@@ -19,12 +19,6 @@ export interface IDashboardFilter {
   timezone: string;
 }
 
-export interface IDailyPoint {
-  /** YYYY-MM-DD in the requested timezone. */
-  date: string;
-  value: number;
-}
-
 export interface INameValue {
   name: string;
   value: number;
@@ -360,14 +354,4 @@ export interface IOverviewPage {
     versions: IVersionDepth[];
     deltas: IVersionDepthDeltas;
   };
-}
-
-/** One pre-aggregated day, written by the nightly rollup. */
-export interface IAnalyticsDailyTotals {
-  activeUsers: number;
-  newUsers: number;
-  sessions: number;
-  engagedSessions: number;
-  events: number;
-  totalDurationMs: number;
 }

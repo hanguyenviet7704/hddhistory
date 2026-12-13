@@ -8,11 +8,8 @@ import {
 } from '@nestjs/common';
 
 import { KeypointRepository } from 'src/modules/courses/src/modules/keypoint/repository/keypoint.repository';
-import { KgSnapshot } from 'src/modules/knowledge-graph/interface/kg-snapshot.interface';
-import { KnowledgeGraphSnapshotService } from 'src/modules/knowledge-graph/knowledge-graph-snapshot.service';
 
-import { linkQuestion } from './answer/link-question';
-import { buildTurnOutcome } from './answer/turn-outcomes';
+import { CoachGraph, ICoachRefs } from './coach.graph';
 import { COACH_QUESTION_MAX_LENGTH, CreateCoachConversationDto } from './dto/coach-request.dto';
 import { COACH_ENGINE } from './enum/coach.enum';
 import { CoachConversationView, CoachTurnView, ICoachConfig } from './interface/coach.interface';
@@ -20,7 +17,8 @@ import { HistoryCoachConfigRepository } from './repository/history-coach-config.
 import { HistoryCoachConversationRepository } from './repository/history-coach-conversation.repository';
 import { HistoryCoachTurnRepository } from './repository/history-coach-turn.repository';
 import { HistoryCoachConversation } from './schema/history-coach-conversation.schema';
-import { toConversationView, toTurnView } from './util/coach-view.mapper';
+import { HistoryCoachTurn } from './schema/history-coach-turn.schema';
+import { refIdsFor, toConversationView, toTurnView } from './util/coach-view.mapper';
 import { resolveConversationContext } from './util/conversation-context';
 import { startOfVietnamDay } from './util/vietnam-day.util';
 
@@ -40,7 +38,8 @@ const MAX_HISTORY_TURNS = 100;
  * Căn cứ duy nhất là đồ thị tri thức, và không có LLM nào trong đường đi:
  * câu hỏi → thực thể (tên, bí danh, ngày tháng; luật phạm vi) → loại câu hỏi
  * (luật cụm từ) → dữ kiện trả lời nó → câu tiếng Việt từ mẫu, mỗi câu dẫn
- * `[n]` tới dữ kiện → gợi ý hỏi tiếp từ láng giềng trong đồ thị.
+ * `[n]` tới dữ kiện → gợi ý hỏi tiếp từ láng giềng trong đồ thị. Phần đó chạy
+ * ở kg-service (`CoachGraph`); ở đây chỉ còn kiểm tra, giới hạn và lưu Mongo.
  */
 @Injectable()
 export class CoachService {
@@ -49,7 +48,7 @@ export class CoachService {
     private readonly conversationRepository: HistoryCoachConversationRepository,
     private readonly turnRepository: HistoryCoachTurnRepository,
     private readonly keypointRepository: KeypointRepository,
-    private readonly snapshotService: KnowledgeGraphSnapshotService,
+    private readonly graph: CoachGraph,
   ) {}
 
   async getStatus(): Promise<{ enabled: boolean }> {
@@ -63,9 +62,9 @@ export class CoachService {
   ): Promise<CoachConversationView> {
     await this.requireEnabled();
 
-    const { snapshot, ...context } = await resolveConversationContext(
+    const context = await resolveConversationContext(
       dto,
-      this.snapshotService,
+      this.graph,
       this.keypointRepository,
     );
     const conversation = await this.conversationRepository.createConversation({
@@ -73,7 +72,7 @@ export class CoachService {
       ...context,
     });
 
-    return toConversationView(conversation, [], snapshot);
+    return toConversationView(conversation, [], await this.refsOrNull([], conversation));
   }
 
   async getConversation(
@@ -86,7 +85,7 @@ export class CoachService {
       conversation._id,
       MAX_HISTORY_TURNS,
     );
-    return toConversationView(conversation, turns, await this.snapshotOrNull());
+    return toConversationView(conversation, turns, await this.refsOrNull(turns, conversation));
   }
 
   async ask(
@@ -108,12 +107,13 @@ export class CoachService {
     const conversation = await this.requireConversation(userId, conversationId);
     await this.enforceDailyLimit(userId, config.dailyQuestionLimit);
 
-    // 2. Bản chụp đồ thị (503 nếu chưa từng nạp được).
-    const snapshot = await this.snapshotService.get();
-
-    // 3–9. Nhận diện, chọn dữ kiện, viết câu trả lời — thuần, không I/O.
-    const link = linkQuestion(question, conversation, snapshot, MAX_SEEDS);
-    const outcome = buildTurnOutcome(question, link, conversation, snapshot);
+    // 2–9. Nhận diện, chọn dữ kiện, viết câu trả lời — ở kg-service (503 nếu
+    // đồ thị chưa từng nạp được).
+    const { link, outcome } = await this.graph.turn(
+      question,
+      conversation,
+      MAX_SEEDS,
+    );
 
     // 10. Lưu.
     const turn = await this.turnRepository.createTurn({
@@ -137,7 +137,7 @@ export class CoachService {
       link.seeds.length ? link.seeds : null,
     );
 
-    return toTurnView(turn, snapshot);
+    return toTurnView(turn, await this.refsOrNull([turn]));
   }
 
   // -------------------------------------------------------------------------
@@ -177,10 +177,19 @@ export class CoachService {
     }
   }
 
-  /** Đọc lại lịch sử không được chết theo Neo4j — thiếu bản chụp thì trả thiếu tên. */
-  private async snapshotOrNull(): Promise<KgSnapshot | null> {
+  /**
+   * Tên thực thể / nguồn / gợi ý để dựng view. Đọc lại lịch sử không được chết
+   * theo đồ thị — kg-service lỗi thì trả view thiếu tên.
+   */
+  private async refsOrNull(
+    turns: HistoryCoachTurn[],
+    conversation?: HistoryCoachConversation,
+  ): Promise<ICoachRefs | null> {
     try {
-      return await this.snapshotService.get();
+      return await this.graph.refs({
+        ...refIdsFor(turns, conversation),
+        contextEntityIds: conversation ? conversation.contextEntityIds ?? [] : null,
+      });
     } catch {
       return null;
     }

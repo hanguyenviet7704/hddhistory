@@ -18,17 +18,6 @@ export class HabitLibraryRepository extends AbstractRepository<HabitLibrary> {
     super(model, connection);
   }
 
-  async findPublished(categoryId?: string, keypointId?: string) {
-    return this.model
-      .find({
-        status: HabitLibraryStatus.PUBLISHED,
-        ...(categoryId ? { categoryId } : {}),
-        ...(keypointId ? { keypointIds: keypointId } : {}),
-      })
-      .sort({ order: 1 })
-      .lean();
-  }
-
   async findList(filter: {
     categoryId?: string;
     keypointId?: string;
@@ -68,15 +57,6 @@ export class HabitLibraryRepository extends AbstractRepository<HabitLibrary> {
 
   async deleteById(id: string) {
     return this.model.deleteOne({ _id: id });
-  }
-
-  // Remove a single keypoint from a habit shared across keypoints (so we never
-  // orphan a habit still referenced by other keypoints during a replace).
-  async pullKeypoint(id: string, keypointId: string) {
-    return this.model.updateOne(
-      { _id: id },
-      { $pull: { keypointIds: keypointId } },
-    );
   }
 
   async insertManyDocs(docs: Partial<HabitLibrary>[]) {

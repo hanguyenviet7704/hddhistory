@@ -4,6 +4,8 @@ import { join } from 'path';
 import { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
+import { hideUnusedTags } from './swagger-hidden';
+
 const converter = require('openapi-to-postmanv2');
 
 export function setupSwagger(app: INestApplication) {
@@ -31,6 +33,7 @@ export function setupSwagger(app: INestApplication) {
 
   // 2️⃣ Sinh document và lưu ra file
   const document = SwaggerModule.createDocument(app, config);
+  hideUnusedTags(document);
   writeFileSync(
     join(process.cwd(), 'swagger-spec.json'),
     JSON.stringify(document, null, 2),

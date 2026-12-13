@@ -42,20 +42,6 @@ export class VoucherRepository extends AbstractRepository<Voucher> {
     });
   }
 
-  async findByCode(code: string): Promise<Voucher | null> {
-    return this.repository.findOne({ where: { code } });
-  }
-
-  /**
-   * Atomically increments usedCount (`UPDATE ... SET used_count = used_count
-   * + 1`), so concurrent redemptions never lose an increment to a
-   * read-modify-write race. Only call this for a genuinely new, non-renewal
-   * purchase row -- see purchases/purchase.service.ts verify().
-   */
-  async incrementUsedCount(code: string): Promise<void> {
-    await this.repository.increment({ code }, 'usedCount', 1);
-  }
-
   async findExistingCodes(codes: string[]): Promise<string[]> {
     if (!codes.length) return [];
     const rows = await this.repository.find({

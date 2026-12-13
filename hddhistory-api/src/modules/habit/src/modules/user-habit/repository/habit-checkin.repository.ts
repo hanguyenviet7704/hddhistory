@@ -358,10 +358,6 @@ export class HabitCheckinRepository extends AbstractRepository<HabitCheckin> {
     return docs.map(d => d.date);
   }
 
-  async countDone(userHabitId: string) {
-    return this.model.countDocuments({ userHabitId, done: true });
-  }
-
   async findTodayForUserHabits(userHabitIds: string[], today: Date) {
     return this.model
       .find({ userHabitId: { $in: userHabitIds }, date: today })

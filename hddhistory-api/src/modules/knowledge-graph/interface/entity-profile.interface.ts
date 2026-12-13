@@ -1,3 +1,6 @@
+/** Bốn loại thực thể của đồ thị. */
+export type KgEntityType = 'figure' | 'event' | 'organization' | 'place';
+
 export interface IKgPeriod {
   id: string;
   name: string;
@@ -81,4 +84,49 @@ export interface IKgRelatedEntity extends IKgEntitySummary {
   hops: number;
   /** Các loại quan hệ nối hai thực thể trên đường đi ngắn nhất. */
   via: string[];
+}
+
+/** Danh mục cho form sửa đồ thị trên admin (`GET /v1/admin/meta` của kg-service). */
+export interface IKgAdminMeta {
+  entityTypes: { id: string; label: string }[];
+  relationTypes: { id: string; label: string }[];
+  periods: IKgPeriod[];
+  sources: { id: string; title: string; note?: string }[];
+}
+
+/** Kết quả thêm/xoá một quan hệ; `graphVersion` là phiên bản đồ thị sau khi ghi. */
+export interface IKgRelationWrite {
+  head: string;
+  type: string;
+  tail: string;
+  graphVersion: string | null;
+}
+
+/** Đề xuất trích từ một đoạn văn (`POST /v1/extract/preview` của kg-service). */
+export interface IKgExtractPreview {
+  entities: {
+    status: 'new' | 'existing' | 'similar';
+    name: string;
+    type: string;
+    aliases: string[];
+    description: string;
+    date: string;
+    quote: string;
+    matchIds: string[];
+    newAliases?: string[];
+    note?: string;
+    mergedFrom?: number;
+  }[];
+  relations: {
+    status: 'new' | 'duplicate' | 'inverse_duplicate' | 'needs_review';
+    head: { name: string; id: string | null; status: string };
+    relation: string;
+    tail: { name: string; id: string | null; status: string };
+    quote: string;
+    canAddSource?: boolean;
+    otherRelationsBetween?: string[];
+    mergedFrom?: number;
+  }[];
+  rejected: { kind: 'entity' | 'relation'; item: unknown; reasons: string[] }[];
+  summary: Record<string, unknown>;
 }

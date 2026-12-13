@@ -1,12 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
-import {
-  Connection,
-  FilterQuery,
-  Model,
-  ProjectionType,
-  QueryOptions,
-} from 'mongoose';
+import { Connection, FilterQuery, Model } from 'mongoose';
 import { I18nContext, I18nService } from 'nestjs-i18n/dist';
 
 import { AbstractRepository } from '@base/database/mongodb/abstract.repository';
@@ -71,20 +65,6 @@ export class UserProgressRepository extends AbstractRepository<UserProgress> {
     });
   }
 
-  async findOneOption(
-    where: FilterQuery<UserProgress>,
-    select?: ProjectionType<UserProgress>,
-    option?: QueryOptions,
-  ) {
-    return this.model.findOne(where, select, option);
-  }
-
-  async getKeypointsPassed(userId: string) {
-    const result = await this.model.find({ userId }, { keypointsCompleted: 1 });
-
-    return result;
-  }
-
   /**
    * Distinct keypoint ids this user has PASSED, across every course. Reads only
    * the nested id/passed pairs — progress docs carry full per-exercise answer
@@ -114,8 +94,7 @@ export class UserProgressRepository extends AbstractRepository<UserProgress> {
 
   /**
    * Every keypoint this user has PASSED, across every course, with where it
-   * sits and when it was last submitted. Seeds the spaced-review schedule:
-   * a keypoint enters review one interval after the reader learned it.
+   * sits and when it was last submitted.
    *
    * A keypoint passed in two courses keeps the most recent submission.
    */
@@ -228,12 +207,6 @@ export class UserProgressRepository extends AbstractRepository<UserProgress> {
       .lean<{ createdAt?: Date }>();
 
     return row?.createdAt ?? null;
-  }
-
-  async findCourseIdsForUser(userId: string): Promise<string[]> {
-    const ids = await this.model.distinct('courseId', { userId });
-
-    return ids.map((id) => String(id)).filter(Boolean);
   }
 
   async getUserProgress(dto: GetUserProgressDto) {

@@ -35,20 +35,4 @@ export class HabitPracticeAttemptRepository extends AbstractRepository<HabitPrac
       .sort({ date: -1, completedAt: -1 })
       .lean();
   }
-
-  async findForUserHabits(userHabitIds: string[], from?: Date, to?: Date) {
-    if (!userHabitIds.length) return [];
-
-    const dateFilter: Record<string, Date> = {};
-    if (from) dateFilter.$gte = from;
-    if (to) dateFilter.$lte = to;
-
-    return this.model
-      .find({
-        userHabitId: { $in: userHabitIds },
-        ...(Object.keys(dateFilter).length ? { date: dateFilter } : {}),
-      })
-      .sort({ date: -1, completedAt: -1 })
-      .lean();
-  }
 }

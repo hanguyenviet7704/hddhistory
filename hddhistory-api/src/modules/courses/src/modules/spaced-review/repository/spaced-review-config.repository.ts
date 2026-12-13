@@ -33,7 +33,7 @@ export class SpacedReviewConfigRepository extends AbstractRepository<SpacedRevie
         {
           $setOnInsert: {
             configKey: SPACED_REVIEW_CONFIG_KEY,
-            scheduler: SpacedReviewScheduler.LEITNER,
+            scheduler: SpacedReviewScheduler.FSRS,
             optimizeEnabled: false,
             minReviewsForOptimize: FSRS_MIN_REVIEWS_FOR_OPTIMIZE,
             createdAt: now,

@@ -25,20 +25,6 @@ export class UserHabitRepository extends AbstractRepository<UserHabit> {
       .lean();
   }
 
-  /**
-   * Habits this user adopted since [since], newest first.
-   *
-   * The Coach's ① door reads this: "habit mới" in its drawing means added in
-   * today's lesson, and the adoption row (written by the app, not the Coach)
-   * is the only record of that.
-   */
-  async findCreatedSince(userId: string, since: Date) {
-    return this.model
-      .find({ userId, createdAt: { $gte: since } })
-      .sort({ createdAt: -1 })
-      .lean();
-  }
-
   async countActiveForUser(userId: string) {
     return this.model.countDocuments({
       userId,

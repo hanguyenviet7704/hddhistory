@@ -106,23 +106,3 @@ export interface IAdminUserHabitDetail {
     quizCount: number;
   };
 }
-
-// Aggregate powering the post-lesson summary ring (design.md 5.4) and the
-// Habit tab header. checkInRate = share of the user's ACTIVE habits already
-// checked in as done "today" — [ASSUMPTION] the design only shows a single
-// percentage with no stated formula, so "today's completion rate" is the
-// simplest reading of a ring shown right after finishing a lesson.
-export interface IUserHabitBestHabit {
-  title: Record<string, string>;
-  loop: number;
-}
-
-export interface IUserHabitSummary {
-  checkInRate: number;
-  activeCount: number;
-  bestStreak: number;
-  totalCheckIns: number;
-  // Weekly recap (Figma): total lessons the user has passed + their best habit.
-  totalLessons: number;
-  bestHabit: IUserHabitBestHabit | null;
-}

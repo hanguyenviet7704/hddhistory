@@ -1,8 +1,4 @@
-import {
-  CommunityAuthorType,
-  CommunityContentStatus,
-  CommunityPostType,
-} from '../enum/community.enum';
+import { CommunityAuthorType } from '../enum/community.enum';
 
 // The five locales the app ships. A post carries the locale of whoever wrote it
 // and the feed only shows posts in the reader's own language, so a Korean
@@ -50,17 +46,4 @@ export interface ICommunityWeeklyWindow {
   year: number;
   startsAt: Date;
   endsAt: Date;
-}
-
-export interface ICommunityViewerFlags {
-  isLiked: boolean;
-  isSaved: boolean;
-  isMine: boolean;
-}
-
-export interface ICommunityPostBase {
-  type: CommunityPostType;
-  authorType: CommunityAuthorType;
-  authorId: string;
-  status: CommunityContentStatus;
 }

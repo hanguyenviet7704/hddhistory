@@ -72,11 +72,23 @@
   "REANCHOR": {
     "NOT_FOUND": "Re-anchor reason not found"
   },
+  "HISTORY_VIDEO": {
+    "NOT_FOUND": "History video not found",
+    "EXISTS": "History video episode or slug already exists"
+  },
   "STUDY_THEME": {
     "NOT_FOUND": "Study theme preset not found",
     "KEY_EXISTS": "Study theme key already exists"
   },
   "PAYMENT": {
     "TRANSACTION_LINKED_TO_ANOTHER_USER": "The store account you paid with is already linked to a different HDDhistory account. Sign in with that account to use the subscription, or pay with a different store account."
+  },
+  "EXAM": {
+    "NOT_FOUND": "Exam paper not found",
+    "ATTEMPT_NOT_FOUND": "Exam attempt not found",
+    "EXISTS": "An exam paper with this year and code already exists",
+    "INVALID": "Exam paper is invalid",
+    "NOT_PUBLISHED": "Exam paper is not published",
+    "ATTEMPT_CLOSED": "This attempt was already submitted"
   }
 }

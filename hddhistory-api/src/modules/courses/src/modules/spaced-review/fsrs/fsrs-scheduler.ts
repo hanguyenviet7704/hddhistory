@@ -39,7 +39,7 @@ const schedulers = new Map<string, FSRS>();
 
 /**
  * Một FSRS cho mỗi (bộ trọng số, xác suất nhớ mục tiêu); không fuzz và không
- * bước học ngắn hạn. `retention` chỉ khác mặc định khi lịch GRSR đặt R_target.
+ * bước học ngắn hạn.
  */
 export const schedulerFor = (
   weights?: readonly number[],

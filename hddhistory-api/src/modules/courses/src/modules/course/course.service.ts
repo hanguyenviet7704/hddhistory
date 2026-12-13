@@ -213,18 +213,6 @@ export class CourseService {
     return applyPublishedFields(course, this.readsPublished);
   }
 
-  async getLessons(ids: string[] = []) {
-    const lessons = await this.lessonRepository.findByIds(ids);
-
-    const lessonsMap = new Map(lessons.map(k => [k._id.toString(), k]));
-
-    const ordered = ids
-      .map(id => lessonsMap.get(id))
-      .filter((lesson): lesson is (typeof lessons)[number] => lesson != null);
-
-    return { lessons: ordered };
-  }
-
   /**
    * `versionId` null = bản đang sửa (hành vi cũ). Khác null = đọc tag đang
    * phát hành. Đây là màn chính của app, nên đường đọc theo tag phải trả ĐÚNG

@@ -5,10 +5,7 @@ import { Connection, FilterQuery, Model } from 'mongoose';
 import { AbstractRepository } from '@base/database/mongodb/abstract.repository';
 import { OrderType } from '@utils/type/orderByType';
 
-import {
-  CommunityAuthorType,
-  CommunityContentStatus,
-} from '../../../enum/community.enum';
+import { CommunityContentStatus } from '../../../enum/community.enum';
 import { communityTake } from '../../../helper/community-limit.helper';
 import { GetListCommunityChatDto } from '../dto/get-list-community-chat.dto';
 import { CommunityChatMessage } from '../schema/community-chat-message.schema';
@@ -143,47 +140,6 @@ export class CommunityChatMessageRepository extends AbstractRepository<Community
     if (since) where.createdAt = { $gt: since };
 
     return this.model.countDocuments(where);
-  }
-
-  /**
-   * Everyone who has WRITTEN in this room — the people a new answer concerns.
-   *
-   * Participation, not attendance: a membership row is created by merely
-   * opening the room, so notifying members would reach everyone who ever
-   * glanced at the weekly question. Having answered is the closest thing to
-   * opting in that this room has.
-   */
-  async distinctAuthorIds(roomId: string): Promise<string[]> {
-    const ids = await this.model.distinct('authorId', {
-      roomId,
-      status: CommunityContentStatus.VISIBLE,
-      authorType: CommunityAuthorType.USER,
-    });
-
-    return ids.map((id) => String(id)).filter(Boolean);
-  }
-
-  /**
-   * When the room last spoke BEFORE [beforeId] — null when this is its first
-   * message.
-   *
-   * One query for the whole fan-out: it is what decides whether a participant
-   * was caught up, and therefore whether this message is news to them or just
-   * the next line of a burst they have already been told about.
-   */
-  async previousMessageAt(roomId: string, beforeId: string): Promise<Date | null> {
-    const rows = await this.model
-      .find({
-        roomId,
-        status: CommunityContentStatus.VISIBLE,
-        _id: { $ne: beforeId },
-      })
-      .sort({ createdAt: -1 })
-      .limit(1)
-      .select('createdAt')
-      .lean();
-
-    return (rows[0] as unknown as { createdAt?: Date })?.createdAt ?? null;
   }
 
   /**

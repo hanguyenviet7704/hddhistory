@@ -3,7 +3,7 @@ import { Rating } from 'ts-fsrs';
 import { dayMs } from '../spaced-review.clock';
 
 export interface IOptimizerLogRow {
-  keypointId: string;
+  questionKey?: string | null;
   reviewedAt: Date;
   rating?: number | null;
   correct: boolean;
@@ -18,36 +18,38 @@ export interface ITrainingReview {
 export type ComputeWeights = (items: ITrainingReview[][]) => Promise<number[]>;
 
 /**
- * Log → mẫu huấn luyện fsrs-rs. Mỗi keypoint là một chuỗi ôn; mở đầu bằng
- * một lần "học" (Good, deltaT 0) vì keypoint chỉ vào lịch khi người học đã
- * qua nó. Mỗi lần ôn sinh một mẫu = tiền tố lịch sử kết thúc ở lần đó (cách
- * fsrs-rs mong đợi). deltaT tính theo ngày nguyên; lần ôn đầu coi là 1 ngày
- * (lịch Leitner hẹn lần đầu sau 1 ngày).
+ * Log → mẫu huấn luyện fsrs-rs. Mỗi câu hỏi là một chuỗi ôn. Câu vào lịch ở
+ * lần trả lời đầu tiên, và lần đó được ghi log như lần ôn đầu (Good/Again),
+ * nên chuỗi mở đầu bằng chính dòng log đầu tiên với deltaT 0 — không thêm lần
+ * "học" giả. Mỗi lần ôn sau đó có deltaT > 0 sinh một mẫu = tiền tố
+ * lịch sử kết thúc ở lần đó (cách fsrs-rs mong đợi). deltaT tính theo ngày
+ * nguyên. Dòng không có `questionKey` (log cũ theo keypoint) bị bỏ qua.
  */
 export const buildTrainingItems = (
   rows: IOptimizerLogRow[],
 ): ITrainingReview[][] => {
-  const byKeypoint = new Map<string, IOptimizerLogRow[]>();
+  const byQuestion = new Map<string, IOptimizerLogRow[]>();
   for (const row of rows) {
-    const list = byKeypoint.get(row.keypointId) ?? [];
+    if (!row.questionKey) continue;
+    const list = byQuestion.get(row.questionKey) ?? [];
     list.push(row);
-    byKeypoint.set(row.keypointId, list);
+    byQuestion.set(row.questionKey, list);
   }
 
   const items: ITrainingReview[][] = [];
-  for (const history of byKeypoint.values()) {
+  for (const history of byQuestion.values()) {
     history.sort((a, b) => +new Date(a.reviewedAt) - +new Date(b.reviewedAt));
-    const reviews: ITrainingReview[] = [{ rating: Rating.Good, deltaT: 0 }];
+    const reviews: ITrainingReview[] = [];
     let previous: Date | null = null;
     for (const row of history) {
       const at = new Date(row.reviewedAt);
       const deltaT = previous
         ? Math.max(0, Math.round((at.getTime() - previous.getTime()) / dayMs()))
-        : 1;
+        : 0;
       const rating = row.rating ?? (row.correct ? Rating.Good : Rating.Again);
       reviews.push({ rating, deltaT });
       previous = at;
-      if (deltaT > 0) items.push([...reviews]);
+      if (reviews.length > 1 && deltaT > 0) items.push([...reviews]);
     }
   }
 

@@ -42,23 +42,6 @@ export class OnboardingRepository extends AbstractRepository<Onboarding> {
     });
   }
 
-  async checkExitskey(key: string) {
-    const onboarding = await this.model.exists({ key });
-    return onboarding;
-  }
-
-  async findByFieldAndIds(field: string, ids: number[] = []) {
-    const numericIds = ids.map(id => Number(id));
-    const doc = await this.model.findOne().lean();
-
-    if (!doc) return [];
-
-    const fieldData = (doc as any)[field];
-    if (!Array.isArray(fieldData)) return [];
-
-    return fieldData.filter((item: any) => numericIds.includes(item.id));
-  }
-
   /**
    * Slice several fields out of the singleton onboarding-config document in a
    * SINGLE query. `findByFieldAndIds` re-fetches the entire (multi-KB,

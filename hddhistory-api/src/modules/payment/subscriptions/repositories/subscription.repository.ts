@@ -66,10 +66,6 @@ export class SubscriptionRepository extends AbstractRepository<Subscription> {
     });
   }
 
-  async findByAnchor(anchorId: string) {
-    return this.repository.findOne({ where: { anchorId } });
-  }
-
   async findActivePremiumForUser(userId: string) {
     const now = new Date();
 

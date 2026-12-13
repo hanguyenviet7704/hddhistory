@@ -7,7 +7,6 @@ import {
 
 import { IUserMeta } from '@base/database/mongodb/abstract.interface';
 import { RequestService } from '@base/service/request.service';
-import { KnowledgeGraphSnapshotService } from 'src/modules/knowledge-graph/knowledge-graph-snapshot.service';
 
 import {
   ListGeneratedQuestionsDto,
@@ -16,10 +15,10 @@ import {
 } from './dto/generated-question.dto';
 import { GeneratedQuestionStatus } from './enum/generated-question.enum';
 import { GeneratedQuestionPublishService } from './generated-question-publish.service';
+import { GeneratedQuestionGraph } from './generated-question.graph';
 import { GeneratedQuestionRepository } from './repository/generated-question.repository';
 import { ReviewTargetRepository } from './repository/review-target.repository';
 import { GeneratedQuestion } from './schema/generated-question.schema';
-import { validateQuestion } from './util/question-validator';
 
 /** Duyệt câu sinh tự động: xem, sửa, duyệt (đăng), từ chối. */
 @Injectable()
@@ -28,7 +27,7 @@ export class GeneratedQuestionService {
     private readonly questionRepository: GeneratedQuestionRepository,
     private readonly targetRepository: ReviewTargetRepository,
     private readonly publishService: GeneratedQuestionPublishService,
-    private readonly snapshotService: KnowledgeGraphSnapshotService,
+    private readonly graph: GeneratedQuestionGraph,
     private readonly requestService: RequestService,
   ) {}
 
@@ -69,8 +68,15 @@ export class GeneratedQuestionService {
       editedAt: new Date(),
     };
     try {
-      const snapshot = await this.snapshotService.get();
-      patch.validation = validateQuestion(next, next, snapshot);
+      patch.validation = await this.graph.validateDraft(
+        {
+          question: next.question,
+          options: next.options,
+          answer: next.answer,
+          explanation: next.explanation,
+        },
+        { facts: next.facts ?? [], entityIds: next.entityIds ?? [] },
+      );
     } catch {
       // Đồ thị tạm không đọc được: giữ kết quả kiểm tra cũ, không chặn việc sửa.
     }

@@ -10,7 +10,6 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import { GrsrParamsDto } from './grsr-params.dto';
 import { SpacedReviewScheduler } from '../schema/spaced-review-log.schema';
 
 export class TestClockDto {
@@ -35,8 +34,8 @@ export class UpdateSpacedReviewConfigDto {
   @ApiPropertyOptional({
     enum: SpacedReviewScheduler,
     description:
-      'Lịch ôn: leitner (bậc cố định 1/3/7/14/30 ngày), fsrs, hoặc grsr ' +
-      '(FSRS-6 + lan truyền trên đồ thị tri thức + phiên theo ngân sách)',
+      'Lịch ôn: leitner (bậc cố định 1/3/7/14/30 ngày) hoặc fsrs (FSRS-6, ' +
+      'mặc định)',
   })
   @IsOptional()
   @IsEnum(SpacedReviewScheduler)
@@ -59,15 +58,6 @@ export class UpdateSpacedReviewConfigDto {
   @Min(50)
   @Max(100000)
   minReviewsForOptimize?: number;
-
-  @ApiPropertyOptional({
-    type: GrsrParamsDto,
-    description: 'Tham số GRSR — chỉ trường gửi lên mới đổi',
-  })
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => GrsrParamsDto)
-  grsr?: GrsrParamsDto;
 
   @ApiPropertyOptional({
     type: TestClockDto,
