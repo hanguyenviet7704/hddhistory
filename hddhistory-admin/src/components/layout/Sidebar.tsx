@@ -22,6 +22,8 @@ import {
   CalendarDaysIcon,
   NoSymbolIcon,
   AcademicCapIcon,
+  PlayCircleIcon,
+  ShareIcon,
 } from "@heroicons/react/24/outline";
 import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
@@ -44,9 +46,11 @@ const menuGroups = [
       { name: "Keypoint", icon: StarIcon, path: "/keypoint" },
       { name: "Theory", icon: DocumentTextIcon, path: "/theory" },
       { name: "Exercise", icon: PencilSquareIcon, path: "/exercise" },
+      { name: "Video lịch sử", icon: PlayCircleIcon, path: "/history-videos" },
       // Ở Content chứ không ở Operations: việc chính của trang là đọc các câu
       // "chưa có tư liệu" để bổ sung đồ thị tri thức — tức là việc nội dung.
       { name: "Coach lịch sử", icon: AcademicCapIcon, path: "/coach" },
+      { name: "Đồ thị tri thức", icon: ShareIcon, path: "/knowledge-graph" },
     ],
   },
   {

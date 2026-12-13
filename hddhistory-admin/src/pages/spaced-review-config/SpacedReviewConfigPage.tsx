@@ -15,20 +15,17 @@ import {
   spacedReviewConfigService,
 } from "../../services/spacedReviewConfigService";
 import { useNotification } from "../../utils/hooks/useNotification";
-import GrsrParamsForm, { GRSR_DEFAULTS, validateGrsr } from "./GrsrParamsForm";
 
 const DEFAULTS: SpacedReviewConfig = {
-  scheduler: "leitner",
+  scheduler: "fsrs",
   optimizeEnabled: false,
   minReviewsForOptimize: 400,
-  grsr: GRSR_DEFAULTS,
   testClock: { enabled: false, daySeconds: 60 },
 };
 
 const SCHEDULER_HELP: Record<SpacedReviewConfig["scheduler"], string> = {
   leitner: "Bậc cố định 1 → 3 → 7 → 14 → 30 ngày; sai là về bậc đầu.",
-  fsrs: "Mô hình trí nhớ FSRS: hẹn ôn khi xác suất còn nhớ xuống 90%, khoảng cách tính riêng theo từng keypoint.",
-  grsr: "FSRS-6 + đồ thị tri thức: trả lời sai một keypoint thì các keypoint liên quan (qua thực thể lịch sử) bị giảm độ bền và hẹn ôn sớm hơn; phiên hôm nay chọn theo lợi ích trên mỗi giây, trong ngân sách T_max.",
+  fsrs: "FSRS-6 (mặc định): hẹn ôn khi xác suất còn nhớ xuống 90%, khoảng cách tính riêng theo từng câu đã làm. Phiên hôm nay lấy tối đa 10 câu đến hạn sớm nhất.",
 };
 
 const SpacedReviewConfigPage: React.FC = () => {
@@ -47,18 +44,10 @@ const SpacedReviewConfigPage: React.FC = () => {
       const res = await spacedReviewConfigService.get();
       const d = res?.data ?? {};
       setForm({
-        scheduler: d.scheduler ?? DEFAULTS.scheduler,
+        scheduler: d.scheduler === "leitner" ? "leitner" : "fsrs",
         optimizeEnabled: d.optimizeEnabled ?? DEFAULTS.optimizeEnabled,
         minReviewsForOptimize:
           d.minReviewsForOptimize ?? DEFAULTS.minReviewsForOptimize,
-        grsr: {
-          ...GRSR_DEFAULTS,
-          ...(d.grsr ?? {}),
-          classWeights: {
-            ...GRSR_DEFAULTS.classWeights,
-            ...(d.grsr?.classWeights ?? {}),
-          },
-        },
         testClock: {
           enabled: Boolean(d.testClock?.enabled),
           daySeconds: d.testClock?.daySeconds ?? DEFAULTS.testClock.daySeconds,
@@ -76,13 +65,10 @@ const SpacedReviewConfigPage: React.FC = () => {
     load();
   }, [load]);
 
-  const grsrErrors = validateGrsr(form.grsr);
   const daySeconds = form.testClock.daySeconds;
   const daySecondsInvalid =
     !Number.isInteger(daySeconds) || daySeconds < 10 || daySeconds > 86400;
-  const invalid =
-    Object.keys(grsrErrors).length > 0 ||
-    (form.testClock.enabled && daySecondsInvalid);
+  const invalid = form.testClock.enabled && daySecondsInvalid;
 
   const save = async () => {
     if (invalid) {
@@ -105,8 +91,8 @@ const SpacedReviewConfigPage: React.FC = () => {
       <header className="mb-5">
         <h1 className="text-xl font-semibold">Lịch ôn</h1>
         <p className="mt-1 max-w-2xl text-sm text-gray-500">
-          Cách tính ngày ôn lại cho "Ôn tập hôm nay". Màn ôn trong app không đổi;
-          chỉ khác lúc nào một keypoint đến hạn.
+          Mỗi câu trắc nghiệm người học đã làm có lịch ôn riêng; phiên hôm nay
+          lấy tối đa 10 câu đến hạn sớm nhất.
         </p>
       </header>
 
@@ -126,30 +112,18 @@ const SpacedReviewConfigPage: React.FC = () => {
           <ToggleButtonGroup
             exclusive
             size="small"
-            color="primary"
             value={form.scheduler}
-            onChange={(_, value) =>
-              value && setForm((p) => ({ ...p, scheduler: value }))
+            onChange={(_, scheduler) =>
+              scheduler && setForm((p) => ({ ...p, scheduler }))
             }
+            aria-label="Chọn lịch ôn"
           >
+            <ToggleButton value="fsrs">FSRS-6</ToggleButton>
             <ToggleButton value="leitner">Leitner</ToggleButton>
-            <ToggleButton value="fsrs">FSRS</ToggleButton>
-            <ToggleButton value="grsr">GRSR (đồ thị)</ToggleButton>
           </ToggleButtonGroup>
           <p className="mb-6 mt-2 text-xs text-gray-500">
             {SCHEDULER_HELP[form.scheduler]}
           </p>
-
-          {form.scheduler === "grsr" && (
-            <section className="mb-6 border-t pt-4">
-              <p className="mb-3 text-sm font-medium">Tham số GRSR</p>
-              <GrsrParamsForm
-                value={form.grsr}
-                errors={grsrErrors}
-                onChange={(grsr) => setForm((p) => ({ ...p, grsr }))}
-              />
-            </section>
-          )}
 
           <FormControlLabel
             control={
@@ -163,7 +137,7 @@ const SpacedReviewConfigPage: React.FC = () => {
             label="Tối ưu FSRS theo từng người"
           />
           <p className="mb-5 mt-1 text-xs text-gray-500">
-            Chạy mỗi đêm lúc 3 giờ. Có tác dụng khi lịch ôn là FSRS hoặc GRSR.
+            Chạy mỗi đêm lúc 3 giờ. Có tác dụng khi lịch ôn là FSRS-6.
           </p>
 
           <TextField
@@ -202,7 +176,7 @@ const SpacedReviewConfigPage: React.FC = () => {
             {testClockAllowed ? (
               <p className="mb-3 mt-1 rounded bg-amber-50 px-3 py-2 text-xs text-amber-800">
                 Chỉ để test. Khi bật, mọi khoảng "ngày" của lịch ôn (Leitner,
-                FSRS, GRSR) co lại còn số giây bên dưới cho mọi người học trên
+                FSRS-6) co lại còn số giây bên dưới cho mọi người học trên
                 server này. Tắt sau khi test xong.
               </p>
             ) : (

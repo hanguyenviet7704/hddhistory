@@ -27,6 +27,8 @@ import StreakConfigPage from "../pages/streak-config/StreakConfigPage";
 import SpacedReviewConfigPage from "../pages/spaced-review-config/SpacedReviewConfigPage";
 import GeneratedQuestionsPage from "../pages/generated-questions/GeneratedQuestionsPage";
 import CoachPage from "../pages/coach/CoachPage";
+import KnowledgeGraphPage from "../pages/knowledge-graph/KnowledgeGraphPage";
+import KnowledgeGraphExtractPage from "../pages/knowledge-graph/KnowledgeGraphExtractPage";
 import AdminAuditPage from "../pages/admin-audit/AdminAuditPage";
 import CommunityChatGuidePage from "../pages/community/CommunityChatGuidePage";
 import CommunityModerationPage from "../pages/community/CommunityModerationPage";
@@ -41,6 +43,7 @@ import DriveUploadPage from "../pages/drive-upload/DriveUploadPage";
 import CourseImportJobDetail from "../pages/imports/CourseImportJobDetail";
 import VoiceoverBatch from "../pages/voiceover/VoiceoverBatch";
 import StudyThemeList from "../pages/study-themes/StudyThemeList";
+import HistoryVideoList from "../pages/history-videos/HistoryVideoList";
 import NotificationsPage from "../pages/notifications/NotificationsPage";
 
 export default function AppRouter() {
@@ -73,10 +76,16 @@ export default function AppRouter() {
               />
 
               <Route path="study-themes" element={<StudyThemeList />} />
+              <Route path="history-videos" element={<HistoryVideoList />} />
               <Route path="streak-config" element={<StreakConfigPage />} />
               <Route path="spaced-review-config" element={<SpacedReviewConfigPage />} />
               <Route path="generated-questions" element={<GeneratedQuestionsPage />} />
               <Route path="coach" element={<CoachPage />} />
+              <Route path="knowledge-graph" element={<KnowledgeGraphPage />} />
+              <Route
+                path="knowledge-graph/extract"
+                element={<KnowledgeGraphExtractPage />}
+              />
               <Route path="admin-audit" element={<AdminAuditPage />} />
 
               <Route
