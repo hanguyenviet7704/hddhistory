@@ -1,0 +1,108 @@
+[
+ {
+  "request": {
+   "path": "/overview",
+   "query": {}
+  },
+  "status": 200,
+  "data": {
+   "periods": [
+    {
+     "name": "Dựng nước / Hồng Bàng",
+     "start": "~2879 TCN (truyền thuyết)",
+     "end": "258 TCN",
+     "id": "p01_hongbang",
+     "entityCount": 17
+    },
+    {
+     "start": "207 TCN",
+     "name": "Bắc thuộc",
+     "end": "938",
+     "id": "p02_bacthuoc",
+     "entityCount": 33
+    },
+    {
+     "name": "Ngô – Đinh – Tiền Lê",
+     "start": "939",
+     "end": "1009",
+     "id": "p03_ngo_dinh_tienle",
+     "entityCount": 24
+    },
+    {
+     "name": "Nhà Lý",
+     "start": "1009",
+     "end": "1225",
+     "id": "p04_ly",
+     "entityCount": 27
+    },
+    {
+     "name": "Nhà Trần",
+     "start": "1225",
+     "end": "1400",
+     "id": "p05_tran",
+     "entityCount": 25
+    },
+    {
+     "name": "Hồ – thuộc Minh – Lam Sơn",
+     "start": "1400",
+     "end": "1427",
+     "id": "p06_ho_thuocminh_lamson",
+     "entityCount": 27
+    },
+    {
+     "name": "Lê sơ",
+     "start": "1428",
+     "end": "1527",
+     "id": "p07_leso",
+     "entityCount": 17
+    },
+    {
+     "name": "Nam Bắc triều – Trịnh–Nguyễn phân tranh",
+     "start": "1527",
+     "end": "1789",
+     "id": "p08_trinhnguyen",
+     "entityCount": 30
+    },
+    {
+     "name": "Tây Sơn",
+     "start": "1771",
+     "end": "1802",
+     "id": "p09_tayson",
+     "entityCount": 17
+    },
+    {
+     "name": "Nhà Nguyễn (trước Pháp thuộc)",
+     "start": "1802",
+     "end": "1858",
+     "id": "p10_nguyen",
+     "entityCount": 24
+    },
+    {
+     "name": "Pháp thuộc",
+     "start": "1858",
+     "end": "1945",
+     "id": "p11_phapthuoc",
+     "entityCount": 57
+    },
+    {
+     "name": "Hiện đại",
+     "start": "1945",
+     "end": "nay",
+     "id": "p12_hiendai",
+     "entityCount": 52
+    }
+   ],
+   "totals": {
+    "entities": 350,
+    "relations": 852,
+    "claims": 14,
+    "byType": {
+     "figure": 130,
+     "organization": 72,
+     "place": 31,
+     "event": 117
+    }
+   }
+  }
+ }
+]
