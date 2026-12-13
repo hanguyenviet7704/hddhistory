@@ -287,19 +287,37 @@ export async function getCourseWarmUp(courseId: string): Promise<CourseWarmUp> {
   };
 }
 
-/** `GET /spaced-review/today` — phiên ôn ngắt quãng hôm nay. */
-export interface SpacedReviewKeypoint {
+/**
+ * `GET /spaced-review/today` — phiên ôn ngắt quãng hôm nay, theo TỪNG CÂU.
+ *
+ * Mỗi câu trắc nghiệm người học đã làm (bài học, luyện đề) có lịch FSRS riêng;
+ * phiên là tối đa 10 câu đến hạn sớm nhất. Keypoint chỉ để hiển thị/nhóm.
+ */
+export interface SpacedReviewQuestion {
+  /** Gửi lại nguyên văn trong `POST /spaced-review/answers`. */
+  questionKey: string;
+  source: 'lesson' | 'exam';
+  /** Rỗng với câu luyện đề. */
   keypointId: string;
   lessonId: string;
   courseId: string;
+  /** Chỉ câu luyện đề; rỗng với câu bài học. */
+  examPaperId: string;
+  /** Tên keypoint (câu bài học) hoặc tên đề (câu luyện đề). */
   title: MultiLang;
-  questions: Question[];
+  /** ISO, hoặc rỗng. */
+  dueAt: string;
+  /** Cùng dạng bài tập của bài học/Warm-up; câu luyện đề là `single_choice`. */
+  question: Question;
 }
 
 export interface SpacedReviewToday {
-  /** Tổng số keypoint đến hạn — có thể nhiều hơn số trong phiên. */
+  /** Tổng số câu đến hạn — có thể nhiều hơn số câu trong phiên. */
   dueCount: number;
-  keypoints: SpacedReviewKeypoint[];
+  /** Phiên hôm nay, hạn sớm nhất trước (tối đa 10 câu). */
+  questions: SpacedReviewQuestion[];
+  /** Ước lượng thời gian phiên (giây) của server. */
+  estimatedSeconds: number;
   /** Hạn ôn gần nhất khi hôm nay không còn gì (ISO), hoặc null. */
   nextDueAt: string | null;
 }
@@ -310,16 +328,21 @@ export async function getSpacedReviewToday(): Promise<SpacedReviewToday> {
   );
   return {
     dueCount: num(raw.dueCount),
-    keypoints: arr(raw.keypoints).map((item) => {
-      const keypoint = obj(item);
+    questions: arr(raw.questions).map((item) => {
+      const entry = obj(item);
       return {
-        keypointId: str(keypoint.keypointId),
-        lessonId: str(keypoint.lessonId),
-        courseId: str(keypoint.courseId),
-        title: ml(keypoint.title),
-        questions: toQuestions(keypoint.questions),
+        questionKey: str(entry.questionKey),
+        source: entry.source === 'exam' ? 'exam' : 'lesson',
+        keypointId: str(entry.keypointId),
+        lessonId: str(entry.lessonId),
+        courseId: str(entry.courseId),
+        examPaperId: str(entry.examPaperId),
+        title: ml(entry.title),
+        dueAt: str(entry.dueAt),
+        question: toQuestion(entry.question),
       };
     }),
+    estimatedSeconds: num(raw.estimatedSeconds),
     nextDueAt: str(raw.nextDueAt) || null,
   };
 }

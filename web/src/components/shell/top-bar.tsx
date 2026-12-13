@@ -16,6 +16,7 @@ const NAV = [
   { href: '/tra-cuu', label: 'Tra cứu', match: ['/thuc-the'] },
   { href: '/thu-vien', label: 'Thư viện', match: [] },
   { href: '/on-tap', label: 'Ôn tập', match: [] },
+  { href: '/luyen-de', label: 'Luyện đề', match: [] },
   { href: '/cong-dong', label: 'Cộng đồng', match: [] },
 ] as const;
 

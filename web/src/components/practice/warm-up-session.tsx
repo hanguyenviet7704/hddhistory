@@ -42,12 +42,15 @@ export function WarmUpSession({
   onComplete,
   onExit,
   exitLabel = 'Thoát',
+  onAnswered,
 }: {
   questions: Question[];
   onComplete: (results: WarmUpResult[]) => void;
   /** Thoát giữa chừng — nhận các câu đã làm. */
   onExit?: (results: WarmUpResult[]) => void;
   exitLabel?: string;
+  /** Mỗi câu vừa chấm (kèm `responseTimeMs`) — để báo lịch ôn. */
+  onAnswered?: (question: Question, result: WarmUpResult) => void;
 }) {
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<WarmUpResult[]>([]);
@@ -75,9 +78,11 @@ export function WarmUpSession({
         key={index}
         question={question}
         questionIndex={index}
-        onChecked={(result) =>
-          setResults((current) => [...current, { ...result, responseTimeMs: elapsed() }])
-        }
+        onChecked={(result) => {
+          const timed = { ...result, responseTimeMs: elapsed() };
+          setResults((current) => [...current, timed]);
+          onAnswered?.(question, timed);
+        }}
         onContinue={() => {
           if (index >= questions.length - 1) onComplete(results);
           else setIndex(index + 1);

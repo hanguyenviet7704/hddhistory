@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { buttonClass } from '@/components/ui-classes';
 import type { Question } from '@/lib/practice';
 
+import { reportPracticeAnswer } from './report-practice-answer';
 import { WarmUpSession } from './warm-up-session';
 
 export function CourseWarmUpFlow({
@@ -54,6 +55,7 @@ export function CourseWarmUpFlow({
       <WarmUpSession
         questions={questions}
         onComplete={() => setPhase('completion')}
+        onAnswered={reportPracticeAnswer}
         onExit={() => router.push(courseHref)}
       />
     );

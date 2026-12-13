@@ -9,6 +9,8 @@ import 'server-only';
 
 import { request, type PageBreak } from './api';
 import type { MultiLang } from './content';
+import { getSpacedReviewToday } from './practice';
+import { spacedSessionQuestions } from './practice-scoring';
 
 export type LearningItemType =
   'theory' | 'exercise' | 'roleplay' | 'video' | 'unknown';
@@ -250,11 +252,13 @@ function flattenTakeaway(item: LearningItem): MultiLang {
 // Lối vào ôn tập / khởi động trên trang chủ
 // ---------------------------------------------------------------------------
 
-/** Chỉ cần số phần đến hạn ôn — trang `/on-tap` tự nạp chi tiết. */
-export function getSpacedReviewDueCount(): Promise<number> {
-  return request<{ dueCount?: number }>('/api/v1/spaced-review/today', {
-    revalidate: 0,
-  }).then((data) => data?.dueCount ?? 0);
+/**
+ * Số câu của phiên ôn hôm nay mà trình làm bài vẽ được (tối đa 10) — đúng số
+ * trang `/on-tap` sẽ hỏi, như `SpacedReviewStateX.sessionQuestionCount`.
+ */
+export async function getSpacedReviewSessionCount(): Promise<number> {
+  const today = await getSpacedReviewToday();
+  return spacedSessionQuestions(today.questions).questions.length;
 }
 
 /**

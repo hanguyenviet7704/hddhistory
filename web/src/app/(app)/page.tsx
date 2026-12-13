@@ -24,7 +24,8 @@ import {
   type Quote,
 } from '@/lib/content';
 import { getEras, type Era } from '@/lib/eras';
-import { getDailyWarmUpCount, getSpacedReviewDueCount } from '@/lib/learning';
+import { getDailyWarmUpCount, getSpacedReviewSessionCount } from '@/lib/learning';
+import { spacedSessionMinutes } from '@/lib/practice-scoring';
 import { getStreak } from '@/lib/progress';
 import { getSurveyConfig } from '@/lib/actions/feedback';
 import { getSessionUser } from '@/lib/session';
@@ -64,7 +65,7 @@ export default async function HomePage() {
     getStreak().catch(() => null),
     getHomeBanner().catch(() => null),
     getHomePopup().catch(() => null),
-    getSpacedReviewDueCount().catch(() => null),
+    getSpacedReviewSessionCount().catch(() => null),
     getDailyWarmUpCount().catch(() => null),
     getSurveyConfig(),
     getChosenStudyTheme().catch(() => null),
@@ -175,10 +176,10 @@ export default async function HomePage() {
               title="Ôn tập hôm nay"
               subtitle={
                 reviewDue === null
-                  ? 'Ôn lại phần kiến thức sắp quên'
+                  ? 'Ôn lại những câu bạn sắp quên'
                   : reviewDue > 0
-                    ? `${reviewDue} phần kiến thức sắp quên · khoảng 3 phút`
-                    : 'Chưa có phần nào đến hạn ôn'
+                    ? `${reviewDue} câu cần ôn lại · khoảng ${spacedSessionMinutes(reviewDue)} phút`
+                    : 'Chưa có câu nào đến hạn ôn'
               }
               badge={reviewDue && reviewDue > 0 ? reviewDue : undefined}
               muted={reviewDue === 0}

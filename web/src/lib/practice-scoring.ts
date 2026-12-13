@@ -1063,46 +1063,53 @@ export function spacedCorrectCount(results: readonly WarmUpResult[]): number {
   return results.filter((result) => result.type !== 'incorrect').length;
 }
 
+/** Thời gian ước lượng mỗi câu ôn — khớp ngân sách phiên của server (~18 s). */
+const SPACED_SECONDS_PER_QUESTION = 18;
+
 /**
- * Kết quả theo keypoint để gửi `POST /spaced-review/answers`: chỉ keypoint đã
- * trả lời HẾT các câu của nó trong phiên; một câu sai là cả keypoint chưa nhớ.
+ * Phiên ôn vẽ được: giữ thứ tự server (hạn sớm nhất trước), bỏ câu thiếu
+ * `questionKey` hoặc trình làm bài không vẽ được — như
+ * `SpacedReviewCubit.refresh`. `questionKeys[i]` là khoá của `questions[i]`.
  */
-export function spacedAnsweredKeypointResults(
+export function spacedSessionQuestions(
+  items: readonly { questionKey: string; question: Question }[],
+): { questions: Question[]; questionKeys: string[] } {
+  const questions: Question[] = [];
+  const questionKeys: string[] = [];
+  for (const item of items) {
+    if (!item.questionKey || !isUsableWarmUpQuestion(item.question)) continue;
+    questions.push(item.question);
+    questionKeys.push(item.questionKey);
+  }
+  return { questions, questionKeys };
+}
+
+/** "khoảng N phút" của phiên ôn — không dưới 1 phút khi có câu. */
+export function spacedSessionMinutes(questionCount: number): number {
+  return questionCount <= 0
+    ? 0
+    : Math.ceil((questionCount * SPACED_SECONDS_PER_QUESTION) / 60);
+}
+
+/**
+ * Kết quả theo TỪNG CÂU để gửi `POST /spaced-review/answers`: mỗi câu đã trả
+ * lời là một lần ôn riêng, nên thoát giữa chừng vẫn ghi được phần đã làm; câu
+ * chưa làm vẫn đến hạn. Câu trung lập tính là nhớ (`SpacedReviewStateX`).
+ */
+export function spacedAnsweredResults(
   results: readonly WarmUpResult[],
-  questionKeypointIds: readonly string[],
-): { keypointId: string; correct: boolean; responseTimeMs?: number }[] {
-  const answered = new Map<string, number>();
-  const wrong = new Set<string>();
-  const timeSum = new Map<string, number>();
-  const timeCount = new Map<string, number>();
-  for (let i = 0; i < results.length && i < questionKeypointIds.length; i++) {
-    const keypointId = questionKeypointIds[i];
-    answered.set(keypointId, (answered.get(keypointId) ?? 0) + 1);
-    if (results[i].type === 'incorrect') wrong.add(keypointId);
+  questionKeys: readonly string[],
+): { questionKey: string; correct: boolean; responseTimeMs?: number }[] {
+  const out: { questionKey: string; correct: boolean; responseTimeMs?: number }[] = [];
+  for (let i = 0; i < results.length && i < questionKeys.length; i++) {
     const ms = results[i].responseTimeMs;
-    if (typeof ms === 'number' && Number.isFinite(ms) && ms >= 0) {
-      timeSum.set(keypointId, (timeSum.get(keypointId) ?? 0) + ms);
-      timeCount.set(keypointId, (timeCount.get(keypointId) ?? 0) + 1);
-    }
-  }
-  const total = new Map<string, number>();
-  for (const keypointId of questionKeypointIds) {
-    total.set(keypointId, (total.get(keypointId) ?? 0) + 1);
-  }
-  const out: { keypointId: string; correct: boolean; responseTimeMs?: number }[] = [];
-  for (const [keypointId, count] of answered) {
-    if (count >= (total.get(keypointId) ?? 0)) {
-      const timed = timeCount.get(keypointId) ?? 0;
-      // API nhận thời gian TRUNG BÌNH mỗi câu của keypoint.
-      const responseTimeMs = timed
-        ? Math.round((timeSum.get(keypointId) ?? 0) / timed)
-        : undefined;
-      out.push({
-        keypointId,
-        correct: !wrong.has(keypointId),
-        ...(responseTimeMs !== undefined ? { responseTimeMs } : {}),
-      });
-    }
+    out.push({
+      questionKey: questionKeys[i],
+      correct: results[i].type !== 'incorrect',
+      ...(typeof ms === 'number' && Number.isFinite(ms) && ms >= 0
+        ? { responseTimeMs: Math.round(ms) }
+        : {}),
+    });
   }
   return out;
 }

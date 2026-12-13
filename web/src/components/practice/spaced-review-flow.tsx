@@ -2,8 +2,8 @@
 
 /**
  * Ôn tập ngắt quãng — `SpacedReviewCubit` + hai trang câu hỏi/hoàn thành của
- * app. Kết quả gửi theo KEYPOINT (không theo câu), chỉ những keypoint đã làm
- * hết câu; thoát giữa chừng cũng gửi phần đã làm xong như `closeFlow`.
+ * app. Kết quả gửi theo TỪNG CÂU (`questionKey`, đúng/sai, thời gian trả
+ * lời); thoát giữa chừng cũng gửi các câu đã làm như `closeFlow`.
  */
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -13,8 +13,9 @@ import { buttonClass } from '@/components/ui-classes';
 import { submitSpacedReview } from '@/lib/actions/practice';
 import type { Question } from '@/lib/practice';
 import {
-  spacedAnsweredKeypointResults,
+  spacedAnsweredResults,
   spacedCorrectCount,
+  spacedSessionMinutes,
   type WarmUpResult,
 } from '@/lib/practice-scoring';
 
@@ -22,21 +23,20 @@ import { WarmUpSession } from './warm-up-session';
 
 export function SpacedReviewFlow({
   questions,
-  questionKeypointIds,
+  questionKeys,
 }: {
   questions: Question[];
-  /** Keypoint của từng câu, cùng thứ tự với `questions`. */
-  questionKeypointIds: string[];
+  /** `questionKey` của từng câu, cùng thứ tự với `questions`. */
+  questionKeys: string[];
 }) {
   const router = useRouter();
   const [phase, setPhase] = useState<'ready' | 'question' | 'completion'>('ready');
   const [results, setResults] = useState<WarmUpResult[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const keypointCount = new Set(questionKeypointIds).size;
 
   function submit(answered: WarmUpResult[], then?: () => void) {
-    const payload = spacedAnsweredKeypointResults(answered, questionKeypointIds);
+    const payload = spacedAnsweredResults(answered, questionKeys);
     startTransition(async () => {
       const result = payload.length ? await submitSpacedReview(payload) : null;
       if (result && !result.ok) {
@@ -52,7 +52,7 @@ export function SpacedReviewFlow({
       <div className="rounded-xl border border-hairline bg-surface p-5">
         <p className="text-lg font-bold text-brand-900">Ôn tập hôm nay</p>
         <p className="mt-1 text-sm text-ink-muted">
-          {keypointCount} phần kiến thức sắp quên · khoảng 3 phút
+          {questions.length} câu cần ôn lại · khoảng {spacedSessionMinutes(questions.length)} phút
         </p>
         <button
           type="button"
@@ -94,7 +94,7 @@ export function SpacedReviewFlow({
         Đúng {spacedCorrectCount(results)}/{results.length} câu
       </p>
       <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-        Phần bạn đã nhớ sẽ được hỏi lại thưa dần. Phần chưa nhớ sẽ quay lại vào ngày mai.
+        Câu bạn trả lời đúng sẽ được hỏi lại thưa dần. Câu còn sai sẽ quay lại vào ngày mai.
       </p>
       {pending ? <p className="mt-3 text-xs text-ink-faint">Đang lưu kết quả…</p> : null}
       {error ? (

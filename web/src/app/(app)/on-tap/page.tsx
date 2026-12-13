@@ -1,11 +1,7 @@
 import { SpacedReviewFlow } from "@/components/practice/spaced-review-flow";
 import { Notice } from "@/components/section";
-import {
-  getSpacedReviewToday,
-  type Question,
-  type SpacedReviewToday,
-} from "@/lib/practice";
-import { filterUsableWarmUpQuestions } from "@/lib/practice-scoring";
+import { getSpacedReviewToday, type SpacedReviewToday } from "@/lib/practice";
+import { spacedSessionQuestions } from "@/lib/practice-scoring";
 import { PAGE } from "@/components/ui-classes";
 import { PageHeader } from "@/components/page-header";
 
@@ -29,16 +25,11 @@ export default async function SpacedReviewPage() {
     today = null;
   }
 
-  // Như `SpacedReviewCubit.refresh`: trải phẳng câu của mọi keypoint, nhớ
-  // keypoint của từng câu để gửi kết quả theo keypoint.
-  const questions: Question[] = [];
-  const keypointIds: string[] = [];
-  for (const keypoint of today?.keypoints ?? []) {
-    for (const question of filterUsableWarmUpQuestions(keypoint.questions)) {
-      questions.push(question);
-      keypointIds.push(keypoint.keypointId);
-    }
-  }
+  // Như `SpacedReviewCubit.refresh`: giữ thứ tự hạn sớm nhất, bỏ câu không vẽ
+  // được, nhớ `questionKey` của từng câu để gửi kết quả theo câu.
+  const { questions, questionKeys } = spacedSessionQuestions(
+    today?.questions ?? [],
+  );
 
   const nextDue = today?.nextDueAt ? formatDue(today.nextDueAt) : "";
 
@@ -47,7 +38,7 @@ export default async function SpacedReviewPage() {
       <PageHeader
         eyebrow="Ôn tập ngắt quãng"
         title="Ôn tập"
-        description="Củng cố bài học trước khi quên — mỗi phần được hỏi lại thưa dần khi bạn đã nhớ."
+        description="Củng cố bài học trước khi quên — mỗi câu bạn đã làm được hỏi lại thưa dần khi bạn đã nhớ."
       />
       <div className="mt-6 max-w-3xl">
         {today === null ? (
@@ -57,12 +48,12 @@ export default async function SpacedReviewPage() {
             Hôm nay không có gì cần ôn.
             {nextDue
               ? ` Lần ôn tiếp theo: ${nextDue}.`
-              : " Học thêm bài để có phần ôn tập."}
+              : " Làm bài tập trong bài học hoặc luyện đề để có câu ôn tập."}
           </Notice>
         ) : (
           <SpacedReviewFlow
             questions={questions}
-            questionKeypointIds={keypointIds}
+            questionKeys={questionKeys}
           />
         )}
       </div>
