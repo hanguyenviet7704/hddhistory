@@ -48,8 +48,6 @@ enum PaymentPlatform {
 }
 
 extension IapProductModelExtension on IapProductModel {
-  bool get isSale => id.contains('monthly');
-
   String period(BuildContext context) {
     return switch (id) {
       String _ when id.contains('monthly') => context.l10n.monetization.pricePerMonth,

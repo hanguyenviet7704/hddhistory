@@ -139,19 +139,4 @@ class CompositeTrackingService extends BaseTrackingService {
 
     super.setTrackingEnabled(isEnabled);
   }
-
-  /// Add a new tracking service to the composite
-  void addTrackingService(BaseTrackingService service) {
-    _services.add(service);
-
-    // Initialize the new service if tracking is enabled
-    if (isEnabled) {
-      service.initialize();
-    }
-  }
-
-  /// Remove a tracking service from the composite
-  void removeTrackingService(BaseTrackingService service) {
-    _services.remove(service);
-  }
 }

@@ -55,15 +55,6 @@ enum CategoryOnboardingIntroduce {
     whatILearnFades => AppAsset.icons.app.icBook.path,
     nothingFeelsNew => AppAsset.icons.app.icWorldMap.path,
   };
-
-  String get imageDisable => switch (this) {
-    myFeelingsFeelLoud => AppAsset.icons.app.icHeartDisable.path,
-    myThoughtsCircle => AppAsset.icons.app.icCompassDisable.path,
-    imBusyAllDay => AppAsset.icons.app.icDirectHitDisable.path,
-    iTalkToMany => AppAsset.icons.app.icSpeechBallonDisable.path,
-    whatILearnFades => AppAsset.icons.app.icBookDisable.path,
-    nothingFeelsNew => AppAsset.icons.app.icWorldMapDisable.path,
-  };
 }
 
 extension CategoryEntityExtension on CategoryEntity {
@@ -73,8 +64,6 @@ extension CategoryEntityExtension on CategoryEntity {
 }
 
 extension CategoryListExtension on List<CategoryEntity> {
-  CategoryEntity? categoryFromIndex(int index) => elementAtOrNull(index);
-
   CategoryEntity resolveCategoryByCourseId(String courseId, {CategoryEntity? fallback}) {
     if (courseId.isEmpty) return fallback ?? const CategoryEntity();
     return firstWhere(

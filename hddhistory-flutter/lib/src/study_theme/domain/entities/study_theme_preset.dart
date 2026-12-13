@@ -82,13 +82,6 @@ extension StudyThemePresetX on StudyThemePreset {
   /// the design's `cb-custom` toggle).
   bool get isCustom => mode != StudyThemeMode.defaultMode;
 
-  /// True for CATALOGUE presets (default / colour / image / live) — they persist
-  /// across a restart as a tiny id pointer, re-resolved from the catalogue on
-  /// next launch. The user UPLOAD (id `upload`) is excluded here only because it
-  /// can't be pointed at by id; it still survives a restart via its own stored
-  /// file copy + overlay (see the cubit's `toJson`/`fromJson`).
-  bool get isPersistable => id != 'upload';
-
   /// A "live" preset animates (looping video) and optionally plays audio.
   bool get isLive => mode == StudyThemeMode.video;
 

@@ -228,11 +228,6 @@ extension UserLessonEntityX on UserLessonEntity {
   int get cardCount =>
       keypoints.fold(0, (total, keypoint) => total + keypoint.sections.length);
 
-  /// Whether the headphone control should appear at all.
-  bool get canListen =>
-      audioStatus == UserLessonAudioStatusEntity.ready &&
-      (audio?.isPlayable ?? false);
-
   /// Narration is still being made. The roadmap shows a quiet "Đang lồng tiếng…"
   /// line rather than a silent keypoint that looks finished.
   ///

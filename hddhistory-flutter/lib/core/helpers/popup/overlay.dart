@@ -4,10 +4,6 @@ mixin DOverlay {
   static OverlayEntry? _entry;
   // static Timer? _timer;
 
-  static void displayOverlay() {
-    // WidgetsBinding.instance.addPostFrameCallback((_) => showOverlay());
-  }
-
   static void insertOverlay(BuildContext context) {
     final overlay = Overlay.of(context);
     overlay.insert(_entry!);
@@ -31,8 +27,6 @@ mixin DOverlay {
 mixin OverlayStateMixin<T extends StatefulWidget> on State<T> {
   OverlayEntry? _overlayEntry;
 
-  bool get isOverlayShown => _overlayEntry != null;
-
   @override
   void dispose() {
     removeOverlay();
@@ -49,27 +43,4 @@ mixin OverlayStateMixin<T extends StatefulWidget> on State<T> {
     _overlayEntry?.remove();
     _overlayEntry = null;
   }
-
-  void toggleOverlay(Widget child) => isOverlayShown ? removeOverlay() : _insertOverlay(child);
-
-  void _insertOverlay(Widget child) {
-    _overlayEntry = OverlayEntry(
-      builder: (_) => _dismissibleOverlay(child),
-    );
-    Overlay.of(context).insert(_overlayEntry!);
-  }
-
-  Widget _dismissibleOverlay(Widget child) => Stack(
-        children: [
-          Positioned.fill(
-            child: ColoredBox(
-              color: Colors.black.op(0.5),
-              child: GestureDetector(
-                onTap: removeOverlay,
-              ),
-            ),
-          ),
-          child,
-        ],
-      );
 }

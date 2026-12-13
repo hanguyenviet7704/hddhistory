@@ -4,30 +4,34 @@ part of '../../spaced_review.dart';
 abstract class SpacedReviewTodayEntity with _$SpacedReviewTodayEntity {
   const factory SpacedReviewTodayEntity({
     @Default(0) int dueCount,
-    @Default([]) List<SpacedReviewKeypointEntity> keypoints,
+    @Default([]) List<SpacedReviewQuestionEntity> questions,
+    @Default(0) int estimatedSeconds,
     DateTime? nextDueAt,
   }) = _SpacedReviewTodayEntity;
 }
 
 @freezed
-abstract class SpacedReviewKeypointEntity with _$SpacedReviewKeypointEntity {
-  const factory SpacedReviewKeypointEntity({
+abstract class SpacedReviewQuestionEntity with _$SpacedReviewQuestionEntity {
+  const factory SpacedReviewQuestionEntity({
+    @Default('') String questionKey,
+    /// `lesson` or `exam`.
+    @Default('') String source,
     @Default('') String keypointId,
     @Default('') String lessonId,
     @Default('') String courseId,
+    @Default('') String examPaperId,
     @Default(BaseMultiLanguage()) BaseMultiLanguage title,
-    @Default([]) List<QuestionEntity> questions,
-  }) = _SpacedReviewKeypointEntity;
+    @Default(QuestionEntity()) QuestionEntity question,
+  }) = _SpacedReviewQuestionEntity;
 }
 
-/// One keypoint's outcome for the session: correct only if every question of
-/// that keypoint was answered correctly.
+/// One question's outcome in the session. Every answered question is a review
+/// on its own; [responseTimeMs] lets the server tell Easy/Good/Hard apart.
 @freezed
 abstract class SpacedReviewResultEntity with _$SpacedReviewResultEntity {
   const factory SpacedReviewResultEntity({
-    required String keypointId,
+    required String questionKey,
     required bool correct,
-    /// Mean answer time per question of this keypoint (ms); null when unmeasured.
     int? responseTimeMs,
   }) = _SpacedReviewResultEntity;
 }

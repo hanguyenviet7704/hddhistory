@@ -21,7 +21,6 @@ part 'presentation/cubits/setting/setting_state.dart';
 //* Presentation Layer - Pages
 part 'presentation/pages/setting_page.dart';
 //* Presentation Layer - Widgets
-part 'presentation/widgets/setting/setting_preminum_card.dart';
 part 'presentation/widgets/setting/setting_section_card.dart';
 //* Parts for generated files
 part 'setting.freezed.dart';

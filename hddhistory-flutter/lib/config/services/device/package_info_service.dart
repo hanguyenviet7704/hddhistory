@@ -7,7 +7,6 @@ abstract interface class IPackageInfoService {
   String get packageName;
   String get version;
   String get buildNumber;
-  String get fullVersion;
   bool isVersionLowerThan(String targetVersion);
   Map<String, dynamic> toMap();
 }
@@ -53,9 +52,6 @@ class PackageInfoService implements IPackageInfoService {
 
   /// Build number
   String get buildNumber => _packageInfo?.buildNumber ?? '0';
-
-  /// Get full version string (version+buildNumber)
-  String get fullVersion => '$version+$buildNumber';
 
   /// Check if app version is lower than specified version
   bool isVersionLowerThan(String targetVersion) {

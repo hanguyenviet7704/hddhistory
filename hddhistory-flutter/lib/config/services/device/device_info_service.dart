@@ -4,8 +4,6 @@ abstract interface class IDeviceInfoService {
   Future<String> get deviceToken;
   Future<String> get deviceName;
   Future<void> getAllDeviceInfo();
-  Future<int?> getAndroidSdkVersion();
-  Future<bool> isAndroid13OrHigher();
   Future<BaseDeviceInfo?> get deviceInfo;
 }
 
@@ -35,7 +33,6 @@ class DeviceInfoService implements IDeviceInfoService {
     }
   }
 
-  DeviceInfoPlugin get deviceInfoPlugin => _deviceInfoPlugin;
   bool get _isAndroid => _isAndroidOverride ?? Platform.isAndroid;
 
   /// Initialize the device info service
@@ -50,24 +47,6 @@ class DeviceInfoService implements IDeviceInfoService {
     // per-install UUID is ready before the first auth/anonymous call.
     final deviceId = await _getOrCreateDeviceToken();
     LogDev.one('deviceId: $deviceId');
-  }
-
-  /// Returns the Android SDK version as an integer.
-  /// For non-Android devices, it returns null.
-  @override
-  Future<int?> getAndroidSdkVersion() async {
-    if (_isAndroid) {
-      final androidInfo = await _deviceInfoPlugin.androidInfo;
-      return androidInfo.version.sdkInt;
-    }
-    return null;
-  }
-
-  /// Checks if the device is running Android 13 or higher
-  @override
-  Future<bool> isAndroid13OrHigher() async {
-    final sdkVersion = await getAndroidSdkVersion();
-    return sdkVersion != null && sdkVersion > 32;
   }
 
   @override

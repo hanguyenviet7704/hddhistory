@@ -102,6 +102,11 @@ class PageCubit extends Cubit<PageState> {
         // branch is re-entered.
         setCurrentRouteName(RouteNamed.community);
         break;
+      case 6:
+        // Luyện đề THPT: claim the name so the Coach bubble and the resume chip
+        // follow the tab the reader is actually on.
+        setCurrentRouteName(RouteNamed.exam);
+        break;
     }
 
     _routeNavigationShell(index, navigationShell);
@@ -121,7 +126,7 @@ class PageCubit extends Cubit<PageState> {
   }
 
   int? _normalizeTabIndex(int index) {
-    if (index < 0 || index > 5) return null;
+    if (index < 0 || index > 6) return null;
     return index;
   }
 
@@ -137,6 +142,11 @@ class PageCubit extends Cubit<PageState> {
         return 3;
       case RouteNamed.community:
         return 5;
+      // The exam branch: root list plus its take/result children.
+      case RouteNamed.exam:
+      case RouteNamed.examTake:
+      case RouteNamed.examResult:
+        return 6;
       // Every route that lives in the Library branch resolves to it, not just
       // its root: My Creations and the generated-lesson roadmap are entered by
       // a cross-branch `.go()` from the lesson flow, and that go fires no

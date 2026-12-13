@@ -1,5 +1,6 @@
 export 'common/common.dart';
 export 'daily_warm_up/daily_warm_up.dart';
+export 'exam/exam.dart';
 export 'knowledge_graph/knowledge_graph.dart';
 export 'learning_import/learning_import.dart';
 export 'achievenment/achievenment.dart';

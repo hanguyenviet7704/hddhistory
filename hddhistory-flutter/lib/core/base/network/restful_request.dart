@@ -65,57 +65,6 @@ mixin RestfulRequestHandlerMixin {
     );
   }
 
-  /// Enhanced API call with caching and fallback support
-  ///
-  /// [apiCall] - The API function to execute
-  /// [onSuccess] - Optional callback after successful API call (for caching)
-  /// [onError] - Optional fallback function when API fails (for cache retrieval)
-  /// [enableIsolate] - Run API call in isolate
-  /// [enableErrorMessages] - Show error messages to user
-  TaskEither<AppException, T> executeApiCall<T>({
-    required Future<T> Function() apiCall,
-    Future<void> Function(T data)? onSuccess,
-    Future<T?> Function()? onError,
-    bool enableIsolate = false,
-    bool enableErrorMessages = true,
-  }) {
-    return TaskEither.tryCatch(
-      () async {
-        try {
-          T response;
-          if (enableIsolate) {
-            response = await Isolate.run(apiCall);
-          } else {
-            response = await apiCall();
-          }
-
-          // Execute success callback (e.g., caching)
-          if (onSuccess != null) {
-            await onSuccess(response);
-          }
-
-          return response;
-        } catch (e) {
-          // Try fallback (e.g., cache retrieval)
-          if (onError != null) {
-            final fallbackData = await onError();
-            if (fallbackData != null) {
-              return fallbackData;
-            }
-          }
-          rethrow;
-        }
-      },
-      (error, stackTrace) {
-        if (enableErrorMessages) _showErrorMessage(error, stackTrace);
-        if (error is DioException) {
-          return AppException.fromDioException(error);
-        }
-        return AppException.unexpected(error.toString());
-      },
-    );
-  }
-
   /// API call with automatic BaseResponse handling, caching and fallback
   ///
   /// [apiCall] - The API function returning `BaseResponse<T>`

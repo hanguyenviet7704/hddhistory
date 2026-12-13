@@ -78,6 +78,20 @@ class QuizCardAnswer {
       .where(isPlayableQuestion)
       .toList();
 
+  /// The keypoint's quiz in the lesson flow (user decision, 2026-12-08): the
+  /// choice questions of its `type: exercise` items that can be graded right or
+  /// wrong — at least two options and one marked correct. Opinion questions
+  /// (no correct option) and the other types stay out, so every card the flow
+  /// asks also feeds the review schedule. Empty → the flow is unchanged.
+  static List<QuestionEntity> lessonQuizQuestionsOf(LessonState lessonState) => practiceQuestionsOf(lessonState).where((question) {
+    final options = switch (question.typedPayload) {
+      QuestionSingleChoicePayloadEntity(:final options) => options,
+      QuestionMultipleChoicePayloadEntity(:final options) => options,
+      _ => const <QuestionChoiceOptionEntity>[],
+    };
+    return options.length >= 2 && options.any((option) => option.isCorrect);
+  }).toList();
+
   List<QuestionChoiceOptionEntity> get choiceOptions => switch (question.typedPayload) {
     QuestionSingleChoicePayloadEntity(:final options) => options,
     QuestionMultipleChoicePayloadEntity(:final options) => options,

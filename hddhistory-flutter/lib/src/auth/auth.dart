@@ -55,7 +55,6 @@ part 'presentation/pages/forgot_pass/setup_pass_page.dart';
 //? Login
 part 'presentation/pages/login/login_page.dart';
 //? No Auth
-part 'presentation/pages/no_auth/no_auth_page.dart';
 //? OTP
 part 'presentation/pages/otp/otp_page.dart';
 //? Register
@@ -63,11 +62,8 @@ part 'presentation/pages/register/register_page.dart';
 //? Widgets
 part 'presentation/widgets/items/animate_switch.dart';
 part 'presentation/widgets/items/apple_login_button.dart';
-part 'presentation/widgets/items/close_button.dart';
 part 'presentation/widgets/items/google_login_button.dart';
 part 'presentation/widgets/items/guest_login_button.dart';
-part 'presentation/widgets/items/menu_option.dart';
-part 'presentation/widgets/items/nodata.dart';
 part 'presentation/widgets/items/social_login_button.dart';
 //? Layouts
 part 'presentation/widgets/layouts/auth_layout.dart';

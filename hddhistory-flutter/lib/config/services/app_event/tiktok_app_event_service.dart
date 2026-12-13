@@ -29,11 +29,6 @@ class TikTokService implements IAppEventService {
     return true;
   }
 
-  @override
-  Future<void> logAppInstall() async {
-    await logEvent('app_install');
-  }
-
   /// Track custom event
   @override
   Future<void> logEvent(String eventName, {Map<String, dynamic>? parameters}) async {
@@ -45,23 +40,5 @@ class TikTokService implements IAppEventService {
     } on PlatformException catch (e) {
       LogDev.error('Failed to track TikTok event: ${e.message}');
     }
-  }
-
-  /// Track registration event
-  Future<void> trackRegistration({Map<String, dynamic>? parameters}) async {
-    return logEvent('Registration', parameters: parameters);
-  }
-
-  /// Track purchase event
-  Future<void> trackPurchase(double value, String currency, {String? contentType, String? contentId}) async {
-    return logEvent(
-      'Purchase',
-      parameters: {
-        'value': value,
-        'currency': currency,
-        'content_type': contentType,
-        'content_id': contentId,
-      },
-    );
   }
 }

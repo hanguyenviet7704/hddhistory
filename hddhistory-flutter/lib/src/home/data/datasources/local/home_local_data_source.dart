@@ -26,9 +26,6 @@ abstract class HomeLocalDataSource {
   /// Used for caching individual items from GET, POST, PUT responses.
   Future<void> cacheCategory(CategoryModel model);
 
-  /// Delete cached category
-  Future<void> deleteCachedCategory(String id);
-
   /// Clear all cached data
   Future<void> clearCache();
 }
@@ -91,21 +88,6 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
         key: cacheKey,
         value: model.toJson(),
       );
-    } catch (e) {
-      // Handle error silently or log
-    }
-  }
-
-  @override
-  Future<void> deleteCachedCategory(String id) async {
-    try {
-      final cacheKey = '${_cacheKey}_$id';
-      await _localStoreService.remove(key: cacheKey);
-
-      // Also remove from cached list if exists
-      final cachedList = await getCachedCategories();
-      final updatedList = cachedList.where((item) => item.id != id).toList();
-      await cacheCategories(updatedList);
     } catch (e) {
       // Handle error silently or log
     }

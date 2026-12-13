@@ -79,6 +79,7 @@ void main() {
         GetDailyWarmUpUseCase(FakeDailyWarmUpRepository(TaskEither.right(dailyWarmUpTestEntity()))),
         localDataSource,
         GetCourseUseCase(FakeCourseRepository()),
+        RecordPracticeAnswersUseCase(FakeSpacedReviewRepository()),
       );
       addTearDown(cubit.close);
 

@@ -16,8 +16,6 @@ abstract class StreakPopupConfigEntity with _$StreakPopupConfigEntity {
 }
 
 extension StreakPopupConfigEntityX on StreakPopupConfigEntity {
-  Duration get triggerAfter => Duration(seconds: triggerAfterSeconds);
-
   /// Zero means "stay until tapped", so callers must not schedule a timer.
   Duration? get autoHideAfter =>
       autoHideSeconds <= 0 ? null : Duration(seconds: autoHideSeconds);

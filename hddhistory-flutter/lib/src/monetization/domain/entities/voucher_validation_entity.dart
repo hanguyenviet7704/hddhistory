@@ -29,9 +29,4 @@ extension VoucherValidationEntityX on VoucherValidationEntity {
   /// A code is only usable if the server said so AND it actually swaps at
   /// least one SKU — otherwise applying it would change nothing.
   bool get isUsable => valid && products.isNotEmpty;
-
-  /// base SKU → discounted SKU, for rewriting the paywall's product list.
-  Map<String, String> get swapMap => {
-    for (final item in products) item.baseProductId: item.targetProductId,
-  };
 }

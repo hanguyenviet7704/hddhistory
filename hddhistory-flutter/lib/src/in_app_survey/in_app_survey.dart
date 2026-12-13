@@ -48,7 +48,6 @@ part 'presentation/pages/in_app_survey_page.dart';
 part 'presentation/widgets/in_app_survey_widget_helpers.dart';
 part 'presentation/widgets/in_app_survey_html_title.dart';
 part 'presentation/widgets/in_app_survey_html_title_helpers.dart';
-part 'presentation/widgets/in_app_survey_entry_pill.dart';
 part 'presentation/widgets/in_app_survey_modal_shell.dart';
 part 'presentation/widgets/in_app_survey_rating_step.dart';
 part 'presentation/widgets/in_app_survey_closed_question_step.dart';

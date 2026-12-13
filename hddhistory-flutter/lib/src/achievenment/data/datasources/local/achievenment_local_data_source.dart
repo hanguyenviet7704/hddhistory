@@ -26,9 +26,6 @@ abstract class AchievenmentLocalDataSource {
   /// Used for caching individual items from GET, POST, PUT responses.
   Future<void> cacheAchievenmentResponse(AchievenmentResponseModel model);
 
-  /// Delete cached achievenment_response
-  Future<void> deleteCachedAchievenmentResponse(String id);
-
   /// Clear all cached data
   Future<void> clearCache();
 }
@@ -91,21 +88,6 @@ class AchievenmentLocalDataSourceImpl implements AchievenmentLocalDataSource {
         key: cacheKey,
         value: model.toJson(),
       );
-    } catch (e) {
-      // Handle error silently or log
-    }
-  }
-
-  @override
-  Future<void> deleteCachedAchievenmentResponse(String id) async {
-    try {
-      final cacheKey = '${_cacheKey}_$id';
-      await _localStoreService.remove(key: cacheKey);
-
-      // Also remove from cached list if exists
-      final cachedList = await getCachedAchievenmentResponses();
-      final updatedList = cachedList.where((item) => item.categoryId != id).toList();
-      await cacheAchievenmentResponses(updatedList);
     } catch (e) {
       // Handle error silently or log
     }

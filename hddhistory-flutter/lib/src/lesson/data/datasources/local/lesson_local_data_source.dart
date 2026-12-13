@@ -26,9 +26,6 @@ abstract class LessonLocalDataSource {
   /// Used for caching individual items from GET, POST, PUT responses.
   Future<void> cacheLearningItem(LearningItemModel model);
 
-  /// Delete cached learning_item
-  Future<void> deleteCachedLearningItem(String id);
-
   /// Clear all cached data
   Future<void> clearCache();
 }
@@ -89,21 +86,6 @@ class ExerciseLocalDataSourceImpl implements LessonLocalDataSource {
         key: cacheKey,
         value: model.toJson(),
       );
-    } catch (e) {
-      // Handle error silently or log
-    }
-  }
-
-  @override
-  Future<void> deleteCachedLearningItem(String id) async {
-    try {
-      final cacheKey = '${_cacheKey}_$id';
-      await _localStoreService.remove(key: cacheKey);
-
-      // Also remove from cached list if exists
-      final cachedList = await getCachedLearningItems();
-      final updatedList = cachedList.where((item) => item.id != id).toList();
-      await cacheLearningItems(updatedList);
     } catch (e) {
       // Handle error silently or log
     }

@@ -217,7 +217,7 @@ class _SettingPageState extends State<SettingPage> with WidgetsBindingObserver {
                           );
                         },
                       ),
-                      if (kPaymentsEnabled && user.iapSubscriptions.isNotEmpty) ...[
+                      if (user.iapSubscriptions.isNotEmpty) ...[
                         SettingOptionTile(
                           iconAsset: AppAsset.svg.app.icCreditCard,
                           title: context.l10n.setting.settingRowUpgradePremium,
@@ -227,7 +227,7 @@ class _SettingPageState extends State<SettingPage> with WidgetsBindingObserver {
                           },
                         ),
                       ],
-                      if (kPaymentsEnabled && user.iapSubscriptions.isEmpty) ...[
+                      if (user.iapSubscriptions.isEmpty) ...[
                         BlocBuilder<IapCubit, IapState>(
                           buildWhen: (previous, current) => previous.status != current.status,
                           builder: (context, iapState) {

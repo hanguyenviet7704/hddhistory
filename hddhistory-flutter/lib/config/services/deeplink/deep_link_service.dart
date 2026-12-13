@@ -12,8 +12,5 @@ class DeepLinkService implements IDeepLinkService {
   Future<Uri?> getInitialLink() => _appLinks.getInitialLink();
 
   @override
-  Future<Uri?> getLatestLink() => _appLinks.getLatestLink();
-
-  @override
   void dispose() => uriStream.drain();
 }

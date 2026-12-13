@@ -20,10 +20,6 @@ extension OutputPracticeConversationEntityX on OutputPracticeConversationEntity 
 
   bool get isActive => status == OutputPracticeConversationStatus.active;
 
-  bool get isSelectOptionPending => status == OutputPracticeConversationStatus.selectOptionPending;
-
-  bool get isSummaryDecisionPending => status == OutputPracticeConversationStatus.summaryDecisionPending;
-
   bool get isConversationLimitInMonth => status == OutputPracticeConversationStatus.conversationLimitInMonth;
 
   bool get isFinished => status == OutputPracticeConversationStatus.finished;

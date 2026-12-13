@@ -38,7 +38,6 @@ part 'presentation/pages/achievements_full_page.dart';
 part 'presentation/pages/profile_info_page.dart';
 part 'presentation/pages/profile_page.dart';
 //* Presentation Layer - Widgets
-part 'presentation/widgets/profile/profile_delete_button.dart';
 part 'presentation/widgets/profile/profile_delete_dialog.dart';
 part 'presentation/widgets/profile/profile_field.dart';
 part 'presentation/widgets/profile/profile_header.dart';
@@ -46,7 +45,6 @@ part 'presentation/widgets/user_achievement/user_achievement_bottom_sheet.dart';
 part 'presentation/widgets/user_achievement/user_achievement_card.dart';
 part 'presentation/widgets/user_achievement/user_achievement_course_item.dart';
 part 'presentation/widgets/user_achievement/user_achievement_detail_card.dart';
-part 'presentation/widgets/user_achievement/user_achievement_list.dart';
 part 'presentation/widgets/user_achievement/user_achievement_progress_bar.dart';
 //* Parts for generated files
 part 'profile.freezed.dart';

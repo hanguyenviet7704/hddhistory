@@ -2,21 +2,25 @@ part of '../../spaced_review.dart';
 
 enum SpacedReviewStatus { initial, loading, ready, question, result, completion, failure }
 
+/// Rough time per question, matching the server's session budget (~18 s).
+const int _spacedReviewSecondsPerQuestion = 18;
+
 @freezed
 abstract class SpacedReviewState with _$SpacedReviewState {
   const factory SpacedReviewState({
     @Default(SpacedReviewStatus.initial) SpacedReviewStatus status,
     @Default(0) int dueCount,
-    @Default([]) List<SpacedReviewKeypointEntity> keypoints,
+    @Default([]) List<SpacedReviewQuestionEntity> questions,
     DateTime? nextDueAt,
-    // The session's questions flattened in play order, and — index for index —
-    // the keypoint each one belongs to, so a result can be credited back.
+    // The session's renderable questions in play order, and — index for
+    // index — the schedule key each one is credited back to.
     @Default([]) List<QuestionEntity> usableQuestions,
-    @Default([]) List<String> questionKeypointIds,
+    @Default([]) List<String> questionKeys,
     @Default(0) int currentQuestionIndex,
     @Default([]) List<DailyWarmUpAnswerResultEntity> results,
-    // Time from question shown to check (ms), index for index with [results].
+    // Index for index with [results]: ms from the question appearing to Check.
     @Default([]) List<int> responseTimesMs,
+    DateTime? questionShownAt,
     DailyWarmUpAnswerResultEntity? latestResult,
     @Default(-1) int selectedAnswerIndex,
     @Default({}) Set<int> selectedAnswersIndices,
@@ -33,9 +37,11 @@ extension SpacedReviewStateX on SpacedReviewState {
   /// Home card gate: something is due AND at least one question can render.
   bool get hasReviewAvailable => usableQuestions.isNotEmpty;
 
-  /// Keypoints that actually made it into the session (some may have had no
-  /// renderable question and were dropped).
-  int get sessionKeypointCount => questionKeypointIds.toSet().length;
+  /// Questions in today's session (the server caps it at 10).
+  int get sessionQuestionCount => usableQuestions.length;
+
+  /// "khoảng N phút" on the Home card — never less than one minute.
+  int get sessionMinutes => sessionQuestionCount == 0 ? 0 : (sessionQuestionCount * _spacedReviewSecondsPerQuestion / 60).ceil();
 
   bool get isInSession => status == SpacedReviewStatus.question || status == SpacedReviewStatus.result;
 
@@ -65,41 +71,17 @@ extension SpacedReviewStateX on SpacedReviewState {
     };
   }
 
-  /// Per-keypoint outcome of the questions answered so far. A keypoint is only
-  /// reported once EVERY one of its questions has an answer — quitting halfway
-  /// through a keypoint leaves its schedule untouched rather than grading it on
-  /// half the evidence.
-  List<SpacedReviewResultEntity> get answeredKeypointResults {
-    final answered = <String, int>{};
-    final wrong = <String>{};
-    final timeSum = <String, int>{};
-    final timeCount = <String, int>{};
-    for (var i = 0; i < results.length && i < questionKeypointIds.length; i++) {
-      final keypointId = questionKeypointIds[i];
-      answered[keypointId] = (answered[keypointId] ?? 0) + 1;
-      if (results[i].type == DailyWarmUpAnswerResultType.incorrect) wrong.add(keypointId);
-      if (i < responseTimesMs.length) {
-        timeSum[keypointId] = (timeSum[keypointId] ?? 0) + responseTimesMs[i];
-        timeCount[keypointId] = (timeCount[keypointId] ?? 0) + 1;
-      }
-    }
-
-    final total = <String, int>{};
-    for (final keypointId in questionKeypointIds) {
-      total[keypointId] = (total[keypointId] ?? 0) + 1;
-    }
-
-    return [
-      for (final entry in answered.entries)
-        if (entry.value >= (total[entry.key] ?? 0))
-          SpacedReviewResultEntity(
-            keypointId: entry.key,
-            correct: !wrong.contains(entry.key),
-            // The API takes the MEAN time per question of the keypoint.
-            responseTimeMs: (timeCount[entry.key] ?? 0) > 0 ? (timeSum[entry.key]! / timeCount[entry.key]!).round() : null,
-          ),
-    ];
-  }
+  /// One result per question answered so far. Each answered question is its
+  /// own review, so quitting halfway still credits everything answered;
+  /// unanswered questions stay due.
+  List<SpacedReviewResultEntity> get answeredResults => [
+    for (var i = 0; i < results.length && i < questionKeys.length; i++)
+      SpacedReviewResultEntity(
+        questionKey: questionKeys[i],
+        correct: results[i].type != DailyWarmUpAnswerResultType.incorrect,
+        responseTimeMs: i < responseTimesMs.length ? responseTimesMs[i] : null,
+      ),
+  ];
 
   /// Projects the session into a [DailyWarmUpState] so the daily-warm-up
   /// player widgets (progress dots, answer bodies, result sheet) are reused

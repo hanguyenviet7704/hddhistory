@@ -7,9 +7,6 @@ class OutputPracticeSocketRepository implements IOutputPracticeSocketRepository 
   final OutputPracticeSocketDataSource _dataSource;
 
   @override
-  bool get isConnected => _dataSource.isConnected;
-
-  @override
   Stream<Map<String, dynamic>> onJoinedRoom() => _dataSource.onJoinedRoom();
 
   @override

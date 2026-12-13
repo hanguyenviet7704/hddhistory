@@ -51,7 +51,6 @@ part 'presentation/cubits/progress/progress_cubit_completed_level_content_reques
 part 'presentation/cubits/progress/progress_cubit.dart';
 part 'presentation/cubits/progress/progress_state.dart';
 //* Presentation Layer - Pages
-part 'presentation/pages/progress_page.dart';
 //* Presentation Layer - Widgets
 
 //* Parts for generated files

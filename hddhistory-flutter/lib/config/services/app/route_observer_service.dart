@@ -57,15 +57,6 @@ class BaseRouterObserver extends NavigatorObserver {
   /// pop can restore what whichever observer saw the push.
   static final List<String> _pagesUnderOverlays = [];
 
-  /// Clears the shared overlay stack.
-  ///
-  /// Exists because the stack is `static`: no test constructs a real
-  /// [BaseRouterObserver] today, but the first one that does would inherit
-  /// whatever a previous test left behind, and debugging that from a failing
-  /// expectation is miserable.
-  @visibleForTesting
-  static void resetOverlayStackForTest() => _pagesUnderOverlays.clear();
-
   /// The page name to restore when this overlay closes.
   ///
   /// Prefers the tracked pointer: for an overlay on the ROOT navigator
@@ -138,16 +129,6 @@ class BaseRouterObserver extends NavigatorObserver {
     onReplaceRoute(newRoute, oldRoute);
   }
 
-  @override
-  void didStartUserGesture(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    _log('didStartUserGesture', route, previousRoute);
-  }
-
-  @override
-  void didStopUserGesture() {
-    LogDev.one('$observerName didStopUserGesture');
-  }
-
   void _log(String action, Route<dynamic>? route, Route<dynamic>? previousRoute, {bool isReplace = false}) {
     final previousText = isReplace ? 'oldRoute' : 'previousRoute';
     LogDev.one('$observerName $action: ${route?.str}, $previousText= ${previousRoute?.str}');
@@ -160,10 +141,6 @@ class BaseRouterObserver extends NavigatorObserver {
 
   void onPopRoute(Route<dynamic>? route) {
     _pageCubit.removeNavigationHistory(route?.settings.name ?? '');
-  }
-
-  void onClearRoute() {
-    _pageCubit.clearNavigationHistory();
   }
 
   void onPushRoute(Route<dynamic> route) {
@@ -245,6 +222,14 @@ class LibraryRouterObserver extends BaseRouterObserver {
   LibraryRouterObserver(
     PageCubit pageCubit,
   ) : super('LibraryRouterObserver', pageCubit);
+}
+
+@LazySingleton(as: NavigatorObserver)
+@Named(DIKey.examRouterObserver)
+class ExamRouterObserver extends BaseRouterObserver {
+  ExamRouterObserver(
+    PageCubit pageCubit,
+  ) : super('ExamRouterObserver', pageCubit);
 }
 
 @LazySingleton(as: NavigatorObserver)

@@ -69,7 +69,6 @@ part 'presentation/widgets/paywall/paywall_gift_popup.dart';
 part 'presentation/widgets/paywall/gift_popup_host.dart';
 part 'presentation/widgets/paywall/win_back_host.dart';
 part 'presentation/widgets/paywall/paywall_gift_sheet.dart';
-part 'presentation/widgets/paywall/paywall_highlight_package_info.dart';
 part 'presentation/widgets/paywall/paywall_inline_plans.dart';
 part 'presentation/widgets/paywall/paywall_legal_links.dart';
 part 'presentation/widgets/paywall/paywall_logic_sale_strip.dart';

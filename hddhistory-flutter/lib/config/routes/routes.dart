@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 
 //* Import all dependencies here
-import '../../core/constants/constants.dart';
 import '../../core/utils/utils.dart';
 import '../../src/src.dart';
 import '../di/di.dart';
@@ -32,6 +31,7 @@ part 'data/routes_shell_course_roleplay_data.dart';
 part 'data/routes_shell_home_data.dart';
 part 'data/routes_shell_setting_data.dart';
 part 'data/routes_shell_library_data.dart';
+part 'data/routes_shell_exam_data.dart';
 part 'data/routes_shell_knowledge_graph_data.dart';
 part 'data/routes_shell_community_data.dart';
 part 'routes.g.dart';

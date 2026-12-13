@@ -60,66 +60,6 @@ class FacebookAppEventsService implements IAppEventService {
     }
   }
 
-  // Core events
-  @override
-  Future<void> logAppInstall() async {
-    try {
-      await _facebookAppEvents.logEvent(
-        name: 'fb_mobile_install',
-      );
-    } catch (e) {
-      LogDev.error('Error logging app install: $e');
-    }
-  }
-
-  Future<void> logActivateApp() async {
-    try {
-      // Direct SDK call without wrapper method
-      await _facebookAppEvents.logEvent(
-        name: 'fb_mobile_activate_app',
-      );
-    } catch (e) {
-      LogDev.error('Error logging activate app: $e');
-    }
-  }
-
-  // Commerce events
-  Future<void> logAddToCart({
-    required String id,
-    required String type,
-    required String name,
-    required double price,
-    int quantity = 1,
-    String? currency,
-  }) async {
-    try {
-      await _facebookAppEvents.logAddToCart(
-        id: id,
-        type: type,
-        currency: currency ?? 'USD',
-        price: price,
-      );
-    } catch (e) {
-      LogDev.error('Error logging add to cart: $e');
-    }
-  }
-
-  Future<void> logPurchase({
-    required double amount,
-    String? currency,
-    Map<String, dynamic>? parameters,
-  }) async {
-    try {
-      await _facebookAppEvents.logPurchase(
-        amount: amount,
-        currency: currency ?? 'USD',
-        parameters: parameters,
-      );
-    } catch (e) {
-      LogDev.error('Error logging purchase: $e');
-    }
-  }
-
   // Custom events
   @override
   Future<void> logEvent(
@@ -133,37 +73,6 @@ class FacebookAppEventsService implements IAppEventService {
       );
     } catch (e) {
       LogDev.error('Error logging custom event: $e');
-    }
-  }
-
-  // User data
-  Future<void> setUserData({
-    String? email,
-    String? firstName,
-    String? lastName,
-    String? phone,
-    String? dateOfBirth,
-    String? gender,
-    String? city,
-    String? state,
-    String? zip,
-    String? country,
-  }) async {
-    try {
-      await _facebookAppEvents.setUserData(
-        email: email,
-        firstName: firstName,
-        lastName: lastName,
-        phone: phone,
-        dateOfBirth: dateOfBirth,
-        gender: gender,
-        city: city,
-        state: state,
-        zip: zip,
-        country: country,
-      );
-    } catch (e) {
-      LogDev.error('Error setting user data: $e');
     }
   }
 }

@@ -235,7 +235,7 @@ class _UploadBar extends StatelessWidget {
                   ],
                 ),
               ),
-              if (kPaymentsEnabled) const Positioned.fill(child: _CornerRibbon(premium: true)),
+              const Positioned.fill(child: _CornerRibbon(premium: true)),
             ],
           ),
         ),
@@ -521,7 +521,7 @@ class _PresetTile extends StatelessWidget {
             // "PRO" (gold) for premium presets that open the paywall on tap,
             // "FREE" (brand) otherwise. Clipped to the tile's rounded corner by
             // the parent's antiAlias clip.
-            if (kPaymentsEnabled) Positioned.fill(child: _CornerRibbon(premium: preset.isPremium)),
+            Positioned.fill(child: _CornerRibbon(premium: preset.isPremium)),
             // Live (video) presets get a centred play badge over the poster so
             // they read as motion, not a static photo (design item 5).
             if (preset.mode == StudyThemeMode.video)

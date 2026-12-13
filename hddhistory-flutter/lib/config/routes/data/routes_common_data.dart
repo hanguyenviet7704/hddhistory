@@ -37,22 +37,6 @@ class SplashRoute extends GoRouteData with $SplashRoute {
 class PaywallRoute extends BaseTransitionRouteData with $PaywallRoute {
   const PaywallRoute();
 
-  // Payments are off: every way into this screen is a no-op (see kPaymentsEnabled).
-  @override
-  String? redirect(BuildContext context, GoRouterState state) => kPaymentsEnabled ? null : RoutePath.home;
-
-  @override
-  void go(BuildContext context) => kPaymentsEnabled ? super.go(context) : null;
-
-  @override
-  Future<T?> push<T>(BuildContext context) async => kPaymentsEnabled ? super.push<T>(context) : null;
-
-  @override
-  void pushReplacement(BuildContext context) => kPaymentsEnabled ? super.pushReplacement(context) : null;
-
-  @override
-  void replace(BuildContext context) => kPaymentsEnabled ? super.replace(context) : null;
-
   @override
   Widget buildPageWidget(BuildContext context, GoRouterState state) => MultiBlocProvider(
     providers: [

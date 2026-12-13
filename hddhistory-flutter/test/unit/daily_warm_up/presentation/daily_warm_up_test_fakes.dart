@@ -42,6 +42,11 @@ class FakeDailyWarmUpLocalDataSource implements DailyWarmUpLocalDataSource {
 
 class FakeCourseRepository implements ICourseRepository {
   @override
+  TaskEither<AppException, List<ExploreSectionEntity>> getExploreSections() {
+    throw UnimplementedError();
+  }
+
+  @override
   TaskEither<AppException, BasePageBreak<CourseEntity>> getAllCourses(PageBreakRequest<CourseFilterRequest> request) {
     throw UnimplementedError();
   }
@@ -109,3 +114,20 @@ DailyWarmUpEntity dailyWarmUpTestEntity() {
 }
 
 BaseMultiLanguage dailyWarmUpTestText(String value) => BaseMultiLanguage(en: value, vi: value, zh: value);
+
+/// Records what a practice screen reported to the review schedule.
+class FakeSpacedReviewRepository implements ISpacedReviewRepository {
+  final List<SpacedReviewResultEntity> practiceAnswers = [];
+
+  @override
+  TaskEither<AppException, SpacedReviewTodayEntity> getToday() => TaskEither.right(const SpacedReviewTodayEntity());
+
+  @override
+  TaskEither<AppException, Unit> submitAnswers(List<SpacedReviewResultEntity> results) => TaskEither.right(unit);
+
+  @override
+  TaskEither<AppException, Unit> recordPracticeAnswers(List<SpacedReviewResultEntity> results) {
+    practiceAnswers.addAll(results);
+    return TaskEither.right(unit);
+  }
+}

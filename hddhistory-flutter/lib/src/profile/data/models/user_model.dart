@@ -46,32 +46,6 @@ enum UserRole {
   unknown,
 }
 
-extension UserStatusExtension on UserAccountStatus {
-  String toJsonValue() {
-    switch (this) {
-      case UserAccountStatus.active:
-        return 'ACTIVE';
-      case UserAccountStatus.inActive:
-        return 'IN_ACTIVE';
-      case UserAccountStatus.unknown:
-        return 'UNKNOWN';
-    }
-  }
-}
-
-extension UserRoleExtension on UserRole {
-  String toJsonValue() {
-    switch (this) {
-      case UserRole.admin:
-        return 'ADMIN';
-      case UserRole.user:
-        return 'USER';
-      case UserRole.unknown:
-        return 'UNKNOWN';
-    }
-  }
-}
-
 extension UserModelExtension on UserModel {
   UserEntity toEntity() => UserEntity(
     id: id,

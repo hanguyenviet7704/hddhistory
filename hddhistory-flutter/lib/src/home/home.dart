@@ -49,15 +49,11 @@ part 'presentation/helpers/home_tracking.dart';
 part 'presentation/mixins/home_in_app_survey_mixin.dart';
 part 'presentation/mixins/home_daily_warm_up_mixin.dart';
 //* Presentation Layer - Custom Widgets
-part 'presentation/widgets/course_card.dart';
 part 'presentation/widgets/got_ideas_banner.dart';
 part 'presentation/widgets/home_banner_card.dart';
 part 'presentation/widgets/home_promo_popup_host.dart';
-part 'presentation/widgets/home_header.dart';
 part 'presentation/widgets/home_hero.dart';
 part 'presentation/widgets/home_premium_chip.dart';
 part 'presentation/widgets/home_progress_sections.dart';
 part 'presentation/widgets/home_widget_debug_payload_builder.dart';
-part 'presentation/widgets/section_header.dart';
-part 'presentation/widgets/category_card.dart';
 part 'presentation/widgets/update_header.dart';

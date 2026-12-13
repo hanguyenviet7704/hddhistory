@@ -29,5 +29,5 @@ abstract class UserEntity with _$UserEntity {
 }
 
 extension UserEntityExtension on UserEntity {
-  bool get isPremium => !kPaymentsEnabled || iapSubscriptions.isNotEmpty;
+  bool get isPremium => iapSubscriptions.isNotEmpty;
 }

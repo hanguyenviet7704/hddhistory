@@ -1,6 +1,5 @@
 part of '../services.dart';
 
-
 class AppEventService {
   late final IAppEventService _facebookAppEventsService;
   late final IAppEventService _tikTokService;
@@ -38,39 +37,8 @@ class AppEventService {
     return facebookResult || tikTokResult;
   }
 
-  Future<void> logAppInstall() async {
-    await _facebookAppEventsService.logAppInstall();
-    await _tikTokService.logAppInstall();
-  }
-
   Future<void> trackEvent(String eventName, {Map<String, dynamic>? parameters}) async {
     await _facebookAppEventsService.logEvent(eventName, parameters: parameters);
     await _tikTokService.logEvent(eventName, parameters: parameters);
-  }
-
-  Future<void> trackRegistration({Map<String, dynamic>? parameters}) async {
-    await _facebookAppEventsService.logEvent('Registration', parameters: parameters);
-    await _tikTokService.logEvent('Registration', parameters: parameters);
-  }
-
-  Future<void> trackPurchase(double value, String currency, {String? contentType, String? contentId}) async {
-    await _facebookAppEventsService.logEvent(
-      'Purchase',
-      parameters: {
-        'value': value,
-        'currency': currency,
-        'content_type': contentType,
-        'content_id': contentId,
-      },
-    );
-    await _tikTokService.logEvent(
-      'Purchase',
-      parameters: {
-        'value': value,
-        'currency': currency,
-        'content_type': contentType,
-        'content_id': contentId,
-      },
-    );
   }
 }

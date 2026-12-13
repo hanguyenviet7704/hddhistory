@@ -2,15 +2,12 @@ library;
 
 //* Import all default dart libraries here
 import 'dart:async';
-import 'dart:convert';
 import 'dart:developer';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -36,6 +33,5 @@ part 'extension/object.dart';
 part 'log/logger.dart';
 part 'navigation/navigator.dart';
 part 'popup/message.dart';
-part 'popup/noti_message.dart';
 part 'popup/overlay.dart';
 part 'provider/app_providers.dart';

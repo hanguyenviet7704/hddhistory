@@ -91,6 +91,13 @@ mixin RoutePath {
   static const String savedCourses = 'saved';
   static const String savedCards = 'saved-cards';
 
+  //* Exam - Luyện đề THPT môn Lịch sử (danh sách đề, làm bài, kết quả)
+  // Nhánh riêng (tab thứ năm của thanh điều hướng dưới): danh sách đề là gốc
+  // nhánh, làm bài và kết quả là route con nên đều nằm trong navigator của nhánh.
+  static const String exam = '/exam';
+  static const String examTake = 'take/:paperId';
+  static const String examResult = 'result/:attemptId';
+
   //* Library - Đồ thị tri thức lịch sử (tra cứu thực thể + hồ sơ thực thể)
   // Nằm trong nhánh /library vì lối vào là một thẻ trên tab Thư viện: một
   // đường dẫn được push từ nhánh khác sẽ hiện trong navigator của nhánh đó,
@@ -228,6 +235,11 @@ mixin RouteNamed {
   static const String libraryHistory = 'Library History';
   static const String savedCourses = 'Saved Courses';
   static const String savedCards = 'Saved Cards';
+
+  //* Exam practice
+  static const String exam = 'Exam';
+  static const String examTake = 'Exam Take';
+  static const String examResult = 'Exam Result';
 
   //* Library - Knowledge graph
   static const String knowledgeGraph = 'Knowledge Graph';

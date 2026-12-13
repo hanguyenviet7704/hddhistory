@@ -40,20 +40,11 @@ extension KeypointEntityExtension on KeypointEntity {
   /// sync) in that case.
   List<String> get resolvedAudioSegments => audio?.resolvedSegments ?? const [];
 
-  bool get hasCardAudio => resolvedAudioSegments.any((clip) => clip.isNotEmpty);
-
   /// Merged whole-keypoint narration for the active locale — null until the
   /// backend has merged this keypoint; callers then use the per-card path.
   MergedKeypointAudioEntity? get resolvedMergedAudio => audio?.resolvedMerged;
 
-  ProcessEnum get progressFromAverageScore {
-    if (averageScore >= 0) return ProcessEnum.done;
-    return progess;
-  }
-
   bool get isCompleted => progess == ProcessEnum.done;
-
-  bool get isCompletedFromAverageScore => progressFromAverageScore == ProcessEnum.done;
 
   StrengthLevel get strengthLevel {
     final hasProgressData = isUseRoleplayModule || isUseProgressData;

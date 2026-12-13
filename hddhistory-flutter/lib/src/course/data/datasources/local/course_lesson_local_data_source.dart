@@ -5,7 +5,6 @@ abstract class CourseLessonLocalDataSource {
   Future<void> cacheLessons(List<LessonModel> models);
   Future<LessonModel?> getCachedCourseLesson(String id);
   Future<void> cacheCourseLesson(LessonModel model);
-  Future<void> deleteCachedLesson(String id);
   Future<void> clearCache();
 }
 
@@ -65,20 +64,6 @@ class CourseLessonLocalDataSourceImpl implements CourseLessonLocalDataSource {
         key: cacheKey,
         value: model.toJson(),
       );
-    } catch (e) {
-      //
-    }
-  }
-
-  @override
-  Future<void> deleteCachedLesson(String id) async {
-    try {
-      final cacheKey = '${_cacheKey}_$id';
-      await _localStoreService.remove(key: cacheKey);
-
-      final cachedList = await getCachedCourseLessons();
-      final updatedList = cachedList.where((item) => item.id != id).toList();
-      await cacheLessons(updatedList);
     } catch (e) {
       //
     }

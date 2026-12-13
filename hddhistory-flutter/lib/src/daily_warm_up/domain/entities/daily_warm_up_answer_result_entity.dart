@@ -28,3 +28,11 @@ abstract class DailyWarmUpAnswerResultEntity with _$DailyWarmUpAnswerResultEntit
     @Default([]) List<int> correctOptionIds,
   }) = _DailyWarmUpAnswerResultEntity;
 }
+
+/// Right/wrong for the review schedule; null when the answer has no verdict
+/// (an opinion question without a correct option, an unsupported type).
+bool? dailyWarmUpVerdict(DailyWarmUpAnswerResultEntity result) => switch (result.type) {
+  DailyWarmUpAnswerResultType.correct => true,
+  DailyWarmUpAnswerResultType.incorrect => false,
+  _ => null,
+};

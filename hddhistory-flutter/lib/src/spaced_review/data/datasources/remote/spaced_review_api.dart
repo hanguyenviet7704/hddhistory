@@ -11,4 +11,7 @@ abstract class SpacedReviewApi {
 
   @POST(AppEndpoint.spacedReviewAnswers)
   Future<void> submitAnswers(@Body() Map<String, dynamic> body);
+
+  @POST(AppEndpoint.spacedReviewPracticeAnswers)
+  Future<void> recordPracticeAnswers(@Body() Map<String, dynamic> body);
 }

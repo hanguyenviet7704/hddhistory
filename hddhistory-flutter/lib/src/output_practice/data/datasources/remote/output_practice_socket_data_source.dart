@@ -11,7 +11,6 @@ class OutputPracticeSocketDataSource {
 
   io.Socket? _socket;
 
-  bool get isConnected => _socket?.connected ?? false;
   io.Socket? get socket => _socket;
 
   Stream<Map<String, dynamic>> onRawEvent(SocketServerEvent event) => _eventControllers[event]!.stream;

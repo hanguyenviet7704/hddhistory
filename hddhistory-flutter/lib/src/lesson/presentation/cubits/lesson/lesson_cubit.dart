@@ -60,11 +60,11 @@ class LessonCubit extends Cubit<LessonState> with CubitUseCaseHandlerMixin<Lesso
     }
   }
 
-  /// First index at or after [from] whose item still belongs to the keypoint
-  /// flow: theory, video and — again since 2026-11-29 (reverses the 2026-07-30
-  /// cut) — exercise items, so the keypoint's exercise follows its theory and
-  /// its result decides `passed` ([resolveKeypointPassed]). Roleplay items are
-  /// still passed over. Returns `items.length` when nothing remains.
+  /// First index at or after [from] whose item still belongs to the reading
+  /// flow. Exercise and roleplay items are passed over entirely — the exercise
+  /// flow was cut from the keypoint screen (PO decision, 2026-07-30): a keypoint
+  /// is read theory card by theory card, sequentially, and completes from
+  /// reading alone. Returns `items.length` when nothing readable remains.
   int _nextReadableIndex(int from) {
     final items = state.pageData.items;
     // The takeaway summary is read on the recap flip card, not as its own
@@ -75,7 +75,7 @@ class LessonCubit extends Cubit<LessonState> with CubitUseCaseHandlerMixin<Lesso
     while (index < items.length) {
       final item = items[index];
       final isReadableTheory = item.type == LearningItemType.theory && !takeaway.hiddenItemIndexes.contains(index);
-      if (isReadableTheory || item.type == LearningItemType.video || item.type == LearningItemType.exercise) return index;
+      if (isReadableTheory || item.type == LearningItemType.video) return index;
       index++;
     }
     return index;
@@ -142,17 +142,10 @@ class LessonCubit extends Cubit<LessonState> with CubitUseCaseHandlerMixin<Lesso
       return;
     }
 
-    final keypointId = state.currentLearningItem.keypointId;
     UpdateUserProgressKeypointData keypointData = UpdateUserProgressKeypointData(
-      keypointId: keypointId,
+      keypointId: state.currentLearningItem.keypointId,
       averageScore: 0.0,
-      // Only a passed exercise (or a keypoint with none) schedules review, and
-      // a failed retry never downgrades an earlier pass.
-      passed: resolveSubmittedPassed(
-        keypointId: keypointId,
-        attemptPassed: resolveKeypointPassed(state.pageData.items),
-        previousResults: _progressCubit.state.currentLessonResult.keypointsResult,
-      ),
+      passed: true,
       reviews: '',
     );
 

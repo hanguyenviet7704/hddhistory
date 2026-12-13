@@ -16,6 +16,5 @@ abstract class UserFeedbackEntity with _$UserFeedbackEntity {
 extension UserFeedbackEntityExtension on UserFeedbackEntity {
   bool get userHasRoleplayFeedbackComplete => roleplayComplete.courseId.isNotEmpty;
   bool get userHasRoleplayFeedbackIncomplete => roleplayIncomplete.courseId.isNotEmpty;
-  bool get userHasKeypointFeedbackComplete => keypointComplete.courseId.isNotEmpty;
   bool get userHasKeypointFeedbackIncomplete => keypointIncomplete.courseId.isNotEmpty;
 }

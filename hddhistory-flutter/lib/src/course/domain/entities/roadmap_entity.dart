@@ -161,31 +161,6 @@ extension RoadmapEntityExtension on RoadmapEntity {
     return MapEntry(selectedLesson, selectedLevel);
   }
 
-  LessonEntity nextLessonAfter(LessonEntity current, {bool lessonOnly = true}) {
-    if (current.id.isEmpty) return LessonEntity();
-    final lessons = displayLessons;
-    if (lessons.isEmpty) return LessonEntity();
-
-    final currentIndex = lessons.indexWhere((lesson) => lesson.isSameLesson(current));
-    if (currentIndex == -1) return LessonEntity();
-
-    for (int i = currentIndex + 1; i < lessons.length; i++) {
-      final next = lessons[i];
-      if (!lessonOnly || next.type == LessonType.lesson) {
-        return next;
-      }
-    }
-
-    return LessonEntity();
-  }
-
-  int get lastCompletedLevelIndex {
-    for (int i = levels.length - 1; i >= 0; i--) {
-      if (levels.elementAt(i).isCompleted) return i + 1;
-    }
-    return -1;
-  }
-
   bool get isAllCurrentRoadmapContentCompleted {
     if (levels.isEmpty) return false;
     return levels.every((level) => level.isRoadmapCompleted);
@@ -214,12 +189,6 @@ extension RoadmapEntityExtension on RoadmapEntity {
     final request = completedLevel?.additionalContentRequest;
     if (request == null) return CompletedLevelAdditionalContentRequestPromptStatus.available;
     return request.requested ? CompletedLevelAdditionalContentRequestPromptStatus.requested : CompletedLevelAdditionalContentRequestPromptStatus.hidden;
-  }
-
-  bool usingAppProgressLessons(int levelIndex) {
-    if (levelIndex == 0) return true;
-    if (lastCompletedLevelIndex == -1) return false;
-    return levelIndex <= lastCompletedLevelIndex;
   }
 
   List<bool> get levelSequentialUnlockFlags {

@@ -32,11 +32,6 @@ final class AppTrackingService extends ITrackingService {
     _appTrackingService.trackError(exception, stackTrace: stackTrace, context: context, errorType: errorType);
   }
 
-  @override
-  Future<void> trackBreadcrumb(String message, {Map<String, dynamic>? data, String? category}) async {
-    _appTrackingService.addBreadcrumb(message, data: data, category: category);
-  }
-
   String _joinTrackingValues(List<String> values) {
     return values.where((value) => value.isNotEmpty).join(',');
   }
@@ -385,46 +380,6 @@ final class AppTrackingService extends ITrackingService {
   }
 
   @override
-  Future<void> trackObdIntro1ScrView() async {
-    _appTrackingService.trackEvent(TrackingKey.obdIntro1ScrView);
-  }
-
-  @override
-  Future<void> trackObdIntro1Continue() async {
-    _appTrackingService.trackEvent(TrackingKey.obdIntro1Continue);
-  }
-
-  @override
-  Future<void> trackObdIntro2ScrView() async {
-    _appTrackingService.trackEvent(TrackingKey.obdIntro2ScrView);
-  }
-
-  @override
-  Future<void> trackObdIntro2Click() async {
-    _appTrackingService.trackEvent(TrackingKey.obdIntro2Click);
-  }
-
-  @override
-  Future<void> trackObdLanguagePopupView(String source) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.obdLanguagePopupView,
-      parameters: {
-        'source': source,
-      },
-    );
-  }
-
-  @override
-  Future<void> trackObdLanguageClick(String language) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.obdLanguageClick,
-      parameters: {
-        'language': language,
-      },
-    );
-  }
-
-  @override
   Future<void> trackObdNameScrView() async {
     _appTrackingService.trackEvent(TrackingKey.obdNameScrView);
   }
@@ -721,36 +676,6 @@ final class AppTrackingService extends ITrackingService {
   }
 
   @override
-  Future<void> trackHomeTabSwitch(String tabType) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.homeTabSwitch,
-      parameters: {
-        'tab_type': tabType,
-      },
-    );
-  }
-
-  @override
-  Future<void> trackHomeSkillClick(CategoryEntity category) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.homeSkillClick,
-      parameters: {
-        'skill_name': category.trackingName,
-      },
-    );
-  }
-
-  @override
-  Future<void> trackHomeStreakChipClick({required int currentStreak}) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.homeStreakChipClick,
-      parameters: {
-        'current_streak': currentStreak,
-      },
-    );
-  }
-
-  @override
   Future<void> trackHomePremiumClick() async {
     _appTrackingService.trackEvent(TrackingKey.homePremiumClick);
   }
@@ -797,119 +722,6 @@ final class AppTrackingService extends ITrackingService {
   }
 
   @override
-  Future<void> trackInAppSurveyEntryClick({required String source}) async {
-    await _trackSafely(
-      () => _appTrackingService.trackEvent(
-        TrackingKey.inAppSurveyEntryClick,
-        parameters: _inAppSurveyParams(source: source, step: 'p1'),
-      ),
-    );
-  }
-
-  @override
-  Future<void> trackInAppSurveyPopupView({required String source, required String step}) async {
-    await _trackSafely(
-      () => _appTrackingService.trackEvent(
-        TrackingKey.inAppSurveyPopupView,
-        parameters: _inAppSurveyParams(source: source, step: step),
-      ),
-    );
-  }
-
-  @override
-  Future<void> trackInAppSurveyPopupClose({required String source, required String step}) async {
-    await _trackSafely(
-      () => _appTrackingService.trackEvent(
-        TrackingKey.inAppSurveyPopupClose,
-        parameters: _inAppSurveyParams(source: source, step: step),
-      ),
-    );
-  }
-
-  @override
-  Future<void> trackInAppSurveyEmojiClick({required String source, required String branchId, required int branchIndex}) async {
-    await _trackSafely(
-      () => _appTrackingService.trackEvent(
-        TrackingKey.inAppSurveyEmojiClick,
-        parameters: _inAppSurveyParams(source: source, step: 'p2', branchId: branchId, branchIndex: branchIndex),
-      ),
-    );
-  }
-
-  @override
-  Future<void> trackInAppSurveyClosedQuestionView({required String source, required String branchId, required int branchIndex}) async {
-    await _trackSafely(
-      () => _appTrackingService.trackEvent(
-        TrackingKey.inAppSurveyClosedQuestionView,
-        parameters: _inAppSurveyParams(source: source, step: 'p3', branchId: branchId, branchIndex: branchIndex),
-      ),
-    );
-  }
-
-  @override
-  Future<void> trackInAppSurveyClosedOptionClick({
-    required String source,
-    required String branchId,
-    required int branchIndex,
-    required List<String> selectedOptionIds,
-  }) async {
-    await _trackSafely(
-      () => _appTrackingService.trackEvent(
-        TrackingKey.inAppSurveyClosedOptionClick,
-        parameters: _inAppSurveyParams(
-          source: source,
-          step: 'p3',
-          branchId: branchId,
-          branchIndex: branchIndex,
-          selectedOptionIds: selectedOptionIds,
-        ),
-      ),
-    );
-  }
-
-  @override
-  Future<void> trackInAppSurveyClosedContinueClick({
-    required String source,
-    required String branchId,
-    required int branchIndex,
-    required List<String> selectedOptionIds,
-  }) async {
-    await _trackSafely(
-      () => _appTrackingService.trackEvent(
-        TrackingKey.inAppSurveyClosedContinueClick,
-        parameters: _inAppSurveyParams(
-          source: source,
-          step: 'p3',
-          branchId: branchId,
-          branchIndex: branchIndex,
-          selectedOptionIds: selectedOptionIds,
-        ),
-      ),
-    );
-  }
-
-  @override
-  Future<void> trackInAppSurveyOpenQuestionView({
-    required String source,
-    required String branchId,
-    required int branchIndex,
-    required List<String> selectedOptionIds,
-  }) async {
-    await _trackSafely(
-      () => _appTrackingService.trackEvent(
-        TrackingKey.inAppSurveyOpenQuestionView,
-        parameters: _inAppSurveyParams(
-          source: source,
-          step: 'p4',
-          branchId: branchId,
-          branchIndex: branchIndex,
-          selectedOptionIds: selectedOptionIds,
-        ),
-      ),
-    );
-  }
-
-  @override
   Future<void> trackInAppSurveySendClick({
     required String source,
     required String branchId,
@@ -920,29 +732,6 @@ final class AppTrackingService extends ITrackingService {
     await _trackSafely(
       () => _appTrackingService.trackEvent(
         TrackingKey.inAppSurveySendClick,
-        parameters: _inAppSurveyParams(
-          source: source,
-          step: 'p4',
-          branchId: branchId,
-          branchIndex: branchIndex,
-          selectedOptionIds: selectedOptionIds,
-          feedbackEmpty: feedbackEmpty,
-        ),
-      ),
-    );
-  }
-
-  @override
-  Future<void> trackInAppSurveySendSuccess({
-    required String source,
-    required String branchId,
-    required int branchIndex,
-    required List<String> selectedOptionIds,
-    required bool feedbackEmpty,
-  }) async {
-    await _trackSafely(
-      () => _appTrackingService.trackEvent(
-        TrackingKey.inAppSurveySendSuccess,
         parameters: _inAppSurveyParams(
           source: source,
           step: 'p4',
@@ -1221,108 +1010,6 @@ final class AppTrackingService extends ITrackingService {
     );
   }
 
-  @override
-  Future<void> trackCourseSelectAllCourseView({required String source}) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.courseSelectAllCourseView,
-      parameters: {
-        'source': source,
-      },
-    );
-  }
-
-  @override
-  Future<void> trackCourseSelectMyCourseView({required String source}) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.courseSelectMyCourseView,
-      parameters: {
-        'source': source,
-      },
-    );
-  }
-
-  @override
-  Future<void> trackCourseSelectCategorySlide() async {
-    _appTrackingService.trackEvent(TrackingKey.courseSelectCategorySlide);
-  }
-
-  @override
-  Future<void> trackCourseSelectCategoryClick(
-    CategoryEntity category, {
-    required bool isRightDirection,
-  }) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.courseSelectCategoryClick,
-      parameters: {
-        'skill_name': category.trackingName,
-        'skill_id': category.id,
-        'is_right_direction': isRightDirection ? 'yes' : 'no',
-      },
-    );
-  }
-
-  @override
-  Future<void> trackCourseSelectFirstCourseClick(CategoryEntity category, CourseEntity course) async {
-    final trackingData = CourseTrackingData(category: category, course: course);
-    _appTrackingService.trackEvent(
-      TrackingKey.courseSelectFirstCourseClick,
-      parameters: _courseParams(trackingData),
-    );
-  }
-
-  @override
-  Future<void> trackCourseSelectCourseClick(
-    CategoryEntity category,
-    CourseEntity course, {
-    required String source,
-  }) async {
-    final trackingData = CourseTrackingData(category: category, course: course);
-    _appTrackingService.trackEvent(
-      TrackingKey.courseSelectCourseClick,
-      parameters: {
-        ..._courseParams(trackingData),
-        'source': source,
-      },
-    );
-  }
-
-  @override
-  Future<void> trackCourseSelectExit() async {
-    _appTrackingService.trackEvent(TrackingKey.courseSelectExit);
-  }
-
-  @override
-  Future<void> trackCourseSelectAllCourseScroll({required bool isSameCategory}) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.courseSelectAllCourseScroll,
-      parameters: {
-        'is_same_category': isSameCategory ? 'yes' : 'no',
-      },
-    );
-  }
-
-  @override
-  Future<void> trackPopupLearningIntroScrView(CourseEntity course) async {
-    final courseName = course.trackingNameOrText;
-    _appTrackingService.trackEvent(
-      TrackingKey.popupLearningIntroScrView,
-      parameters: {
-        'course_id': course.id,
-        'course_name': courseName,
-      },
-    );
-  }
-
-  @override
-  Future<void> trackPopupLearningIntroContinue() async {
-    _appTrackingService.trackEvent(TrackingKey.popupLearningIntroContinue);
-  }
-
-  @override
-  Future<void> trackPopupLearningIntroSwipe() async {
-    _appTrackingService.trackEvent(TrackingKey.popupLearningIntroSwipe);
-  }
-
   /// Remaps the internal roadmap-source values to the LEARNING spec's `source`
   /// set: {home_continue, home_recommend, nav_explore, my_course, badge_detail}.
   @visibleForTesting
@@ -1365,32 +1052,6 @@ final class AppTrackingService extends ITrackingService {
         'item_id': trackingData.lesson.id,
         'item_name': trackingData.lesson.trackingName,
         'item_state': itemState,
-        'keypoint_id': keypoint.id,
-        'keypoint_name': keypoint.trackingName,
-      },
-    );
-  }
-
-  @override
-  Future<void> trackPopupItemImp(CourseLessonTrackingData trackingData) async {
-    final keypoint = trackingData.lesson.firstKeypoint;
-    _appTrackingService.trackEvent(
-      TrackingKey.popupItemImp,
-      parameters: {
-        ..._courseLessonParams(trackingData),
-        'keypoint_id': keypoint.id,
-        'keypoint_name': keypoint.trackingName,
-      },
-    );
-  }
-
-  @override
-  Future<void> trackPopupItemClick(CourseLessonTrackingData trackingData) async {
-    final keypoint = trackingData.lesson.firstKeypoint;
-    _appTrackingService.trackEvent(
-      TrackingKey.popupItemClick,
-      parameters: {
-        ..._courseLessonParams(trackingData),
         'keypoint_id': keypoint.id,
         'keypoint_name': keypoint.trackingName,
       },
@@ -1926,51 +1587,10 @@ final class AppTrackingService extends ITrackingService {
   }
 
   @override
-  Future<void> trackKeypointAudioPopupReadClick(KeypointTrackingData trackingData) async {
-    // Consolidated into keypoint_intro_mode_select [mode=read] (learning spec).
-    _appTrackingService.trackEvent(
-      TrackingKey.keypointIntroModeSelect,
-      parameters: _keypointAudioParams(
-        trackingData,
-        mode: 'read',
-        entryPoint: 'roadmap_popup',
-      ),
-    );
-  }
-
-  @override
-  Future<void> trackKeypointAudioPopupListenClick(KeypointTrackingData trackingData) async {
-    // Consolidated into keypoint_intro_mode_select [mode=listen] (learning spec).
-    _appTrackingService.trackEvent(
-      TrackingKey.keypointIntroModeSelect,
-      parameters: _keypointAudioParams(
-        trackingData,
-        mode: 'listen',
-        entryPoint: 'roadmap_popup',
-      ),
-    );
-  }
-
-  @override
   Future<void> trackKeypointAudioPopupExitClick(KeypointTrackingData trackingData) async {
     _appTrackingService.trackEvent(
       TrackingKey.keypointAudioPopupExitClick,
       parameters: _keypointAudioParams(trackingData, entryPoint: 'roadmap_popup'),
-    );
-  }
-
-  @override
-  Future<void> trackKeypointAudioScreenView(
-    KeypointTrackingData trackingData, {
-    required String mode,
-    required String source,
-  }) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.keypointAudioScreenView,
-      parameters: {
-        ..._keypointAudioParams(trackingData, mode: mode),
-        'source': source,
-      },
     );
   }
 
@@ -2020,63 +1640,6 @@ final class AppTrackingService extends ITrackingService {
         ),
         'playing': false,
       },
-    );
-  }
-
-  @override
-  Future<void> trackKeypointAudioExitClick(
-    KeypointTrackingData trackingData, {
-    required int audioPosition,
-  }) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.keypointAudioExitClick,
-      parameters: _keypointAudioParams(
-        trackingData,
-        mode: LessonEntryMode.audio.routeValue,
-        audioPosition: audioPosition,
-      ),
-    );
-  }
-
-  @override
-  Future<void> trackKeypointAudioSeekBackClick(
-    KeypointTrackingData trackingData, {
-    required int seekFromSecond,
-    required int seekToSecond,
-  }) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.keypointAudioSeekBackClick,
-      parameters: _keypointAudioParams(
-        trackingData,
-        mode: LessonEntryMode.audio.routeValue,
-        seekFromSecond: seekFromSecond,
-        seekToSecond: seekToSecond,
-      ),
-    );
-  }
-
-  @override
-  Future<void> trackKeypointAudioSeekForwardClick(
-    KeypointTrackingData trackingData, {
-    required int seekFromSecond,
-    required int seekToSecond,
-  }) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.keypointAudioSeekForwardClick,
-      parameters: _keypointAudioParams(
-        trackingData,
-        mode: LessonEntryMode.audio.routeValue,
-        seekFromSecond: seekFromSecond,
-        seekToSecond: seekToSecond,
-      ),
-    );
-  }
-
-  @override
-  Future<void> trackKeypointAudioSpeedOpen(KeypointTrackingData trackingData) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.keypointAudioSpeedOpen,
-      parameters: _keypointAudioParams(trackingData, mode: LessonEntryMode.audio.routeValue),
     );
   }
 
@@ -2159,14 +1722,6 @@ final class AppTrackingService extends ITrackingService {
         'card_type': 'exercise',
         'source': source,
       },
-    );
-  }
-
-  @override
-  Future<void> trackKeypointExerciseClick(KeypointTrackingData trackingData) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.keypointExerciseClick,
-      parameters: _keypointParams(trackingData),
     );
   }
 
@@ -2348,30 +1903,6 @@ final class AppTrackingService extends ITrackingService {
   }
 
   @override
-  Future<void> trackLessonFinishScrView(CourseLessonTrackingData trackingData) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.lessonFinishScrView,
-      parameters: _courseLessonParams(trackingData),
-    );
-  }
-
-  @override
-  Future<void> trackKeypointExitClick(
-    KeypointTrackingData trackingData, {
-    required int cardIndex,
-    required String cardType,
-  }) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.keypointExitClick,
-      parameters: {
-        ..._keypointParams(trackingData),
-        'card_index': cardIndex,
-        'card_type': cardType,
-      },
-    );
-  }
-
-  @override
   Future<void> trackKeypointExitPopupView(
     KeypointTrackingData trackingData, {
     required String mode,
@@ -2400,22 +1931,6 @@ final class AppTrackingService extends ITrackingService {
         ..._keypointParams(trackingData),
         'popup_option': option,
       },
-    );
-  }
-
-  @override
-  Future<void> trackKeypointPopupNavView(KeypointTrackingData trackingData) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.keypointPopupNavView,
-      parameters: _keypointParams(trackingData),
-    );
-  }
-
-  @override
-  Future<void> trackKeypointPopupNavContinue(KeypointTrackingData trackingData) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.keypointPopupNavContinue,
-      parameters: _keypointParams(trackingData),
     );
   }
 
@@ -2823,37 +2338,6 @@ final class AppTrackingService extends ITrackingService {
     );
   }
 
-  //* Subscription events
-  @override
-  Future<void> trackSubscriptionRenewed(String packageId) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.subscriptionRenewed,
-      parameters: {
-        'package': packageId,
-      },
-    );
-  }
-
-  @override
-  Future<void> trackSubscriptionCancelled(String packageId) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.subscriptionCancelled,
-      parameters: {
-        'package': packageId,
-      },
-    );
-  }
-
-  @override
-  Future<void> trackSubscriptionExpired(String packageId) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.subscriptionExpired,
-      parameters: {
-        'package': packageId,
-      },
-    );
-  }
-
   @override
   Future<void> trackSubscriptionFailed(String packageId) async {
     _appTrackingService.trackEvent(
@@ -2872,32 +2356,6 @@ final class AppTrackingService extends ITrackingService {
         'package': packageId,
       },
     );
-  }
-
-  //* Profile events
-  @override
-  Future<void> trackProfileView() async {
-    _appTrackingService.trackEvent(TrackingKey.profileView);
-  }
-
-  @override
-  Future<void> trackProfileScrView() async {
-    _appTrackingService.trackEvent(TrackingKey.profileScrView);
-  }
-
-  @override
-  Future<void> trackProfileSettingsClick() async {
-    _appTrackingService.trackEvent(TrackingKey.profileSettingsClick);
-  }
-
-  @override
-  Future<void> trackProfileAchieveSeeall() async {
-    _appTrackingService.trackEvent(TrackingKey.profileAchieveSeeall);
-  }
-
-  @override
-  Future<void> trackProfileMycourseClick() async {
-    _appTrackingService.trackEvent(TrackingKey.profileMycourseClick);
   }
 
   @override
@@ -2964,21 +2422,6 @@ final class AppTrackingService extends ITrackingService {
   }
 
   @override
-  Future<void> trackProfileLanguageView() async {
-    _appTrackingService.trackEvent(TrackingKey.profileLanguageView);
-  }
-
-  @override
-  Future<void> trackProfileLanguageSelect(String language) async {
-    _appTrackingService.trackEvent(TrackingKey.profileLanguageSelect, parameters: {'language': language});
-  }
-
-  @override
-  Future<void> trackProfileSignoutClick() async {
-    _appTrackingService.trackEvent(TrackingKey.profileSignoutClick);
-  }
-
-  @override
   Future<void> trackProfileUpgradeClick({String? source}) async {
     _appTrackingService.trackEvent(
       TrackingKey.profileUpgradeClick,
@@ -2986,11 +2429,6 @@ final class AppTrackingService extends ITrackingService {
         ..._optionalStringParam('source', source),
       },
     );
-  }
-
-  @override
-  Future<void> trackProfileSettingClick() async {
-    _appTrackingService.trackEvent(TrackingKey.profileSettingClick);
   }
 
   //* Setting events
@@ -3005,11 +2443,6 @@ final class AppTrackingService extends ITrackingService {
   }
 
   @override
-  Future<void> trackSettingProfileClick() async {
-    _appTrackingService.trackEvent(TrackingKey.settingProfileClick);
-  }
-
-  @override
   Future<void> trackSettingProfileEditClick() async {
     _appTrackingService.trackEvent(TrackingKey.settingProfileEditClick);
   }
@@ -3017,11 +2450,6 @@ final class AppTrackingService extends ITrackingService {
   @override
   Future<void> trackSettingProfileDoneClick() async {
     _appTrackingService.trackEvent(TrackingKey.settingProfileDoneClick);
-  }
-
-  @override
-  Future<void> trackSettingProfileDeleteClick() async {
-    _appTrackingService.trackEvent(TrackingKey.settingProfileDeleteClick);
   }
 
   @override
@@ -3037,50 +2465,6 @@ final class AppTrackingService extends ITrackingService {
         'value': value,
       },
     );
-  }
-
-  @override
-  Future<void> trackSettingDetailClick() async {
-    _appTrackingService.trackEvent(TrackingKey.settingDetailClick);
-  }
-
-  @override
-  Future<void> trackSettingDetailScrView() async {
-    _appTrackingService.trackEvent(TrackingKey.settingDetailScrView);
-  }
-
-  @override
-  Future<void> trackSettingLanguageClick(String currentLanguage) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.settingLanguageClick,
-      parameters: {
-        'current_language': currentLanguage,
-      },
-    );
-  }
-
-  @override
-  Future<void> trackSettingLanguageScrView(String currentLanguage) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.settingLanguageScrView,
-      parameters: {
-        'current_language': currentLanguage,
-      },
-    );
-  }
-
-  @override
-  Future<void> trackSettingsLangBackClick() async {
-    _appTrackingService.trackEvent(TrackingKey.settingsLangBackClick);
-  }
-
-  @override
-  Future<void> trackSettingsLangSelect(String language) async {
-    _appTrackingService.trackEvent(
-      TrackingKey.settingsLangSelect,
-      parameters: {'language': language},
-    );
-    setUserProperties({'language': language});
   }
 
   @override
@@ -3129,41 +2513,9 @@ final class AppTrackingService extends ITrackingService {
   }
 
   @override
-  Future<void> trackSettingNotificationToggleOn() async {
-    _appTrackingService.trackEvent(TrackingKey.settingNotificationToggleOn);
-  }
-
-  @override
-  Future<void> trackSettingNotificationToggleOff() async {
-    _appTrackingService.trackEvent(TrackingKey.settingNotificationToggleOff);
-  }
-
-  @override
   Future<void> trackPremiumScrView() async {
     _appTrackingService.trackEvent(
       TrackingKey.premiumScrView,
-      parameters: {
-        ..._premiumParams(),
-        ..._courseParamsForPaywall(),
-      },
-    );
-  }
-
-  @override
-  Future<void> trackPremiumScroll() async {
-    _appTrackingService.trackEvent(
-      TrackingKey.premiumScroll,
-      parameters: {
-        ..._premiumParams(),
-        ..._courseParamsForPaywall(),
-      },
-    );
-  }
-
-  @override
-  Future<void> trackPremiumInforSwipe() async {
-    _appTrackingService.trackEvent(
-      TrackingKey.premiumInforSwipe,
       parameters: {
         ..._premiumParams(),
         ..._courseParamsForPaywall(),

@@ -12,11 +12,13 @@ class ScaffoldLayout extends StatefulWidget {
 }
 
 class _ScaffoldLayoutState extends State<ScaffoldLayout> {
-  // Maps visual tab index (0-3) to shell branch index.
+  // Maps visual tab index (0-4) to shell branch index.
   // Tab 0 Home     → branch 0
   // Tab 1 Explore  → branch 3 (CoursePage course grid)
   // Tab 2 Library  → branch 4
   // Tab 3 Community→ branch 5
+  // Tab 4 Exam     → branch 6 (Luyện đề THPT; appended last so no existing
+  //                  branch index moved)
   // The course-roadmap branch (1) is not a bottom tab and is NEVER the target
   // of a tab tap — tapping Khám phá always opens the Explore browse grid
   // (branch 3), even if a roadmap was left open on a previous visit to that
@@ -27,7 +29,7 @@ class _ScaffoldLayoutState extends State<ScaffoldLayout> {
   // Profile (branch 2) lost its tab to Library (design `5b · Library`): it is
   // reached from the Home header avatar instead, and keeps the nav bar so the
   // reader can leave for any tab — see [_branchToVisual].
-  static const _tabToBranch = [0, 3, 4, 5];
+  static const _tabToBranch = [0, 3, 4, 5, 6];
 
   // Visual tab each branch lights up when the shell arrives there from
   // outside a tab tap (e.g. entering the roadmap by tapping a course). The
@@ -37,7 +39,7 @@ class _ScaffoldLayoutState extends State<ScaffoldLayout> {
   // Profile (branch 2) maps to -1: it has no tab at all, so the bar renders with
   // NOTHING lit rather than borrowing another tab's highlight and claiming the
   // reader is somewhere they aren't.
-  static const _branchToVisual = {0: 0, 1: 1, 2: -1, 3: 1, 4: 2, 5: 3};
+  static const _branchToVisual = {0: 0, 1: 1, 2: -1, 3: 1, 4: 2, 5: 3, 6: 4};
 
   int _visualIndex = 0;
 
@@ -114,10 +116,11 @@ class _ScaffoldLayoutState extends State<ScaffoldLayout> {
                     // neighbours: the paywall that arms it is gone before its
                     // delay elapses, so the opener has to outlive it.
                     child: WinBackHost(
-                      child: GiftPopupHost(
-                        child: StreakPopupHost(
-                          child: ThemedBackground(child: widget.navigationShell),
-                        ),
+                      // GiftPopupHost ("Mở quà") was dropped from the shell on the
+                      // owner's request (2026-12-08); the host class stays for when
+                      // the campaign comes back.
+                      child: StreakPopupHost(
+                        child: ThemedBackground(child: widget.navigationShell),
                       ),
                     ),
                   ),
@@ -255,7 +258,7 @@ class _FloatingNavBar extends StatelessWidget {
           height: 56.h,
           child: Row(
             children: List.generate(
-              4,
+              5,
               (i) => _NavItem(
                 index: i,
                 selectedIndex: selectedIndex,
@@ -286,6 +289,7 @@ class _NavItem extends StatelessWidget {
     AppAsset.svg.common.navExplore,
     AppAsset.svg.common.navCourse,
     AppAsset.svg.common.navCommunity,
+    AppAsset.svg.common.navExam,
   ];
 
   static const _navColor = Color(0xFF513C07);
@@ -301,6 +305,8 @@ class _NavItem extends StatelessWidget {
         return context.l10n.library.navLabel;
       case 3:
         return context.l10n.community.navLabel;
+      case 4:
+        return context.l10n.exam.navLabel;
       default:
         return '';
     }
@@ -316,7 +322,7 @@ class _NavItem extends StatelessWidget {
     // Confession (bong bóng + ba chấm). colorFilter srcIn sẽ tô cả phần trắng
     // đó, làm nó bẹt thành một mảng, nên tô thân qua currentColor và để phần
     // trắng nguyên (Figma nav bar 11634:15439; design `13 · Confession`
-    // nav-confession-on/off). Ba icon còn lại đơn tông.
+    // nav-confession-on/off). Các icon còn lại (kể cả Luyện đề) đơn tông.
     final isTwoTone = index == 3;
 
     return Expanded(

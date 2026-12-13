@@ -10,13 +10,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:graphql_flutter/graphql_flutter.dart' show OperationException, QueryResult;
+import 'package:graphql_flutter/graphql_flutter.dart' show OperationException;
 
 //* Import all local files here
-import '../../config/di/di.dart';
 import '../../config/l10n/l10n.dart';
 import '../../config/services/services.dart';
-import '../../src/common/common.dart';
 import '../helpers/helpers.dart';
 
 //* Import all base files here
@@ -25,7 +23,6 @@ part 'base.g.dart';
 part 'bloc/bloc_usecase_handler.dart';
 part 'bloc/cubit_usecase_handler.dart';
 part 'error/app_exception.dart';
-part 'network/graphql_request.dart';
 part 'network/restful_request.dart';
 part 'request/page_break_request.dart';
 part 'responses/base_multi_language.dart';

@@ -284,8 +284,6 @@ class KeypointCardCubit extends Cubit<KeypointCardState> with WidgetsBindingObse
   bool _showQuotaLockedCard = false;
 
   void setPaywallCardCap(int? cap, {bool quotaLockedCard = false}) {
-    // Payments off: no card cap, no locked card, whatever the access answer says.
-    if (!kPaymentsEnabled) cap = null;
     final showLocked = quotaLockedCard && cap != null;
     final changed = cap != _paywallCardCap || showLocked != _showQuotaLockedCard;
     _paywallCardCap = cap;

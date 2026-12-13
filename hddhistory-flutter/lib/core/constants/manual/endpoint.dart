@@ -197,6 +197,16 @@ mixin AppEndpoint {
   //* Spaced Review ("Ôn tập hôm nay") API
   static const String spacedReviewToday = '/api/v1/spaced-review/today';
   static const String spacedReviewAnswers = '/api/v1/spaced-review/answers';
+  static const String spacedReviewPracticeAnswers = '/api/v1/spaced-review/practice-answers';
+
+  //* Exam ("Luyện đề THPT") API
+  static const String exams = '/api/v1/exams';
+  static const String examById = '/api/v1/exams/{id}';
+  static const String examStartAttempt = '/api/v1/exams/{id}/attempts';
+  static const String examAttemptsMine = '/api/v1/exams/attempts/mine';
+  static const String examAttemptById = '/api/v1/exams/attempts/{attemptId}';
+  static const String examSaveAnswers = '/api/v1/exams/attempts/{attemptId}/answers';
+  static const String examSubmit = '/api/v1/exams/attempts/{attemptId}/submit';
 
   //* Habit API
   static const String habits = '/api/v1/habits';

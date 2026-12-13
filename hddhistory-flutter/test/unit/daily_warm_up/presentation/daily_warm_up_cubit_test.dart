@@ -3,6 +3,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:hddhistory/hddhistory.dart';
 
 import '../../../support/test_di.dart';
+import 'daily_warm_up_test_fakes.dart' show FakeSpacedReviewRepository;
 
 class _FakeDailyWarmUpRepository implements IDailyWarmUpRepository {
   _FakeDailyWarmUpRepository(this.result);
@@ -48,6 +49,11 @@ class _FakeDailyWarmUpLocalDataSource implements DailyWarmUpLocalDataSource {
 }
 
 class _FakeCourseRepository implements ICourseRepository {
+  @override
+  TaskEither<AppException, List<ExploreSectionEntity>> getExploreSections() {
+    throw UnimplementedError();
+  }
+
   _FakeCourseRepository({this.courseResult});
 
   TaskEither<AppException, CourseEntity>? courseResult;
@@ -259,6 +265,63 @@ void main() {
       expect(cubit.state.correctCount, 1);
     });
 
+    test('Given a lesson choice question, When it is checked, Then the answer is reported to the review schedule only', () async {
+      final spacedReview = FakeSpacedReviewRepository();
+      final cubit = _buildCubit(
+        repository: _FakeDailyWarmUpRepository(
+          TaskEither.right(
+            _warmUpEntity(
+              questions: [
+                QuestionEntity(
+                  id: 1,
+                  exerciseId: 'ex-1',
+                  document: [_document('Pick one')],
+                  typedPayload: QuestionPayloadEntity.singleChoice(
+                    options: [
+                      QuestionChoiceOptionEntity(value: _text('A'), isCorrect: true),
+                      QuestionChoiceOptionEntity(value: _text('B')),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        localDataSource: _FakeDailyWarmUpLocalDataSource()..onboardingCompletedDates['user-1'] = '2026-05-21',
+        spacedReviewRepository: spacedReview,
+      );
+      addTearDown(cubit.close);
+      await cubit.loadForHomeEntry(userId: 'user-1', localDate: '2026-05-22', hasCompletedOnboarding: true);
+      cubit.startWarmUp();
+      cubit.selectChoiceAnswer(1);
+
+      await cubit.checkCurrentQuestion();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(spacedReview.practiceAnswers, hasLength(1));
+      expect(spacedReview.practiceAnswers.single.questionKey, 'ex:ex-1');
+      expect(spacedReview.practiceAnswers.single.correct, isFalse);
+      expect(spacedReview.practiceAnswers.single.responseTimeMs, isNotNull);
+    });
+
+    test('Given a question without exerciseId, When it is checked, Then nothing is reported', () async {
+      final spacedReview = FakeSpacedReviewRepository();
+      final cubit = _buildCubit(
+        repository: _FakeDailyWarmUpRepository(TaskEither.right(_warmUpEntity())),
+        localDataSource: _FakeDailyWarmUpLocalDataSource()..onboardingCompletedDates['user-1'] = '2026-05-21',
+        spacedReviewRepository: spacedReview,
+      );
+      addTearDown(cubit.close);
+      await cubit.loadForHomeEntry(userId: 'user-1', localDate: '2026-05-22', hasCompletedOnboarding: true);
+      cubit.startWarmUp();
+      cubit.selectChoiceAnswer(0);
+
+      await cubit.checkCurrentQuestion();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(spacedReview.practiceAnswers, isEmpty);
+    });
+
     test('Given suggested course load fails, When completion loads course, Then flow closes silently', () async {
       final localDataSource = _FakeDailyWarmUpLocalDataSource()..onboardingCompletedDates['user-1'] = '2026-05-21';
       final cubit = _buildCubit(
@@ -463,11 +526,13 @@ DailyWarmUpCubit _buildCubit({
   required _FakeDailyWarmUpRepository repository,
   _FakeDailyWarmUpLocalDataSource? localDataSource,
   _FakeCourseRepository? courseRepository,
+  FakeSpacedReviewRepository? spacedReviewRepository,
 }) {
   return DailyWarmUpCubit(
     GetDailyWarmUpUseCase(repository),
     localDataSource ?? _FakeDailyWarmUpLocalDataSource(),
     GetCourseUseCase(courseRepository ?? _FakeCourseRepository()),
+    RecordPracticeAnswersUseCase(spacedReviewRepository ?? FakeSpacedReviewRepository()),
   );
 }
 

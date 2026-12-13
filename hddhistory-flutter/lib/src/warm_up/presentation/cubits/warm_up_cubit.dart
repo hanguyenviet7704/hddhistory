@@ -3,8 +3,13 @@ part of '../../warm_up.dart';
 @lazySingleton
 class WarmUpCubit extends Cubit<WarmUpState> with CubitUseCaseHandlerMixin<WarmUpState> {
   final CheckWarmUpForCourseUseCase _checkUseCase;
+  final RecordPracticeAnswersUseCase _recordPracticeAnswersUseCase;
 
-  WarmUpCubit(this._checkUseCase) : super(WarmUpState.initial());
+  /// When the question on screen appeared — its answer's response time is
+  /// measured from here to the check tap, for the review schedule.
+  DateTime? _questionShownAt;
+
+  WarmUpCubit(this._checkUseCase, this._recordPracticeAnswersUseCase) : super(WarmUpState.initial());
 
   /// Called when the roadmap loads a course. Silently resolves whether a
   /// return-refresher is due; failures never block the roadmap — they just
@@ -52,6 +57,7 @@ class WarmUpCubit extends Cubit<WarmUpState> with CubitUseCaseHandlerMixin<WarmU
   void startWarmUp() {
     if (!state.hasWarmUpAvailable) return;
     emit(_clearCurrentAnswer(state.copyWith(status: WarmUpStatus.question, currentQuestionIndex: 0, results: const [], latestResult: null)));
+    _questionShownAt = DateTime.now();
   }
 
   void closeFlow() {
@@ -141,6 +147,11 @@ class WarmUpCubit extends Cubit<WarmUpState> with CubitUseCaseHandlerMixin<WarmU
         results: [...state.results, result],
       ),
     );
+    // Warm-up questions are the previous lesson's own questions: report a
+    // graded choice answer to the review schedule (never to lesson progress).
+    // Fire and forget.
+    final entry = practiceReviewResult(question, correct: dailyWarmUpVerdict(result), shownAt: _questionShownAt);
+    if (entry != null) unawaited(_recordPracticeAnswersUseCase([entry]).run());
     return result;
   }
 
@@ -161,6 +172,7 @@ class WarmUpCubit extends Cubit<WarmUpState> with CubitUseCaseHandlerMixin<WarmU
         ),
       ),
     );
+    _questionShownAt = DateTime.now();
   }
 
   void setRoutingToLesson(bool value) => emit(state.copyWith(isRoutingToLesson: value));

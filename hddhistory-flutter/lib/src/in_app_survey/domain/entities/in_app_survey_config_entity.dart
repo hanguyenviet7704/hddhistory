@@ -12,8 +12,6 @@ abstract class InAppSurveyConfigEntity with _$InAppSurveyConfigEntity {
 }
 
 extension InAppSurveyConfigEntityExtension on InAppSurveyConfigEntity {
-  List<InAppSurveyEmojiEntity> get emojis => branches.map((b) => b.emoji).toList();
-
   bool get hasUsableConfig => branches.isNotEmpty && branches.every((branch) => branch.isUsableForSurvey);
 }
 

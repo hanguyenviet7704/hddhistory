@@ -11,9 +11,6 @@ abstract class VideoLessonApi {
     @Queries() PageBreakRequest<VideoLessonNoteFilterEntity> request,
   );
 
-  @GET(AppEndpoint.coursesUserVideoLessonsActivityById)
-  Future<BaseResponse<UserVideoLessonNoteModel>> getUserVideoLessonNote(@Path('id') String id);
-
   @GET(AppEndpoint.coursesLearningItemsById)
   Future<BaseResponse<LearningItemModel>> getLearningItem(@Path('id') String id);
 

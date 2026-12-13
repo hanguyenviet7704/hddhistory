@@ -67,7 +67,6 @@ part 'presentation/pages/community_notification_page.dart';
 //* Presentation Layer - Widgets
 part 'presentation/widgets/community_post_card.dart';
 part 'presentation/widgets/community_weekly_card.dart';
-part 'presentation/widgets/community_topic_row.dart';
 part 'presentation/widgets/community_comment_tile.dart';
 part 'presentation/widgets/community_composer_bar.dart';
 part 'presentation/widgets/community_post_menu_sheet.dart';

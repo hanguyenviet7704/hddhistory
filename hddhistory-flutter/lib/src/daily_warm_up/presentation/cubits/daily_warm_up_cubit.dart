@@ -5,8 +5,13 @@ class DailyWarmUpCubit extends Cubit<DailyWarmUpState> with CubitUseCaseHandlerM
   final GetDailyWarmUpUseCase _getUseCase;
   final DailyWarmUpLocalDataSource _localDataSource;
   final GetCourseUseCase _getCourseUseCase;
+  final RecordPracticeAnswersUseCase _recordPracticeAnswersUseCase;
 
-  DailyWarmUpCubit(this._getUseCase, this._localDataSource, this._getCourseUseCase) : super(DailyWarmUpState.initial());
+  /// When the question on screen appeared — its answer's response time is
+  /// measured from here to the check tap, for the review schedule.
+  DateTime? _questionShownAt;
+
+  DailyWarmUpCubit(this._getUseCase, this._localDataSource, this._getCourseUseCase, this._recordPracticeAnswersUseCase) : super(DailyWarmUpState.initial());
 
   void loadDailyWarmUp() async {
     await runUseCase<DailyWarmUpEntity>(
@@ -160,6 +165,7 @@ class DailyWarmUpCubit extends Cubit<DailyWarmUpState> with CubitUseCaseHandlerM
     if (!state.canShowEntry) return;
     trackDailyWarmUpStartClick();
     emit(_clearCurrentAnswer(state.copyWith(status: DailyWarmUpStatus.question)));
+    _questionShownAt = DateTime.now();
     trackCurrentQuestionView();
   }
 
@@ -232,6 +238,7 @@ class DailyWarmUpCubit extends Cubit<DailyWarmUpState> with CubitUseCaseHandlerM
     final question = state.currentQuestion;
     if (question == null || !state.canCheckCurrentQuestion) return null;
 
+    final shownAt = _questionShownAt;
     await trackDailyWarmUpQuestionCheckClick(question);
     final result = evaluateDailyWarmUpQuestion(
       question,
@@ -250,8 +257,17 @@ class DailyWarmUpCubit extends Cubit<DailyWarmUpState> with CubitUseCaseHandlerM
         results: [...state.results, result],
       ),
     );
+    _recordPracticeAnswer(question, result, shownAt: shownAt);
     await trackDailyWarmUpQuestionResultView(result);
     return result;
+  }
+
+  /// The warm-up's questions are lesson questions: report a graded choice
+  /// answer to the review schedule (never to lesson progress). Fire and forget.
+  void _recordPracticeAnswer(QuestionEntity question, DailyWarmUpAnswerResultEntity result, {DateTime? shownAt}) {
+    final entry = practiceReviewResult(question, correct: dailyWarmUpVerdict(result), shownAt: shownAt);
+    if (entry == null) return;
+    unawaited(_recordPracticeAnswersUseCase([entry]).run());
   }
 
   Future<void> continueFromResult() async {
@@ -273,6 +289,7 @@ class DailyWarmUpCubit extends Cubit<DailyWarmUpState> with CubitUseCaseHandlerM
         ),
       ),
     );
+    _questionShownAt = DateTime.now();
     await trackCurrentQuestionView();
   }
 

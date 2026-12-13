@@ -45,7 +45,6 @@ import '../constants/constants.dart';
 import '../helpers/helpers.dart';
 
 //* Export all animation files
-part 'animation/page_transition.dart';
 part 'haptic/app_haptic.dart';
 //* Export all button files
 part 'button/app_button.dart';
@@ -64,30 +63,17 @@ part 'layouts/error_layout.dart';
 //* Export all layout files
 part 'layouts/scaffod_layout.dart';
 //* Export all navbar files
-part 'navbar/bottom_nav.dart';
-part 'navbar/nav_bar_items.dart';
 //* Export all overlay files
 part 'overlay/app_open_modal_gate.dart';
-part 'overlay/about_dialog.dart';
 part 'overlay/bottom_sheet.dart';
-part 'overlay/data_bottom_sheet.dart';
 part 'overlay/dialog.dart';
 part 'overlay/message.dart';
-part 'overlay/notification_dialog.dart';
-part 'overlay/yes_no_dialog.dart';
 //* Export all sliver files
-part 'sliver/sliver_child.dart';
 //* Export all tab files
 part 'tab/filter_tab_bar.dart';
 //* Export all text files
 part 'text/d_text.dart';
-// part 'text/expandable_html_text.dart';
-part 'text/expandable_text.dart';
-part 'text/gradient_text.dart';
-part 'text/high_light_text.dart';
 //* Export all timer files
-part 'timer/count_down.dart';
-// part 'video/video_view.dart';
 //* Export all webview files
 part 'webview/web_view.dart';
 //* Export all wrap files

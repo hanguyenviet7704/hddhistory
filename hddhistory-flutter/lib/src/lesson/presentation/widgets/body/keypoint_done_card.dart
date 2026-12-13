@@ -10,8 +10,9 @@ part of '../../../lesson.dart';
 /// the instant the last real card finished, covering it. Completion still fires
 /// exactly then (progress written, Live Activity updated, `completionOrigin`
 /// set — nothing about WHAT completing means changed), but navigation now waits
-/// for Continue here, which hands over to the lesson-complete screen — where
-/// the practice entry lives ("Practice now" → [PracticeHubPage]).
+/// for Continue here, which runs the keypoint's quiz ([KeypointQuizPage], when
+/// it has gradable choice questions) and then hands over to the
+/// keypoint-complete screen.
 ///
 /// The recap text is the keypoint's authored takeaway — the "Take This With
 /// You" summary theory item ([TakeawaySummaryItemX]), which no longer renders
@@ -592,7 +593,15 @@ class _KeypointDoneCardState extends State<KeypointDoneCard> with SingleTickerPr
     );
   }
 
-  /// Continue đi thẳng sang màn hoàn thành keypoint.
+  /// Continue: quiz của ý chính (nếu có câu trắc nghiệm chấm được) rồi màn
+  /// hoàn thành keypoint.
+  ///
+  /// Quiz nằm trong luồng bài học từ 2026-12-08 (quyết định của người dùng):
+  /// [KeypointQuizPage] mở ngay sau thẻ, mỗi câu trả lời được báo vào lịch ôn
+  /// theo câu nhưng KHÔNG ghi tiến độ — keypoint đã hoàn thành do đọc xong.
+  /// Keypoint không có câu trắc nghiệm → đi thẳng như cũ. Thoát quiz bằng ✕
+  /// cũng đi tiếp sang màn hoàn thành; vuốt/bấm back của hệ thống quay về thẻ
+  /// này.
   ///
   /// Trước đây ở giữa còn một bước gợi ý thói quen (`goStartHabit` trong thiết
   /// kế); bước đó mất cùng tính năng Thói quen.
@@ -601,7 +610,17 @@ class _KeypointDoneCardState extends State<KeypointDoneCard> with SingleTickerPr
     AppHaptic.select();
     setState(() => _isContinuing = true);
     try {
-      context.read<LessonCubit>().openKeypointComplete();
+      final lessonCubit = context.read<LessonCubit>();
+      final questions = QuizCardAnswer.lessonQuizQuestionsOf(lessonCubit.state);
+      if (questions.isNotEmpty) {
+        // The recap may still be narrating; the quiz is a route on top of the
+        // deck, not a replacement for it, so silence it by hand.
+        unawaited(context.read<LessonAudioCubit>().pauseForOverlay());
+        final keypoint = context.read<CourseLessonCubit>().state.resolvedCurrentKeypoint;
+        final answers = await KeypointQuizPage.push(context, title: keypoint.title.text, questions: questions);
+        if (!mounted || answers == null) return;
+      }
+      lessonCubit.openKeypointComplete();
     } finally {
       if (mounted) setState(() => _isContinuing = false);
     }

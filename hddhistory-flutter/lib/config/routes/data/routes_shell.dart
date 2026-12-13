@@ -211,6 +211,21 @@ part of '../routes.dart';
         ),
       ],
     ),
+    //? Exam branch — appended last (index 6) so no existing branch index moves.
+    //? Take and result are children of the list: a push from another branch
+    //? would render in that branch's navigator, which is off screen.
+    TypedStatefulShellBranch<ExamShellBranchData>(
+      routes: [
+        TypedGoRoute<ExamListRoute>(
+          path: RoutePath.exam,
+          name: RouteNamed.exam,
+          routes: [
+            TypedGoRoute<ExamTakeRoute>(path: RoutePath.examTake, name: RouteNamed.examTake),
+            TypedGoRoute<ExamResultRoute>(path: RoutePath.examResult, name: RouteNamed.examResult),
+          ],
+        ),
+      ],
+    ),
   ],
 )
 class MainShellRouteData extends StatefulShellRouteData {

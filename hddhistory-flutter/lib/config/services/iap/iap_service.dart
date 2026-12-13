@@ -84,16 +84,6 @@ class IAPService implements IIapService {
   }
 
   @override
-  Future<PurchaseVerificationData?> refreshIOSVerificationData() async {
-    try {
-      return await _inAppPurchase.getPlatformAddition<InAppPurchaseStoreKitPlatformAddition>().refreshPurchaseVerificationData();
-    } catch (e) {
-      LogDev.error('Error refreshing verification data: $e');
-      return null;
-    }
-  }
-
-  @override
   Future<void> completePurchase(PurchaseDetails purchaseDetails) async {
     _safeCall(() async {
       // Complete/acknowledge only when the SDK reports it pending.

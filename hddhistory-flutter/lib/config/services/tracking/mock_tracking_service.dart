@@ -134,16 +134,6 @@ class MockTrackingService extends BaseTrackingService {
   List<TrackedEvent> getEvents(String eventName) {
     return events.where((event) => event.name == eventName).toList();
   }
-
-  /// Check if a screen with the given name was viewed
-  bool hasTrackedScreen(String screenName) {
-    return screenViews.any((screen) => screen.name == screenName);
-  }
-
-  /// Check if an error of the given type was tracked
-  bool hasTrackedError(String? errorType) {
-    return errors.any((error) => error.errorType == errorType);
-  }
 }
 
 /// Represents a tracked event for testing

@@ -1,0 +1,81 @@
+title: Luyện đề THPT Lịch sử
+navLabel: Luyện đề
+papersSection: Đề thi
+historySection: Lịch sử làm bài
+paperMeta: ${year} · ${count} câu · ${minutes} phút
+paperCode: Mã đề ${code}
+lastScore: Gần nhất ${score}/${max}
+unknownPaper: Đề thi
+historyEmpty: Bạn chưa nộp bài nào. Chọn một đề ở trên để bắt đầu.
+historyScoreSemantics: Điểm ${score}
+emptyTitle: Chưa có đề thi nào
+emptyBody: Đề thi sẽ xuất hiện ở đây ngay khi được xuất bản. Bạn kéo xuống để tải lại hoặc quay lại sau.
+reload: Tải lại
+loading: Đang tải
+loadFailedTitle: Không tải được danh sách đề
+loadFailed: Kiểm tra kết nối mạng rồi thử lại.
+retry: Thử lại
+modeSheetTitle: Chọn cách làm bài
+modeExamTitle: Thi thử ${minutes} phút
+modeExamBody: Tính giờ như thi thật. Hết giờ bài sẽ tự nộp.
+modePracticeTitle: Luyện tập
+modePracticeBody: Không tính giờ, làm thong thả rồi xem lời giải sau khi nộp.
+resumeHint: Nếu bạn đang làm dở đề này, bài sẽ được tiếp tục với chế độ ban đầu.
+modeBadgeExam: Thi thử
+modeBadgePractice: Luyện tập
+sectionMcq: Phần I · Trắc nghiệm
+sectionTrueFalse: Phần II · Đúng/Sai
+questionLabel: Câu ${number}
+progressLabel: Câu ${current}/${total}
+answeredCount: Đã trả lời ${answered}/${total}
+timeLeftSemantics: Thời gian còn lại ${time}
+statementTrue: Đúng
+statementFalse: Sai
+previous: Câu trước
+next: Câu sau
+openGrid: Danh sách câu hỏi
+gridTitle: Danh sách câu hỏi
+legendAnswered: Đã trả lời
+legendUnanswered: Chưa trả lời
+submit: Nộp bài
+submitConfirmTitle: Nộp bài làm?
+submitConfirmBody: Bạn đã trả lời ${answered}/${total} câu. Câu bỏ trống tính 0 điểm và bài không thể sửa sau khi nộp.
+submitConfirmAction: Nộp bài
+keepWorking: Làm tiếp
+leaveTitle: Thoát khỏi bài làm?
+leaveBodyExam: Bài làm đã được lưu nhưng đồng hồ vẫn chạy. Bạn có thể quay lại làm tiếp trước khi hết giờ.
+leaveBodyPractice: Bài làm đã được lưu, bạn có thể làm tiếp sau.
+leaveAction: Thoát
+timeUp: Hết giờ, đang nộp bài
+submitting: Đang nộp bài
+submitFailed: Chưa nộp được bài. Bài làm vẫn được giữ nguyên, hãy nộp lại.
+saveFailed: Chưa lưu được bản nháp. Kiểm tra kết nối mạng, bài vẫn được giữ trên máy.
+loadingPaper: Đang tải đề
+paperFailedTitle: Không mở được đề thi
+paperFailed: Kiểm tra kết nối mạng rồi thử lại.
+resultTitle: Kết quả
+resultFailedTitle: Không tải được kết quả
+resultFailed: Kiểm tra kết nối mạng rồi thử lại.
+scoreMax: / ${max}
+scoreSemantics: ${score} trên ${max} điểm
+mcqScoreLabel: Trắc nghiệm
+trueFalseScoreLabel: Đúng/Sai
+correctLabel: Số câu đúng
+correctSummary: ${correct}/${total} câu
+durationLabel: Thời gian làm
+durationValue: ${minutes} phút ${seconds} giây
+filterAll: Tất cả
+filterWrong: Chỉ câu sai (${count})
+noWrong: Không có câu sai nào. Bạn làm đúng toàn bộ.
+correct: Đúng
+incorrect: Sai
+partialCorrect: Đúng ${count}/4 ý
+notAnswered: Chưa trả lời
+pointsEarned: ${points} điểm
+yourAnswer: Bạn chọn
+correctAnswer: Đáp án đúng
+chosenAndCorrect: Bạn chọn, đáp án đúng
+statementChosen: Bạn chọn ${value}
+statementCorrect: "Đáp án: ${value}"
+solution: Lời giải
+pendingReview: Lời giải đang chờ giáo viên duyệt

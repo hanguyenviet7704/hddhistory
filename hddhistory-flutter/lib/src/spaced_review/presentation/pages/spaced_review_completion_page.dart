@@ -1,7 +1,7 @@
 part of '../../spaced_review.dart';
 
 /// End of a "Ôn tập hôm nay" session: the score, and what happens next to the
-/// keypoints the reader got right and wrong.
+/// questions the reader got right and wrong.
 class SpacedReviewCompletionPage extends StatefulWidget {
   const SpacedReviewCompletionPage({super.key});
 

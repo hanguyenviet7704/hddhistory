@@ -7,18 +7,6 @@ class SpacedReviewCubit extends Cubit<SpacedReviewState> with CubitUseCaseHandle
 
   SpacedReviewCubit(this._getTodayUseCase, this._submitUseCase) : super(SpacedReviewState.initial());
 
-  /// Monotonic answer clock for the question on screen, capped at 120 s.
-  static const _maxResponseMs = 120000;
-  final Stopwatch _questionClock = Stopwatch();
-
-  /// Paused while the app is backgrounded (page lifecycle observer).
-  void setAppActive(bool active) =>
-      active && state.status == SpacedReviewStatus.question ? _questionClock.start() : _questionClock.stop();
-
-  void _restartQuestionClock() => _questionClock
-    ..reset()
-    ..start();
-
   /// Called whenever Home becomes active. What is due changes with the clock,
   /// not with anything the app does, so this always refetches — except while a
   /// session is running, where a refetch would swap the questions mid-play.
@@ -30,23 +18,24 @@ class SpacedReviewCubit extends Cubit<SpacedReviewState> with CubitUseCaseHandle
       usecase: () => _getTodayUseCase(unit),
       onFailure: (error) => emit(state.copyWith(status: SpacedReviewStatus.failure, errorMessage: error)),
       onSuccess: (today) {
+        // Keep server order (earliest due first); drop anything the player
+        // cannot render rather than showing a broken card.
         final questions = <QuestionEntity>[];
-        final keypointIds = <String>[];
-        for (final keypoint in today.keypoints) {
-          for (final question in filterUsableDailyWarmUpQuestions(keypoint.questions)) {
-            questions.add(question);
-            keypointIds.add(keypoint.keypointId);
-          }
+        final questionKeys = <String>[];
+        for (final item in today.questions) {
+          if (item.questionKey.isEmpty || !isUsableDailyWarmUpQuestion(item.question)) continue;
+          questions.add(item.question);
+          questionKeys.add(item.questionKey);
         }
         emit(
           _clearSession(
             state.copyWith(
               status: SpacedReviewStatus.ready,
               dueCount: today.dueCount,
-              keypoints: today.keypoints,
+              questions: today.questions,
               nextDueAt: today.nextDueAt,
               usableQuestions: questions,
-              questionKeypointIds: keypointIds,
+              questionKeys: questionKeys,
               errorMessage: null,
             ),
           ),
@@ -57,12 +46,11 @@ class SpacedReviewCubit extends Cubit<SpacedReviewState> with CubitUseCaseHandle
 
   void start() {
     if (!state.hasReviewAvailable) return;
-    emit(_clearSession(state.copyWith(status: SpacedReviewStatus.question)));
-    _restartQuestionClock();
+    emit(_clearSession(state.copyWith(status: SpacedReviewStatus.question, questionShownAt: DateTime.now())));
   }
 
-  /// Leaving mid-session still credits every keypoint that was fully answered,
-  /// then reloads so the Home card reflects what is left.
+  /// Leaving mid-session still credits every question already answered, then
+  /// reloads so the Home card reflects what is left.
   Future<void> closeFlow() async {
     await _submitAnswered();
     emit(_clearSession(state.copyWith(status: SpacedReviewStatus.ready)));
@@ -130,14 +118,14 @@ class SpacedReviewCubit extends Cubit<SpacedReviewState> with CubitUseCaseHandle
       placedOptionIds: state.placedOptionIds,
       selectedWordIndices: state.selectedWordIndices,
     );
-    _questionClock.stop();
-    final elapsedMs = _questionClock.elapsedMilliseconds.clamp(0, _maxResponseMs);
+    final shownAt = state.questionShownAt;
+    final responseTimeMs = shownAt == null ? 0 : DateTime.now().difference(shownAt).inMilliseconds.clamp(0, 3600000);
     emit(
       state.copyWith(
         status: SpacedReviewStatus.result,
         latestResult: result,
         results: [...state.results, result],
-        responseTimesMs: [...state.responseTimesMs, elapsedMs],
+        responseTimesMs: [...state.responseTimesMs, responseTimeMs],
       ),
     );
     return result;
@@ -160,10 +148,10 @@ class SpacedReviewCubit extends Cubit<SpacedReviewState> with CubitUseCaseHandle
           status: SpacedReviewStatus.question,
           currentQuestionIndex: state.currentQuestionIndex + 1,
           latestResult: null,
+          questionShownAt: DateTime.now(),
         ),
       ),
     );
-    _restartQuestionClock();
   }
 
   /// Back to Home from the completion screen: drop the finished session and
@@ -174,11 +162,11 @@ class SpacedReviewCubit extends Cubit<SpacedReviewState> with CubitUseCaseHandle
   }
 
   Future<void> _submitAnswered() async {
-    final answered = state.answeredKeypointResults;
+    final answered = state.answeredResults;
     if (answered.isEmpty) return;
     await runUseCaseVoid(
       usecase: () => _submitUseCase(answered),
-      // A lost submit only means those keypoints come back again next time —
+      // A lost submit only means those questions come back again next time —
       // never worth interrupting the reader for.
       onFailure: (_) {},
       onSuccess: () {},
@@ -186,7 +174,9 @@ class SpacedReviewCubit extends Cubit<SpacedReviewState> with CubitUseCaseHandle
   }
 
   SpacedReviewState _clearSession(SpacedReviewState input) {
-    return _clearAnswer(input.copyWith(currentQuestionIndex: 0, results: const [], responseTimesMs: const [], latestResult: null));
+    return _clearAnswer(
+      input.copyWith(currentQuestionIndex: 0, results: const [], responseTimesMs: const [], questionShownAt: null, latestResult: null),
+    );
   }
 
   SpacedReviewState _clearAnswer(SpacedReviewState input) {

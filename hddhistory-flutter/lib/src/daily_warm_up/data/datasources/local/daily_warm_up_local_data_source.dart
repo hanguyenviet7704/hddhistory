@@ -1,7 +1,6 @@
 part of '../../../daily_warm_up.dart';
 
 abstract class DailyWarmUpLocalDataSource {
-  Future<DailyWarmUpModel?> getCachedDailyWarmUp();
   Future<void> cacheDailyWarmUp(DailyWarmUpModel model);
   Future<String> getShownDate(String userId);
   Future<void> markShownDate(String userId, String date);
@@ -19,17 +18,6 @@ class DailyWarmUpLocalDataSourceImpl implements DailyWarmUpLocalDataSource {
   final ILocalStoreService _localStoreService;
 
   DailyWarmUpLocalDataSourceImpl(this._localStoreService);
-
-  @override
-  Future<DailyWarmUpModel?> getCachedDailyWarmUp() async {
-    try {
-      final data = await _localStoreService.getMap(key: _cacheKey);
-      if (data.isEmpty) return null;
-      return DailyWarmUpModel.fromJson(data);
-    } catch (e) {
-      return null;
-    }
-  }
 
   @override
   Future<void> cacheDailyWarmUp(DailyWarmUpModel model) async {

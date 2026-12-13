@@ -15,6 +15,7 @@ class AppConfig {
   late NavigatorObserver settingRouterObserver;
   late NavigatorObserver libraryRouterObserver;
   late NavigatorObserver communityRouterObserver;
+  late NavigatorObserver examRouterObserver;
 
   BuildContext? get context => rootNaviKey.currentContext;
   BuildContext? get currentContext => rootNaviKey.currentState?.context;
@@ -32,6 +33,7 @@ class AppConfig {
     settingRouterObserver = AppDI.injector.get<NavigatorObserver>(instanceName: DIKey.settingRouterObserver);
     libraryRouterObserver = AppDI.injector.get<NavigatorObserver>(instanceName: DIKey.libraryRouterObserver);
     communityRouterObserver = AppDI.injector.get<NavigatorObserver>(instanceName: DIKey.communityRouterObserver);
+    examRouterObserver = AppDI.injector.get<NavigatorObserver>(instanceName: DIKey.examRouterObserver);
   }
 }
 
@@ -42,8 +44,6 @@ class AppService {
   static AppService get instance => _instance;
 
   ITrackingService get appTrackingService => AppDI.injector.get<ITrackingService>();
-
-  ILocalStoreService get localStoreService => AppDI.injector.get<ILocalStoreService>();
 
   IDeviceInfoService get deviceInfoService => AppDI.injector.get<IDeviceInfoService>();
 
@@ -72,10 +72,6 @@ class AppService {
         appTrackingService.trackError(error, stackTrace: stack, errorType: 'runZoneGuarded');
       },
     );
-  }
-
-  void resetDI() async {
-    await AppDI.resetDependencies();
   }
 
   Future<void> _configEnvironment() async {

@@ -9,8 +9,6 @@ abstract interface class ILocalStoreService {
   Future<bool> getBool({required String key});
   Future<void> setInt({required String key, required int value});
   Future<int> getInt({required String key});
-  Future<void> setDouble({required String key, required double value});
-  Future<double> getDouble({required String key});
   Future<void> setList<T>({required String key, required List<T> value});
   Future<List<T>> getList<T>({required String key});
   Future<void> setMap({required String key, required Map<String, dynamic> value});
@@ -66,17 +64,6 @@ class LocalStoreService implements ILocalStoreService {
   Future<int> getInt({required String key}) async {
     String? value = await _storage.read(key: key);
     return int.tryParse(value ?? '0') ?? 0;
-  }
-
-  @override
-  Future<void> setDouble({required String key, required double value}) async {
-    await _storage.write(key: key, value: value.toString());
-  }
-
-  @override
-  Future<double> getDouble({required String key}) async {
-    String? value = await _storage.read(key: key);
-    return double.tryParse(value ?? '0.0') ?? 0.0;
   }
 
   @override

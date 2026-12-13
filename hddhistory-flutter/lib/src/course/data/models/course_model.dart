@@ -66,15 +66,6 @@ enum OnboardingPath {
     exploreBetter => l10n.onboarding.onboardingV2PathExploreBetter,
   };
 
-  String get trackingId => switch (this) {
-    feelBetter => 'FEEL_BETTER',
-    thinkBetter => 'THINK_BETTER',
-    workBetter => 'WORK_BETTER',
-    connectBetter => 'CONNECT_BETTER',
-    learnBetter => 'LEARN_BETTER',
-    exploreBetter => 'EXPLORE_BETTER',
-  };
-
   String get shortTitle => switch (this) {
     feelBetter => 'Feel',
     thinkBetter => 'Think',
@@ -91,15 +82,6 @@ enum OnboardingPath {
     connectBetter => AppAsset.icons.app.icSpeechBallon.path,
     learnBetter => AppAsset.icons.app.icBook.path,
     exploreBetter => AppAsset.icons.app.icWorldMap.path,
-  };
-
-  String get imageDisable => switch (this) {
-    feelBetter => AppAsset.icons.app.icHeartDisable.path,
-    thinkBetter => AppAsset.icons.app.icCompassDisable.path,
-    workBetter => AppAsset.icons.app.icDirectHitDisable.path,
-    connectBetter => AppAsset.icons.app.icSpeechBallonDisable.path,
-    learnBetter => AppAsset.icons.app.icBookDisable.path,
-    exploreBetter => AppAsset.icons.app.icWorldMapDisable.path,
   };
 
   List<OnboardingSymptom> get symptoms => switch (this) {
@@ -204,10 +186,6 @@ enum OnboardingSymptom {
     amazedByHumanBody => l10n.onboarding.onboardingV2SymptomAmazedByHumanBody,
     unknown => l10n.onboarding.onboardingV2GenericError,
   };
-
-  String get trackingId {
-    return _$OnboardingSymptomEnumMap[this] ?? 'UNKNOWN';
-  }
 }
 
 extension CourseModelExtension on CourseModel {

@@ -1,21 +1,28 @@
 part of '../../lesson.dart';
 
-/// Practice quiz for ONE keypoint: a vertically-swiped deck of that keypoint's
-/// own exercises (design "3 · Learning" → Practice / Quiz — question deck, the
-/// `_Keypoint Swipe Lab` in `mode="quiz"`).
+/// Quiz for ONE keypoint: a vertically-swiped deck of that keypoint's own
+/// choice questions (design "3 · Learning" → Practice / Quiz — question deck,
+/// the `_Keypoint Swipe Lab` in `mode="quiz"`).
 ///
-/// Practice hangs off the keypoint: the questions come straight from the
-/// keypoint's `type: exercise` learning items, the same items the server
-/// derives a habit's practice from. Opened from the keypoint deck's terminal
-/// peek card ([KeypointDoneCard]).
+/// Part of the lesson flow since 2026-12-08 (user decision): the keypoint
+/// deck's terminal recap card ([KeypointDoneCard]) hands over to this quiz on
+/// Continue whenever the keypoint has gradable choice questions
+/// ([QuizCardAnswer.lessonQuizQuestionsOf]), and the keypoint completion screen
+/// follows it. One card per question plus a terminal done card, forward reveal
+/// gated on grading (answer → verdict + explanation → swipe on), swipe back
+/// always free, rendering shared through [QuizQuestionCard].
 ///
-/// Same deck mechanics as [HabitQuizPage] — one card per question plus a
-/// terminal done card, forward reveal gated on grading, swipe back always free —
-/// with the question rendering shared through [QuizQuestionCard]. What is
-/// deliberately DIFFERENT: nothing is submitted anywhere. The keypoint was
-/// already completed by reading it, there is no attempt endpoint for keypoint
-/// practice, and filing it as lesson progress would overwrite the read
-/// completion with quiz scores nobody asked to be graded on.
+/// What is deliberately NOT done: filing the quiz as lesson progress. The
+/// keypoint was already completed by reading it, and
+/// `PUT /courses-user-progress/exercises` would overwrite the read completion
+/// with quiz scores. Each graded single/multiple choice answer IS reported to
+/// the per-question review schedule ("Ôn tập hôm nay") through
+/// [RecordPracticeAnswersUseCase] — fire and forget, schedule only, so a failed
+/// report never disturbs the quiz.
+///
+/// Both ways out — the done card's Continue and the header ✕ (leave mid-quiz)
+/// — pop with the answers so far, which the caller reads as "go on to the
+/// keypoint completion". A system back (null result) returns to the recap card.
 class KeypointQuizPage extends StatefulWidget {
   final String title;
   final List<QuestionEntity> questions;
@@ -24,8 +31,8 @@ class KeypointQuizPage extends StatefulWidget {
 
   /// Pushed imperatively rather than through a typed go_router route because it
   /// carries entities, and the repo has no `$extra` typed routes to follow.
-  /// Resolves with the deck's answers as checked so far. The Practice Hub
-  /// ignores the value.
+  /// Resolves with the deck's answers as checked so far, or null when the reader
+  /// backed out with the system back gesture.
   static Future<List<QuizCardAnswer>?> push(
     BuildContext context, {
     required String title,
@@ -53,10 +60,15 @@ class _KeypointQuizPageState extends State<KeypointQuizPage> {
   /// times the reader swipes back and forth over it.
   bool _completeViewTracked = false;
 
+  /// When each question card first came on screen — the review schedule's
+  /// response time runs from here to that card's check tap.
+  final Map<int, DateTime> _shownAt = {};
+
   @override
   void initState() {
     super.initState();
     _answers = widget.questions.where(QuizCardAnswer.isPlayableQuestion).map(QuizCardAnswer.new).toList();
+    _shownAt[0] = DateTime.now();
     LessonTracking.pracQuizScrView();
   }
 
@@ -84,6 +96,7 @@ class _KeypointQuizPageState extends State<KeypointQuizPage> {
       _completeViewTracked = true;
       LessonTracking.pracQuizCompleteScrView();
     }
+    if (page < _answers.length) _shownAt.putIfAbsent(page, DateTime.now);
     setState(() {
       _index = page;
       if (page > _furthest) _furthest = page;
@@ -111,6 +124,17 @@ class _KeypointQuizPageState extends State<KeypointQuizPage> {
       isCorrect: _answers[index].isCorrect,
     );
     KeypointExerciseAction.trackResultViewed();
+    _recordPracticeAnswer(index);
+  }
+
+  /// Graded choice answer → review schedule only (see the class doc). A card is
+  /// graded once (`QuizCardAnswer.check` is idempotent and the check button
+  /// goes away), so each question is reported at most once per run.
+  void _recordPracticeAnswer(int index) {
+    final answer = _answers[index];
+    final entry = practiceReviewResult(answer.question, correct: answer.isCorrect, shownAt: _shownAt[index]);
+    if (entry == null) return;
+    unawaited(AppDI.injector.get<RecordPracticeAnswersUseCase>()([entry]).run());
   }
 
   @override
@@ -309,35 +333,15 @@ class _KeypointQuizPageState extends State<KeypointQuizPage> {
               ),
             ),
             22.verticalSpace,
-            // Design ("3 · Learning" → Sau Check): the quiz's terminal card ends
-            // the whole lesson flow with "Back to roadmap" — not a pop back to
-            // the hub. The imperatively pushed routes (this quiz, the practice
-            // hub) must be popped BEFORE `.go`: they are not go_router pages, so
-            // a location change alone would leave them stacked on top of the
-            // roadmap it navigated to.
+            // In the lesson flow the quiz is one step between the reading deck
+            // and the keypoint completion screen, so its terminal card just
+            // hands back — the caller ([KeypointDoneCard]) moves on.
             QuizActionPill(
-              label: context.l10n.lesson.practiceQuizDoneButton,
+              label: context.l10n.common.kContinue,
               isEnabled: true,
               onPressed: () {
                 AppHaptic.select();
-                // The lesson session truly ends here — same hygiene as the
-                // completion page's own exit.
-                unawaited(AppDI.injector.get<LiveActivityService>().end());
-                unawaited(cancelLiveActivityReturnNudge());
-                // `.go` FIRST: it only swaps the go_router pages underneath and
-                // leaves this imperative route mounted, so `context` is still
-                // live for it. Popping first would dispose this page and hand
-                // `.go` a defunct context.
-                CourseRoadmapRoute().go(context);
-                // Pop only on the NEXT frame: the router applies the page swap
-                // on its own build, so popping in the same tick reveals the
-                // lesson-complete page for the frames in between — a flash of a
-                // screen the reader already left. One frame later the roadmap
-                // is what's underneath, and the pop lands straight on it.
-                final navigator = Navigator.of(context);
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  navigator.popUntil((route) => route.settings is Page);
-                });
+                Navigator.of(context).pop(_answers);
               },
             ),
           ],

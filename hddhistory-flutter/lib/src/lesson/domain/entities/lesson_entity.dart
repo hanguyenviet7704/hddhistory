@@ -27,15 +27,6 @@ abstract class LessonEntity with _$LessonEntity {
 }
 
 extension LessonEntityListExtension on List<LessonEntity> {
-  LessonEntity lessonRolePlay(String lessonId) {
-    int index = indexWhere((lesson) => lesson.id == lessonId);
-    if (index == -1) return LessonEntity();
-    for (int i = index; i >= 0; i--) {
-      if (elementAt(i).type == LessonType.roleplay) return elementAt(i);
-    }
-    return LessonEntity();
-  }
-
   List<LessonEntity> applySequentialUnlock({bool enableAutoUnlock = true}) {
     if (!enableAutoUnlock) return toList();
     final lessons = toList();
@@ -89,12 +80,6 @@ extension LessonEntityExtension on LessonEntity {
     return id == other.id;
   }
 
-  List<KeypointEntity> get sortedKeypoints {
-    List<KeypointEntity> sortedKeypoints = List<KeypointEntity>.from(keypoints);
-    sortedKeypoints.sort((a, b) => a.strengthLevel.index.compareTo(b.strengthLevel.index));
-    return sortedKeypoints;
-  }
-
   String get trackingName => title.en;
 
   String get trackingNameOrText => title.en.isNotEmpty ? title.en : title.text;
@@ -135,23 +120,10 @@ extension LessonEntityExtension on LessonEntity {
     return copyWith(keypoints: updatedKeypoints);
   }
 
-  LessonEntity markInProgressForRoadmap() {
-    if (roadmapProgress != ProcessEnum.notStarted) return this;
-    return copyWithRoadmapProgress(ProcessEnum.inProgress);
-  }
-
   String get roadmapIconUrl {
     if (roadmapProgress == ProcessEnum.notStarted) return icon.url;
     if (lightIcon.url.isNotEmpty) return lightIcon.url;
     return icon.url;
-  }
-
-  String get displayTitleForNextLesson {
-    if (type == LessonType.lesson) {
-      final keypointTitle = firstKeypoint.title.text;
-      if (keypointTitle.isNotEmpty) return keypointTitle;
-    }
-    return title.text;
   }
 
   String get roadmapDisplayImage {

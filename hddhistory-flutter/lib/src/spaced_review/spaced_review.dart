@@ -20,6 +20,7 @@ part 'domain/entities/spaced_review_today_entity.dart';
 part 'domain/repositories/i_spaced_review_repository.dart';
 part 'domain/usecases/get_spaced_review_today_usecase.dart';
 part 'domain/usecases/submit_spaced_review_usecase.dart';
+part 'domain/usecases/record_practice_answers_usecase.dart';
 
 //* Presentation Layer - BLoC or Cubit - States, Events, Cubits, Blocs
 part 'presentation/cubits/spaced_review_state.dart';

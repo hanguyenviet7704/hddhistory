@@ -12,7 +12,7 @@ class SpacedReviewHomeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<SpacedReviewCubit, SpacedReviewState>(
-      buildWhen: (previous, current) => previous.hasReviewAvailable != current.hasReviewAvailable || previous.sessionKeypointCount != current.sessionKeypointCount,
+      buildWhen: (previous, current) => previous.hasReviewAvailable != current.hasReviewAvailable || previous.sessionQuestionCount != current.sessionQuestionCount,
       builder: (context, state) {
         if (!state.hasReviewAvailable) return const SizedBox.shrink();
 
@@ -21,7 +21,7 @@ class SpacedReviewHomeCard extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 22.h),
           child: Semantics(
             button: true,
-            label: '${l10n.homeCardTitle}. ${l10n.homeCardSubtitle(total: state.sessionKeypointCount)}',
+            label: '${l10n.homeCardTitle}. ${l10n.homeCardSubtitle(total: state.sessionQuestionCount, minutes: state.sessionMinutes)}',
             excludeSemantics: true,
             child: GestureDetector(
               key: const Key('spaced-review-home-card'),
@@ -53,7 +53,7 @@ class SpacedReviewHomeCard extends StatelessWidget {
                           ),
                           4.verticalSpace,
                           AppText(
-                            l10n.homeCardSubtitle(total: state.sessionKeypointCount),
+                            l10n.homeCardSubtitle(total: state.sessionQuestionCount, minutes: state.sessionMinutes),
                             maxLines: 2,
                             style: AppStyle.text13.copyWith(color: const Color(0xFF5F6F86)),
                           ),

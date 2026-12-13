@@ -52,6 +52,10 @@ extension PageStateX on PageState {
       // The community hub is a tab; without its name here the pill vanished the
       // moment the fifth tab was opened, leaving no way to any other tab.
       RouteNamed.community,
+      // Luyện đề tab root. Take and result are deliberately NOT here: a timed
+      // paper and its solutions take the whole screen, and the pill would
+      // invite a tab switch mid-attempt.
+      RouteNamed.exam,
       // A topic keeps the pill too — design `S-03` draws the nav bar on it. The
       // post, weekly and compose screens deliberately do NOT appear here: those
       // take the whole screen in the design, and their own back arrow is the way

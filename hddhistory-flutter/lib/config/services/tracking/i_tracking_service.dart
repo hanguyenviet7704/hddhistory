@@ -7,16 +7,9 @@ abstract interface class ITrackingService {
   Future<void> trackEvent(String eventName, {Map<String, dynamic>? parameters});
   Future<void> setUserProperties(Map<String, dynamic> properties);
   Future<void> trackError(dynamic exception, {StackTrace? stackTrace, Map<String, dynamic>? context, String? errorType});
-  Future<void> trackBreadcrumb(String message, {Map<String, dynamic>? data, String? category});
 
   //* Splash & Onboarding events
   Future<void> trackSplashScrView({String? userId});
-  Future<void> trackObdIntro1ScrView();
-  Future<void> trackObdIntro1Continue();
-  Future<void> trackObdIntro2ScrView();
-  Future<void> trackObdIntro2Click();
-  Future<void> trackObdLanguagePopupView(String source);
-  Future<void> trackObdLanguageClick(String language);
   Future<void> trackObdNameScrView();
   Future<void> trackObdNameClick();
   Future<void> trackObdNameContinue();
@@ -71,45 +64,12 @@ abstract interface class ITrackingService {
 
   //* Home events
   Future<void> trackHomeScrView();
-  Future<void> trackHomeTabSwitch(String tabType);
-  Future<void> trackHomeSkillClick(CategoryEntity category);
-  Future<void> trackHomeStreakChipClick({required int currentStreak});
   Future<void> trackHomePremiumClick();
   Future<void> trackPaywallWinBackShown({required int delaySeconds});
   Future<void> trackHomeStreakPopupView({required int currentStreak});
   Future<void> trackHomeStreakPopupClose({required int currentStreak});
   Future<void> trackInAppSurveyEntryView({required String source});
-  Future<void> trackInAppSurveyEntryClick({required String source});
-  Future<void> trackInAppSurveyPopupView({required String source, required String step});
-  Future<void> trackInAppSurveyPopupClose({required String source, required String step});
-  Future<void> trackInAppSurveyEmojiClick({required String source, required String branchId, required int branchIndex});
-  Future<void> trackInAppSurveyClosedQuestionView({required String source, required String branchId, required int branchIndex});
-  Future<void> trackInAppSurveyClosedOptionClick({
-    required String source,
-    required String branchId,
-    required int branchIndex,
-    required List<String> selectedOptionIds,
-  });
-  Future<void> trackInAppSurveyClosedContinueClick({
-    required String source,
-    required String branchId,
-    required int branchIndex,
-    required List<String> selectedOptionIds,
-  });
-  Future<void> trackInAppSurveyOpenQuestionView({
-    required String source,
-    required String branchId,
-    required int branchIndex,
-    required List<String> selectedOptionIds,
-  });
   Future<void> trackInAppSurveySendClick({
-    required String source,
-    required String branchId,
-    required int branchIndex,
-    required List<String> selectedOptionIds,
-    required bool feedbackEmpty,
-  });
-  Future<void> trackInAppSurveySendSuccess({
     required String source,
     required String branchId,
     required int branchIndex,
@@ -177,24 +137,6 @@ abstract interface class ITrackingService {
   Future<void> trackDailyWarmUpExploreMoreClick({required String suggestedCourseId});
   Future<void> trackDailyWarmUpRouteFailure({required String suggestedCourseId, required String failureStage});
 
-  //* Course selection events
-  Future<void> trackCourseSelectAllCourseView({required String source});
-  Future<void> trackCourseSelectMyCourseView({required String source});
-  Future<void> trackCourseSelectCategorySlide();
-  Future<void> trackCourseSelectCategoryClick(CategoryEntity category, {required bool isRightDirection});
-  Future<void> trackCourseSelectFirstCourseClick(CategoryEntity category, CourseEntity course);
-  Future<void> trackCourseSelectCourseClick(
-    CategoryEntity category,
-    CourseEntity course, {
-    required String source,
-  });
-  Future<void> trackCourseSelectExit();
-  Future<void> trackCourseSelectAllCourseScroll({required bool isSameCategory});
-
-  //* Course events
-  Future<void> trackPopupLearningIntroScrView(CourseEntity course);
-  Future<void> trackPopupLearningIntroContinue();
-  Future<void> trackPopupLearningIntroSwipe();
   Future<void> trackRoadmapScrView(
     CourseTrackingData trackingData, {
     required String roadmapSource,
@@ -204,8 +146,6 @@ abstract interface class ITrackingService {
     required String itemType,
     required String itemState,
   });
-  Future<void> trackPopupItemImp(CourseLessonTrackingData trackingData);
-  Future<void> trackPopupItemClick(CourseLessonTrackingData trackingData);
   Future<void> trackRoadmapItemScroll(CourseTrackingData trackingData);
   Future<void> trackRoadmapQuickLearningClick(
     CourseTrackingData trackingData, {
@@ -379,14 +319,7 @@ abstract interface class ITrackingService {
 
   //* Keypoint audio events
   Future<void> trackKeypointAudioPopupView(KeypointTrackingData trackingData);
-  Future<void> trackKeypointAudioPopupReadClick(KeypointTrackingData trackingData);
-  Future<void> trackKeypointAudioPopupListenClick(KeypointTrackingData trackingData);
   Future<void> trackKeypointAudioPopupExitClick(KeypointTrackingData trackingData);
-  Future<void> trackKeypointAudioScreenView(
-    KeypointTrackingData trackingData, {
-    required String mode,
-    required String source,
-  });
   Future<void> trackKeypointAudioModeSwitch(
     KeypointTrackingData trackingData, {
     required String mode,
@@ -398,21 +331,6 @@ abstract interface class ITrackingService {
     KeypointTrackingData trackingData, {
     required int audioPosition,
   });
-  Future<void> trackKeypointAudioExitClick(
-    KeypointTrackingData trackingData, {
-    required int audioPosition,
-  });
-  Future<void> trackKeypointAudioSeekBackClick(
-    KeypointTrackingData trackingData, {
-    required int seekFromSecond,
-    required int seekToSecond,
-  });
-  Future<void> trackKeypointAudioSeekForwardClick(
-    KeypointTrackingData trackingData, {
-    required int seekFromSecond,
-    required int seekToSecond,
-  });
-  Future<void> trackKeypointAudioSpeedOpen(KeypointTrackingData trackingData);
   Future<void> trackKeypointAudioSpeedSelect(
     KeypointTrackingData trackingData, {
     required double speed,
@@ -431,7 +349,6 @@ abstract interface class ITrackingService {
     KeypointTrackingData trackingData, {
     required String source,
   });
-  Future<void> trackKeypointExerciseClick(KeypointTrackingData trackingData);
   Future<void> trackKeypointExerciseMultiClick(KeypointTrackingData trackingData);
   Future<void> trackKeypointExerciseDrag(KeypointTrackingData trackingData);
   Future<void> trackKeypointExerciseArrange(KeypointTrackingData trackingData);
@@ -464,12 +381,6 @@ abstract interface class ITrackingService {
   });
   Future<void> trackKeypointBadgeUpdateScrView(KeypointTrackingData trackingData);
   Future<void> trackKeypointFinishComplete(KeypointTrackingData trackingData);
-  Future<void> trackLessonFinishScrView(CourseLessonTrackingData trackingData);
-  Future<void> trackKeypointExitClick(
-    KeypointTrackingData trackingData, {
-    required int cardIndex,
-    required String cardType,
-  });
   Future<void> trackKeypointExitPopupView(
     KeypointTrackingData trackingData, {
     required String mode,
@@ -480,8 +391,6 @@ abstract interface class ITrackingService {
     KeypointTrackingData trackingData, {
     required String option,
   });
-  Future<void> trackKeypointPopupNavView(KeypointTrackingData trackingData);
-  Future<void> trackKeypointPopupNavContinue(KeypointTrackingData trackingData);
   Future<void> trackCompletionStreakSuccessView({
     required String variant,
     required int currentStreak,
@@ -568,24 +477,10 @@ abstract interface class ITrackingService {
     required String source,
   });
 
-  //* Subscription events
-  Future<void> trackSubscriptionRenewed(String packageId);
-  Future<void> trackSubscriptionCancelled(String packageId);
-  Future<void> trackSubscriptionExpired(String packageId);
   Future<void> trackSubscriptionFailed(String packageId);
   Future<void> trackSubscriptionCompleted(String packageId);
 
-  //* Profile events
-  Future<void> trackProfileView();
-  Future<void> trackProfileScrView();
-  Future<void> trackProfileLanguageView();
-  Future<void> trackProfileLanguageSelect(String language);
-  Future<void> trackProfileSignoutClick();
   Future<void> trackProfileUpgradeClick({String? source});
-  Future<void> trackProfileSettingClick();
-  Future<void> trackProfileSettingsClick();
-  Future<void> trackProfileAchieveSeeall();
-  Future<void> trackProfileMycourseClick();
 
   //* Achievement events
   Future<void> trackProfileAchieveScrView();
@@ -607,29 +502,17 @@ abstract interface class ITrackingService {
   Future<void> trackSettingScrView();
   Future<void> trackSettingScroll();
   Future<void> trackSettingBackClick();
-  Future<void> trackSettingProfileClick();
   Future<void> trackSettingProfileEditClick();
   Future<void> trackSettingProfileDoneClick();
-  Future<void> trackSettingProfileDeleteClick();
   Future<void> trackProfileDeleteScrView();
   Future<void> trackProfileDeleteOptionClick(String value);
-  Future<void> trackSettingDetailClick();
-  Future<void> trackSettingDetailScrView();
-  Future<void> trackSettingLanguageClick(String currentLanguage);
-  Future<void> trackSettingLanguageScrView(String currentLanguage);
-  Future<void> trackSettingsLangBackClick();
-  Future<void> trackSettingsLangSelect(String language);
   Future<void> trackSettingTermClick();
   Future<void> trackSettingRestorePurchClick();
   Future<void> trackSettingLogoutClick();
   Future<void> trackSettingPremiumClick();
-  Future<void> trackSettingNotificationToggleOn();
-  Future<void> trackSettingNotificationToggleOff();
   Future<void> trackSettingNotifToggle(bool enabled);
   Future<void> trackSettingHapticToggle(bool enabled);
   Future<void> trackPremiumScrView();
-  Future<void> trackPremiumScroll();
-  Future<void> trackPremiumInforSwipe();
   Future<void> trackPremiumRestoreClick();
   Future<void> trackPremiumPurchase({required String productId, required String price});
   Future<void> trackPremiumScrExit();

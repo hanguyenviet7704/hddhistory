@@ -36,7 +36,6 @@ part 'presentation/cubits/setting/theme_mode_cubit.dart';
 part 'presentation/pages/comming_soon_page.dart';
 part 'presentation/pages/common_error_page.dart';
 part 'presentation/pages/no_internet_connection.dart';
-part 'presentation/pages/server_error_page.dart';
 
 //* Presentation Layer - Widgets
 part 'presentation/widgets/course_card_meta.dart';

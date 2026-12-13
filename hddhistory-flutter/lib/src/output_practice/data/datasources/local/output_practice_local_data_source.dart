@@ -7,8 +7,6 @@ abstract class OutputPracticeLocalDataSource {
   Future<void> cacheConversation(String sectionId, OutputPracticeConversationModel model);
   Future<OutputPracticeConversationUsageModel?> getCachedConversationUsage(String sectionId);
   Future<void> cacheConversationUsage(String sectionId, OutputPracticeConversationUsageModel model);
-  Future<void> clearConversation(String sectionId);
-  Future<void> clearMessages(String conversationId);
 }
 
 @LazySingleton(as: OutputPracticeLocalDataSource)
@@ -89,24 +87,6 @@ class OutputPracticeLocalDataSourceImpl implements OutputPracticeLocalDataSource
         key: _usageKey(sectionId),
         value: model.toJson(),
       );
-    } catch (e) {
-      // Handle error silently
-    }
-  }
-
-  @override
-  Future<void> clearConversation(String sectionId) async {
-    try {
-      await _localStoreService.remove(key: _conversationKey(sectionId));
-    } catch (e) {
-      // Handle error silently
-    }
-  }
-
-  @override
-  Future<void> clearMessages(String conversationId) async {
-    try {
-      await _localStoreService.remove(key: _messagesKey(conversationId));
     } catch (e) {
       // Handle error silently
     }
