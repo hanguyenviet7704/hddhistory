@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { ConfigurationProvider } from '@base/config/configuration.provider';
 
+import { KokoroTtsService } from './kokoro-tts.service';
 import { TtsService } from './tts.service';
 import { VbeeTtsService } from './vbee-tts.service';
 
@@ -18,10 +19,10 @@ import { VbeeTtsService } from './vbee-tts.service';
  * packaging was catalogue-shaped.
  */
 @Module({
-  providers: [TtsService, VbeeTtsService, ConfigurationProvider],
+  providers: [TtsService, VbeeTtsService, KokoroTtsService, ConfigurationProvider],
   // `VbeeTtsService` is exported for the two things that need it directly and
   // are NOT synthesis: the admin voice picker, and the guard that refuses to
   // switch a course to a provider whose credentials are missing.
-  exports: [TtsService, VbeeTtsService],
+  exports: [TtsService, VbeeTtsService, KokoroTtsService],
 })
 export class TtsModule {}

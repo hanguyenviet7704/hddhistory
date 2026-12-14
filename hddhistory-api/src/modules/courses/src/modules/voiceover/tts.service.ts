@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { MsEdgeTTS, OUTPUT_FORMAT, Voice } from 'msedge-tts';
 
+import { KokoroTtsService, parseKokoroVoice } from './kokoro-tts.service';
 import { parseVbeeVoice, VbeeTtsService } from './vbee-tts.service';
 
 // Free, no-key neural voices via the Microsoft Edge "Read Aloud" endpoint.
@@ -67,7 +68,10 @@ export class TtsService {
   // The one paid provider, reached only through a `vbee:` voice name (see
   // [synthesizeMp3]). Injected rather than resolved per call so the routing
   // stays a property of the voice, not of the caller.
-  constructor(private readonly vbee: VbeeTtsService) {}
+  constructor(
+    private readonly vbee: VbeeTtsService,
+    private readonly kokoro: KokoroTtsService,
+  ) {}
 
   /// The endpoint's whole voice list, fetched at most once per process (it
   /// changes on Microsoft's release schedule, not ours). Held as the in-flight
@@ -174,6 +178,9 @@ export class TtsService {
     // `rate` is an SSML prosody string and has no Vbee equivalent (its speed
     // lives in the request body, from VBEE_SPEED). Nothing passes one today;
     // warn rather than silently read at a pace the caller did not ask for.
+    const kokoroVoice = parseKokoroVoice(voiceName);
+    if (kokoroVoice) return this.kokoro.synthesizeMp3(clean, kokoroVoice);
+
     const vbeeVoice = parseVbeeVoice(voiceName);
     if (vbeeVoice) {
       if (rate) {

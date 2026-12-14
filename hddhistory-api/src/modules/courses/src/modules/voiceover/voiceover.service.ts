@@ -23,6 +23,7 @@ import {
 } from './narration-text.util';
 import { KeypointAudioClipRepository } from './repository/keypoint-audio-clip.repository';
 import { KeypointAudioClip } from './schema/keypoint-audio-clip.schema';
+import { KokoroTtsService, toKokoroVoiceName } from './kokoro-tts.service';
 import { TtsService, VOICEOVER_LANGS } from './tts.service';
 import { toVbeeVoiceName, VbeeTtsService } from './vbee-tts.service';
 import { VoiceoverMergeService } from './voiceover-merge.service';
@@ -203,6 +204,13 @@ export interface VbeeBudget {
   remaining: number;
 }
 
+/** Unknown or absent stored values read as the free default. */
+function normalizeViProvider(stored?: string | null): VoiceoverProvider {
+  return stored === VoiceoverProvider.VBEE || stored === VoiceoverProvider.KOKORO
+    ? stored
+    : VoiceoverProvider.EDGE;
+}
+
 @Injectable()
 export class VoiceoverService {
   private readonly logger = new Logger(VoiceoverService.name);
@@ -218,6 +226,7 @@ export class VoiceoverService {
     private readonly voiceoverMergeService: VoiceoverMergeService,
     private readonly voiceoverSettingsService: VoiceoverSettingsService,
     private readonly vbee: VbeeTtsService,
+    private readonly kokoro: KokoroTtsService,
     private readonly audioClipRepository: KeypointAudioClipRepository,
   ) {}
 
@@ -288,6 +297,10 @@ export class VoiceoverService {
     const viProvider =
       opts?.viProvider ?? (await this.resolveKeypointViProvider(keypointId));
     const viaVbee = viProvider === VoiceoverProvider.VBEE;
+    const viaKokoro = viProvider === VoiceoverProvider.KOKORO;
+    // Both get their own pool and a concatenated whole-keypoint file; only
+    // Vbee is billed, so only Vbee draws on the character budget.
+    const viaSeparatePool = viaVbee || viaKokoro;
 
     const prevVoices: Record<string, string> = prev.voices ?? {};
     const voices: Record<string, string> = {};
@@ -302,6 +315,10 @@ export class VoiceoverService {
           // makes a provider switch read as a narrator change to `sameVoice`
           // below, re-dubbing the whole language rather than leaving clips of
           // two bitrates side by side in one merged file.
+          if (viaKokoro && lang === VBEE_LANG) {
+            voices[lang] = toKokoroVoiceName(this.kokoro.defaultVoice);
+            return;
+          }
           if (viaVbee && lang === VBEE_LANG) {
             voices[lang] = toVbeeVoiceName(
               await this.voiceoverSettingsService.resolveVbeeVoiceCode(),
@@ -381,7 +398,7 @@ export class VoiceoverService {
       // walk was sequential. With the cards synthesised concurrently, pushing
       // would order the clips by whichever request happened to finish first and
       // hand every card a neighbour's audio.
-      const langViaVbee = viaVbee && lang === VBEE_LANG;
+      const langViaVbee = viaSeparatePool && lang === VBEE_LANG;
       const plan: LangDubPlan = {
         lang,
         text,
@@ -396,7 +413,9 @@ export class VoiceoverService {
         viaVbee: langViaVbee,
         needsWholeConcat: false,
         voiceChanged: !sameVoice,
-        ...(langViaVbee && opts?.budget ? { budget: opts.budget } : {}),
+        ...(langViaVbee && viaVbee && opts?.budget
+          ? { budget: opts.budget }
+          : {}),
       };
       plans.push(plan);
 
@@ -498,7 +517,10 @@ export class VoiceoverService {
     // to report and are deliberately ignored.
     await Promise.all([
       runWithConcurrency(tasks, this.concurrency),
-      runWithConcurrency(vbeeTasks, this.vbee.concurrency),
+      runWithConcurrency(
+        vbeeTasks,
+        viaKokoro ? this.kokoro.concurrency : this.vbee.concurrency,
+      ),
     ]);
 
     // PASS 2b — BUILD THE WHOLE-KEYPOINT FILE FOR THE PAID LANGUAGES, for free.
@@ -888,9 +910,7 @@ export class VoiceoverService {
   /** The engine that dubs a course's Vietnamese; `edge` unless opted in. */
   async resolveCourseViProvider(courseId: string): Promise<VoiceoverProvider> {
     const stored = await this.courseRepository.findVoiceoverViProvider(courseId);
-    return stored === VoiceoverProvider.VBEE
-      ? VoiceoverProvider.VBEE
-      : VoiceoverProvider.EDGE;
+    return normalizeViProvider(stored);
   }
 
   /**
@@ -942,6 +962,12 @@ export class VoiceoverService {
     if (provider === VoiceoverProvider.VBEE && !this.vbee.isConfigured) {
       throw new BadRequestException(
         'Vbee is not configured on this environment (VBEE_APP_ID / VBEE_TOKEN)',
+      );
+    }
+
+    if (provider === VoiceoverProvider.KOKORO && !this.kokoro.isConfigured) {
+      throw new BadRequestException(
+        'Kokoro is not configured on this environment (KOKORO_URL)',
       );
     }
 
@@ -1257,10 +1283,7 @@ export class VoiceoverService {
         summary: status.summary,
         // Projected by `findAllBriefTitles`, so the toggle state costs no extra
         // query — courses written before the field exists read as `edge`.
-        viProvider:
-          course.voiceoverViProvider === VoiceoverProvider.VBEE
-            ? VoiceoverProvider.VBEE
-            : VoiceoverProvider.EDGE,
+        viProvider: normalizeViProvider(course.voiceoverViProvider),
       });
     }
 

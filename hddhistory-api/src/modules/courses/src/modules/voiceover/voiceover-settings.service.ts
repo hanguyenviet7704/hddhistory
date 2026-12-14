@@ -3,6 +3,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { RequestService } from '@base/service/request.service';
 
 import { VoiceoverSettingsRepository } from './repository/voiceover-settings.repository';
+import { KokoroTtsService } from './kokoro-tts.service';
 import { VbeeTtsService, VbeeVoice } from './vbee-tts.service';
 
 /** What the admin needs to render the narrator panel in one call. */
@@ -11,6 +12,8 @@ export interface VoiceoverSettingsView {
   vbeeVoiceCode: string;
   /** False when VBEE_APP_ID / VBEE_TOKEN are missing — the toggle stays off. */
   vbeeConfigured: boolean;
+  /** False when KOKORO_URL is missing — the Kokoro option stays disabled. */
+  kokoroConfigured: boolean;
   /**
    * Set when the stored code could not be found in any Vbee catalogue. Not an
    * error — see [VoiceoverSettingsService.updateVbeeVoice] — but the admin
@@ -24,6 +27,7 @@ export class VoiceoverSettingsService {
   constructor(
     private readonly settingsRepository: VoiceoverSettingsRepository,
     private readonly vbee: VbeeTtsService,
+    private readonly kokoro: KokoroTtsService,
     private readonly requestService: RequestService,
   ) {}
 
@@ -47,6 +51,7 @@ export class VoiceoverSettingsService {
     return {
       vbeeVoiceCode: await this.resolveVbeeVoiceCode(),
       vbeeConfigured: this.vbee.isConfigured,
+      kokoroConfigured: this.kokoro.isConfigured,
     };
   }
 

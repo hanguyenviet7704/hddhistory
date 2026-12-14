@@ -12,6 +12,11 @@ export enum VoiceoverProvider {
   EDGE = 'edge',
   /** Paid Vbee, billed per character. Opted into per course, in admin. */
   VBEE = 'vbee',
+  /**
+   * Self-hosted Kokoro-Vietnamese (`video/tools/kokoro_server.py`). Free, no
+   * quota; refused when `KOKORO_URL` is not set.
+   */
+  KOKORO = 'kokoro',
 }
 
 /** The one locale [VoiceoverProvider] applies to. */
