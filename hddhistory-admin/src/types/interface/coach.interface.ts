@@ -41,13 +41,19 @@ export interface CoachConfigView {
   model: string | null;
   defaultModel: string;
   dailyQuestionLimit: number;
+  /** How the Coach reads questions; absent on servers older than the switch. */
+  understanding?: CoachUnderstanding;
 }
+
+/** `rules` = phrase rules (default, old behaviour); `model` = trained model, rules as fallback. */
+export type CoachUnderstanding = "rules" | "model";
 
 export interface CoachConfigUpdate {
   enabled?: boolean;
   model?: string | null;
   /** 1–1000. */
   dailyQuestionLimit?: number;
+  understanding?: CoachUnderstanding;
 }
 
 export interface CoachAdminTurnView extends CoachTurnView {

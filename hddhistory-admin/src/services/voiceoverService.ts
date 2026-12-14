@@ -104,7 +104,7 @@ export const voiceoverService = {
 };
 
 /** Which speech engine dubs a course's Vietnamese. Other locales are always Edge. */
-export type VoiceoverProviderKind = "edge" | "vbee";
+export type VoiceoverProviderKind = "edge" | "vbee" | "kokoro";
 
 export interface VbeeVoice {
   code: string;
@@ -120,6 +120,8 @@ export interface VoiceoverSettings {
   vbeeVoiceCode: string;
   /** False when the environment has no Vbee credentials — the toggle stays off. */
   vbeeConfigured: boolean;
+  /** False when the API has no KOKORO_URL — the Kokoro option stays disabled. */
+  kokoroConfigured?: boolean;
   /**
    * Present when a pasted code is not in any Vbee catalogue. Not a rejection —
    * community and cloned voices are legitimately unlisted — so the panel shows

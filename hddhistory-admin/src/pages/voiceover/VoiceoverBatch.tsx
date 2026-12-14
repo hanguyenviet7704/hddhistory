@@ -354,6 +354,8 @@ export default function VoiceoverBatch() {
       showSuccess(
         next === "vbee"
           ? "Đã bật Vbee cho tiếng Việt của khoá này. Bấm Dub để áp dụng."
+          : next === "kokoro"
+          ? "Đã bật Kokoro cho tiếng Việt của khoá này. Bấm Dub để áp dụng."
           : "Đã trả khoá này về giọng Edge miễn phí. Bấm Dub để áp dụng."
       );
       return true;
@@ -847,37 +849,33 @@ export default function VoiceoverBatch() {
                         <td className="px-4 py-3">
                           {/* Vietnamese only. The other four locales have no
                               paid option, so there is nothing to choose. */}
-                          <button
-                            type="button"
-                            onClick={() =>
+                          <select
+                            value={course.viProvider}
+                            onChange={(e) =>
                               handleToggleProvider(
                                 course,
-                                course.viProvider === "vbee" ? "edge" : "vbee"
+                                e.target.value as VoiceoverProviderKind
                               )
                             }
-                            disabled={
-                              !settings?.vbeeConfigured ||
-                              anyRunning ||
-                              togglingRows.has(course.courseId)
-                            }
-                            title={
-                              !settings?.vbeeConfigured
-                                ? "Vbee chưa được cấu hình trên môi trường này"
-                                : course.viProvider === "vbee"
-                                ? "Đang dùng Vbee (tốn điểm) — bấm để trả về Edge"
-                                : "Đang dùng Edge (miễn phí) — bấm để chuyển sang Vbee"
-                            }
-                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${
+                            disabled={anyRunning || togglingRows.has(course.courseId)}
+                            aria-label="Giọng tiếng Việt của khoá"
+                            title="Edge: miễn phí · Vbee: tốn điểm · Kokoro: tự host, miễn phí"
+                            className={`rounded-full border-0 px-2.5 py-0.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${
                               course.viProvider === "vbee"
-                                ? "bg-purple-100 text-purple-700 hover:bg-purple-200"
-                                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                ? "bg-purple-100 text-purple-700"
+                                : course.viProvider === "kokoro"
+                                ? "bg-emerald-100 text-emerald-700"
+                                : "bg-slate-100 text-slate-600"
                             }`}
                           >
-                            {togglingRows.has(course.courseId) && (
-                              <Loader2Icon className="h-3 w-3 animate-spin" />
-                            )}
-                            {course.viProvider === "vbee" ? "Vbee" : "Edge"}
-                          </button>
+                            <option value="edge">Edge</option>
+                            <option value="vbee" disabled={!settings?.vbeeConfigured}>
+                              Vbee
+                            </option>
+                            <option value="kokoro" disabled={!settings?.kokoroConfigured}>
+                              Kokoro
+                            </option>
+                          </select>
                         </td>
                         <td className="px-4 py-3 text-right">
                           <div className="flex justify-end gap-2">

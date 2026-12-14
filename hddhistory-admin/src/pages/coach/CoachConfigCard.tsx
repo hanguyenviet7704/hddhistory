@@ -13,6 +13,7 @@ import { coachService } from "../../services/coachService";
 import { CoachConfigView } from "../../types/interface/coach.interface";
 import { useNotification } from "../../utils/hooks/useNotification";
 import { apiErrorMessage } from "./coachLabels";
+import CoachUnderstandingField from "./CoachUnderstandingField";
 
 const LIMIT_MIN = 1;
 const LIMIT_MAX = 1000;
@@ -21,21 +22,19 @@ const LIMIT_MAX = 1000;
 interface ConfigForm {
   enabled: boolean;
   dailyQuestionLimit: string;
+  understanding?: CoachConfigView["understanding"];
 }
 
 const toForm = (config: CoachConfigView): ConfigForm => ({
   enabled: config.enabled,
   dailyQuestionLimit: String(config.dailyQuestionLimit),
+  understanding: config.understanding,
 });
 
 const parseLimit = (raw: string): number | null => {
   const value = Number(raw.trim());
-  return raw.trim() !== "" &&
-    Number.isInteger(value) &&
-    value >= LIMIT_MIN &&
-    value <= LIMIT_MAX
-    ? value
-    : null;
+  const ok = raw.trim() !== "" && Number.isInteger(value);
+  return ok && value >= LIMIT_MIN && value <= LIMIT_MAX ? value : null;
 };
 
 const CoachConfigCard: React.FC = () => {
@@ -72,18 +71,22 @@ const CoachConfigCard: React.FC = () => {
     const initial = toForm(saved);
     return (
       initial.enabled !== form.enabled ||
-      initial.dailyQuestionLimit.trim() !== form.dailyQuestionLimit.trim()
+      initial.dailyQuestionLimit.trim() !== form.dailyQuestionLimit.trim() ||
+      initial.understanding !== form.understanding
     );
   }, [saved, form]);
 
   const save = async () => {
     if (!form || limit === null) return;
+    const dirtyUnderstanding = form.understanding !== saved?.understanding;
     setSaving(true);
     try {
       const config = await coachService.updateConfig({
         enabled: form.enabled,
         // Không gửi `model`: Coach trả lời bằng luật trên đồ thị, không LLM.
         dailyQuestionLimit: limit,
+        // Chỉ gửi khi đổi: server cũ chưa có trường này.
+        ...(dirtyUnderstanding ? { understanding: form.understanding } : {}),
       });
       setSaved(config);
       setForm(toForm(config));
@@ -159,6 +162,13 @@ const CoachConfigCard: React.FC = () => {
               }
             />
           </div>
+
+          {form.understanding && (
+            <CoachUnderstandingField
+              value={form.understanding}
+              onChange={(understanding) => patch({ understanding })}
+            />
+          )}
 
           <div className="flex gap-2">
             <Button
