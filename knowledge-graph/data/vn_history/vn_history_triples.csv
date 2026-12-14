@@ -490,6 +490,9 @@ dao_duy_tu,Đào Duy Từ,participated_in,participated_in,chien_tranh_trinh_nguy
 dang_tran_con,Đặng Trần Côn,authored,authored,chinh_phu_ngam,Chinh phụ ngâm
 doan_thi_diem,Đoàn Thị Điểm,authored,authored,chinh_phu_ngam,Chinh phụ ngâm
 doan_thi_diem,Đoàn Thị Điểm,contemporary_with,contemporary_with,dang_tran_con,Đặng Trần Côn
+le_quy_don,Lê Quý Đôn,served,served,le_trung_hung,Nhà Lê Trung hưng
+le_quy_don,Lê Quý Đôn,served,served,chua_trinh,Chúa Trịnh (Đàng Ngoài)
+le_quy_don,Lê Quý Đôn,contemporary_with,contemporary_with,le_hien_tong,Lê Hiển Tông
 dong_kinh_nghia_thuc,Đông Kinh Nghĩa Thục,developed,developed,chu_quoc_ngu,Chữ Quốc ngữ
 phong_trao_duy_tan,Phong trào Duy Tân,developed,developed,chu_quoc_ngu,Chữ Quốc ngữ
 viet_nam_dan_chu_cong_hoa,Việt Nam Dân chủ Cộng hòa,developed,developed,chu_quoc_ngu,Chữ Quốc ngữ
@@ -1097,6 +1100,7 @@ ha_tien,Hà Tiên,thuoc_thoi_ky,thuộc thời kỳ,p08_trinhnguyen,Nam Bắc tr
 nguyen_phuc_khoat,Nguyễn Phúc Khoát,thuoc_thoi_ky,thuộc thời kỳ,p08_trinhnguyen,Nam Bắc triều – Trịnh–Nguyễn phân tranh
 nguyen_phuc_thuan,Nguyễn Phúc Thuần,thuoc_thoi_ky,thuộc thời kỳ,p08_trinhnguyen,Nam Bắc triều – Trịnh–Nguyễn phân tranh
 le_hien_tong,Lê Hiển Tông,thuoc_thoi_ky,thuộc thời kỳ,p08_trinhnguyen,Nam Bắc triều – Trịnh–Nguyễn phân tranh
+le_quy_don,Lê Quý Đôn,thuoc_thoi_ky,thuộc thời kỳ,p08_trinhnguyen,Nam Bắc triều – Trịnh–Nguyễn phân tranh
 xiem,Xiêm La,thuoc_thoi_ky,thuộc thời kỳ,p09_tayson,Tây Sơn
 ton_si_nghi,Tôn Sĩ Nghị,thuoc_thoi_ky,thuộc thời kỳ,p09_tayson,Tây Sơn
 quoc_hieu_viet_nam,Quốc hiệu Việt Nam,thuoc_thoi_ky,thuộc thời kỳ,p10_nguyen,Nhà Nguyễn (trước Pháp thuộc)
