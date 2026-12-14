@@ -2,14 +2,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { CourseCard } from '@/components/course-card';
-import { EntityTile } from '@/components/entity-tile';
 import { EraTimeline } from '@/components/eras/era-timeline';
 import { Notice, SectionHeader } from '@/components/section';
 import { PAGE } from '@/components/ui-classes';
 import { getCoursesByCategory, type Course } from '@/lib/content';
 import { getEras, type Era } from '@/lib/eras';
-import type { KgEntitySummary } from '@/lib/kg';
-import { searchEntities } from '@/lib/knowledge-graph';
 
 export default async function EraPage({
   params,
@@ -33,28 +30,17 @@ export default async function EraPage({
   const prev = eras[index - 1] ?? null;
   const next = eras[index + 1] ?? null;
 
-  // Mỗi khối tự chịu lỗi: đồ thị hỏng vẫn hiện khoá học và ngược lại.
-  const byType = (type: string, limit: number) =>
-    searchEntities('', { periodId: era.id, type }, limit).catch(() => null);
-  const [courses, figures, events, places, organizations] = await Promise.all([
-    era.categoryId
-      ? getCoursesByCategory(era.categoryId).then(
-          (page) => page.items,
-          () => null,
-        )
-      : Promise.resolve([] as Course[]),
-    byType('figure', 50),
-    byType('event', 50),
-    byType('place', 30),
-    byType('organization', 30),
-  ]);
+  const courses: Course[] | null = era.categoryId
+    ? await getCoursesByCategory(era.categoryId).then(
+        (page) => page.items,
+        () => null,
+      )
+    : [];
 
   const stats = [
     courses ? `${courses.length} khoá` : null,
     era.entityCount ? `${era.entityCount} nhân vật, sự kiện` : null,
   ].filter(Boolean);
-  const browse = (type: string) =>
-    `/tra-cuu?thoi-ky=${encodeURIComponent(era.id)}&loai=${type}`;
 
   return (
     <div className={`${PAGE} pt-5`}>
@@ -97,47 +83,19 @@ export default async function EraPage({
         </div>
       </header>
 
-      <div className="mt-2 grid gap-6 lg:grid-cols-[2fr_1fr] lg:gap-8">
-        <div className="min-w-0">
-          <SectionHeader title="Khoá học" />
-          {courses === null ? (
-            <Notice>Không tải được khoá học của thời kỳ này.</Notice>
-          ) : courses.length === 0 ? (
-            <Notice>Chưa có khoá học cho thời kỳ này</Notice>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {courses.map((course) => (
-                <CourseCard key={course._id} course={course} />
-              ))}
-            </div>
-          )}
-
-          <SectionHeader
-            title="Sự kiện"
-            href={events?.length ? browse('event') : undefined}
-          />
-          <EntityBlock
-            items={events}
-            empty="Chưa có sự kiện nào cho thời kỳ này."
-          />
-        </div>
-
-        <aside className="min-w-0">
-          <SectionHeader
-            title="Nhân vật nổi bật"
-            href={figures?.length ? browse('figure') : undefined}
-          />
-          <EntityBlock
-            items={figures?.slice(0, 8) ?? null}
-            empty="Chưa có nhân vật nào cho thời kỳ này."
-          />
-          <ChipBlock title="Địa danh" items={places} href={browse('place')} />
-          <ChipBlock
-            title="Tổ chức"
-            items={organizations}
-            href={browse('organization')}
-          />
-        </aside>
+      <div className="mt-2">
+        <SectionHeader title="Khoá học" />
+        {courses === null ? (
+          <Notice>Không tải được khoá học của thời kỳ này.</Notice>
+        ) : courses.length === 0 ? (
+          <Notice>Chưa có khoá học cho thời kỳ này</Notice>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {courses.map((course) => (
+              <CourseCard key={course._id} course={course} />
+            ))}
+          </div>
+        )}
       </div>
 
       <nav
@@ -148,59 +106,6 @@ export default async function EraPage({
         {next ? <EraLink era={next} direction="next" /> : null}
       </nav>
     </div>
-  );
-}
-
-function EntityBlock({
-  items,
-  empty,
-}: {
-  items: KgEntitySummary[] | null;
-  empty: string;
-}) {
-  if (items === null) return <Notice>Không tải được dữ liệu tra cứu.</Notice>;
-  if (items.length === 0) return <Notice>{empty}</Notice>;
-  return (
-    <ul className="divide-y divide-hairline rounded-xl border border-hairline bg-surface">
-      {items.map((item) => (
-        <EntityTile
-          key={item.id}
-          id={item.id}
-          type={item.type}
-          name={item.name}
-          date={item.date}
-        />
-      ))}
-    </ul>
-  );
-}
-
-function ChipBlock({
-  title,
-  items,
-  href,
-}: {
-  title: string;
-  items: KgEntitySummary[] | null;
-  href: string;
-}) {
-  if (!items?.length) return null;
-  return (
-    <section>
-      <SectionHeader title={title} href={href} />
-      <ul className="flex flex-wrap gap-2">
-        {items.slice(0, 16).map((item) => (
-          <li key={item.id}>
-            <Link
-              href={`/thuc-the/${encodeURIComponent(item.id)}`}
-              className="inline-flex rounded-full border border-brand-200 bg-surface px-3 py-1 text-sm text-ink hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            >
-              {item.name}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 

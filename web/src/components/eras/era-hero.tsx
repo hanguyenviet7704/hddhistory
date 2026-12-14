@@ -1,13 +1,13 @@
-import Link from 'next/link';
+import Link from "next/link";
 
-import type { Era } from '@/lib/eras-link';
+import type { Era } from "@/lib/eras-link";
 
 /** Thẻ lớn của một thời kỳ: ảnh nền tối dần, tên, năm, số liệu. */
 export function EraHero({
   era,
   courseCount,
   href,
-  label = 'Khám phá thời kỳ →',
+  label = "Khám phá thời kỳ →",
 }: {
   era: Era;
   courseCount?: number;
@@ -34,7 +34,7 @@ export function EraHero({
       ) : null}
       <span className="relative flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <span className="min-w-0">
-          <span className={era.image ? 'sr-only' : 'block'}>
+          <span className={era.image ? "sr-only" : "block"}>
             <span className="block text-xs font-semibold tracking-wide text-brand-200 uppercase">
               Thời kỳ {era.order} · {era.start} – {era.end}
             </span>
@@ -44,7 +44,7 @@ export function EraHero({
           </span>
           {stats.length ? (
             <span className="block text-sm text-white/85">
-              {stats.join(' · ')}
+              {stats.join(" · ")}
             </span>
           ) : null}
         </span>

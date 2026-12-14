@@ -13,7 +13,6 @@ import { AccountMenu } from './account-menu';
 const NAV = [
   { href: '/', label: 'Thời kỳ', match: ['/thoi-ky'] },
   { href: '/kham-pha', label: 'Khám phá', match: [] },
-  { href: '/tra-cuu', label: 'Tra cứu', match: ['/thuc-the'] },
   { href: '/thu-vien', label: 'Thư viện', match: [] },
   { href: '/on-tap', label: 'Ôn tập', match: [] },
   { href: '/luyen-de', label: 'Luyện đề', match: [] },

@@ -56,10 +56,10 @@ export default async function EntityPage({
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-8">
         <article className="min-w-0 max-w-3xl">
           <Link
-            href="/tra-cuu"
+            href="/tro-ly"
             className="text-xs font-semibold tracking-wide text-brand-700 uppercase hover:underline"
           >
-            ← Tra cứu
+            ← Trợ lý AI
           </Link>
 
           <header className="mt-1">
@@ -79,17 +79,12 @@ export default async function EntityPage({
                 </span>
               ) : null}
               {profile.period ? (
-                <Link
-                  href={`/tra-cuu?thoi-ky=${encodeURIComponent(
-                    profile.period.id
-                  )}`}
-                  className="rounded-full bg-surface-alt px-2 py-0.5 text-xs font-semibold text-ink-muted transition hover:bg-brand-100"
-                >
+                <span className="rounded-full bg-surface-alt px-2 py-0.5 text-xs font-semibold text-ink-muted">
                   {profile.period.name}
                   {periodRange(profile.period)
                     ? ` · ${periodRange(profile.period)}`
                     : ''}
-                </Link>
+                </span>
               ) : null}
             </div>
             {profile.description ? (
