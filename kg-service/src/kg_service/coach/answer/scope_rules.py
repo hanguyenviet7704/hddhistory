@@ -39,6 +39,8 @@ def _starts_upper(word: str) -> bool:
     return first == first.upper() and first != first.lower()
 
 
+# Phát hiện tên riêng nước ngoài: từ viết hoa có chứa f, j, w, z (tiếng Việt không có
+# các chữ này). Dùng để trả "ngoài phạm vi" thay vì đoán bừa.
 def mentions_foreign_name(question: str | None) -> bool:
     """Câu hỏi nhắc một tên riêng ngoại (viết hoa, có f/j/w/z), vd "Waterloo"."""
     return any(_starts_upper(w) and any(c in _FOREIGN_LETTERS for c in w) for w in _letter_runs(question or ""))
@@ -55,6 +57,10 @@ HISTORY_CUES: tuple[str, ...] = (
 _YEAR = re.compile(r"(?<![0-9])[0-9]{3,4}(?![0-9])")
 
 
+# Câu hỏi có vẻ thuộc lịch sử không? (có năm 3-4 chữ số hoặc từ khoá như "vua", "triều").
+# Dùng để phân biệt hai kết cục khi không tìm được thực thể:
+#   - có mùi lịch sử  -> "tư liệu chưa có" (no_data)
+#   - không           -> "ngoài phạm vi" (out_of_scope)
 def has_history_cue(question: str | None) -> bool:
     """Câu có mùi lịch sử (để trả "tư liệu chưa có" thay vì "ngoài phạm vi")."""
     text = padded(question)
@@ -71,6 +77,8 @@ FOLLOW_UP_CUES: tuple[str, ...] = (
 )
 
 
+# Câu hỏi nối tiếp lượt trước (dùng đại từ "ông", "nó", "sau đó"...), nên phải
+# mượn thực thể đã nói ở lượt trước (method=carry).
 def is_follow_up(question: str | None) -> bool:
     """Câu hỏi nối tiếp lượt trước ("ông mất năm nào?") — mượn thực thể cũ."""
     text = padded(question)

@@ -94,6 +94,11 @@ def _id_list(value: Any) -> list[Any] | None:
     return list(value) if isinstance(value, list) else None
 
 
+# ĐIỂM VÀO của một lượt hỏi Coach (kg-service nhận từ API NestJS qua HTTP).
+# Chạy hai bước, hoàn toàn bằng luật, không gọi LLM:
+#   1. link_question   : câu hỏi -> danh sách thực thể "hạt giống" (seed) trong đồ thị
+#   2. build_turn_outcome: từ seed -> câu trả lời + dữ kiện có nguồn + gợi ý hỏi tiếp
+# `conversation` mang thực thể của lượt trước để hiểu câu nối tiếp ("ông ấy mất năm nào?").
 def coach_turn(body: dict[str, Any], snapshot: Snapshot) -> dict[str, Any]:
     question = body.get("question")
     if not isinstance(question, str):
@@ -112,6 +117,8 @@ def coach_turn(body: dict[str, Any], snapshot: Snapshot) -> dict[str, Any]:
     return {"link": link.to_json(), "outcome": outcome.to_json()}
 
 
+# Tra tên/nguồn cho các id mà lượt trước đã trích dẫn (để app hiển thị tên thật thay vì id).
+# Không phân tích câu hỏi; chỉ tra bản chụp đồ thị trong RAM.
 def coach_refs(body: dict[str, Any], snapshot: Snapshot) -> dict[str, Any]:
     entities: dict[str, dict[str, str]] = {}
     for id_ in _id_list(body.get("entityIds")) or []:

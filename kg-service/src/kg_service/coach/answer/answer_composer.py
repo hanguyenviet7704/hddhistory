@@ -54,6 +54,18 @@ def _on_first(d: AnswerDraft, subjects: Sequence[str], step: Step) -> bool:
     return False
 
 
+# Viết câu trả lời cho các thực thể hạt giống, KHÔNG dùng LLM.
+# Cách làm: với mỗi ý định của câu hỏi, gọi một hàm "mẫu câu" (intent_sentences.py);
+# hàm đó lấy dữ kiện từ đồ thị và ghi vào bản nháp `AnswerDraft` kèm số trích dẫn [n].
+# Thứ tự xử lý:
+#   1. Tìm chủ thể chính (promote_event / rank_seeds)
+#   2. Kiểm tra tiền đề sai (premise_check): nếu câu hỏi ngầm khẳng định điều đồ thị không có
+#   3. Thêm các nhận định (claim) liên quan
+#   4. Theo từng ý định: so sánh quan hệ, đầu tiên/cuối cùng, ai, triều nào, khi nào, ở đâu, kết quả
+#   5. Theo động từ trong câu hỏi, rồi diễn biến/giới thiệu nếu còn ít thông tin
+#   6. Chưa có gì -> trả hồ sơ + 2 quan hệ đầu của chủ thể (mặc định)
+# Không có câu nào được viết -> status "insufficient" (app báo chưa có tư liệu).
+# Cuối cùng đánh số lại các trích dẫn cho liền mạch.
 def compose_answer(question: str, seeds: Sequence[str], snapshot: Snapshot, base_facts: Sequence[CoachFact]) -> ComposedAnswer:
     intents = detect_intents(question)
     verbs = verb_relation_types(question)

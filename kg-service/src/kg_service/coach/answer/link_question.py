@@ -30,6 +30,9 @@ class LinkContext:
     context_entity_ids: Sequence[Any] | None = None
 
 
+# Câu hỏi chỉ có ngày/năm, không có tên: tìm sự kiện có mốc đó.
+# Khớp đủ ngày-tháng-năm thì ưu tiên; chỉ có năm thì lấy sự kiện BẮT ĐẦU năm đó, sự kiện
+# nhiều quan hệ (bậc cao) xếp trước.
 def link_by_date(question: str, snapshot: Snapshot, max_: int) -> list[str]:
     """Sự kiện theo ngày: khớp đúng ngày trước; chỉ có năm thì sự kiện bắt đầu năm đó, bậc cao trước."""
     events = [e for e in snapshot.entities.values() if e.type == "event" and e.date]
@@ -50,6 +53,13 @@ def link_by_date(question: str, snapshot: Snapshot, max_: int) -> list[str]:
     return [e.id for e in matched[:max_]]
 
 
+# Quyết định câu hỏi "nói về thực thể nào" theo thứ tự ưu tiên (dừng ngay khi có kết quả):
+#   1. Nhắc đích danh tên/bí danh trong đồ thị           -> method=match
+#   2. Có tên riêng nước ngoài (Waterloo...)             -> ngoài phạm vi
+#   3. Hỏi theo ngày/năm ("ngày 25/8/1883", "năm 1873")  -> method=match
+#   4. Câu nối tiếp/đại từ ("ông ấy", "còn...") hoặc có mùi lịch sử
+#      -> mượn thực thể của lượt trước                    -> method=carry
+#   5. Còn lại                                           -> method=none (ngoài phạm vi nếu không có mùi lịch sử)
 def link_question(question: str, context: LinkContext, snapshot: Snapshot, max_seeds: int) -> LinkOutcome:
     """tên/bí danh → tên ngoại (ngoài phạm vi) → ngày tháng → câu nối tiếp (carry) → none."""
     matched = link_entities(question, snapshot, max_seeds).entity_ids

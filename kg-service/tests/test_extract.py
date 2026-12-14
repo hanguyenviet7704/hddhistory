@@ -166,3 +166,39 @@ def test_cards_iter_score_and_plan():
     assert score_card(card, preview) == {"gold": 2, "recalled": 1, "missed": ["b"]}
     plan = plan_writes(preview)
     assert [e["name"] for e in plan["entities"]] == ["X"] and len(plan["relations"]) == 1
+
+
+def test_cached_llm_records_then_replays(tmp_path):
+    from kg_service.extract.cards import CachedLlm
+
+    class Once:
+        calls = 0
+
+        def generate_json(self, system, user):
+            Once.calls += 1
+            return '{"entities":[],"relations":[]}'
+
+    path = tmp_path / "raw.jsonl"
+    rec = CachedLlm(path, Once())
+    rec.current = 3
+    assert rec.generate_json("s", "u") == '{"entities":[],"relations":[]}' and Once.calls == 1
+    rec.generate_json("s", "u")
+    assert Once.calls == 1  # lần hai lấy từ bộ nhớ
+    replay = CachedLlm(path, None)  # tệp đã ghi: phát lại không cần LLM
+    replay.current = 3
+    assert replay.generate_json("s", "u") == '{"entities":[],"relations":[]}'
+    replay.current = 4
+    import pytest
+    with pytest.raises(ValueError):
+        replay.generate_json("s", "u")
+
+
+def test_pronoun_entity_name_is_rejected():
+    from kg_service.extract.validate import check_entity
+
+    item = {"name": "Ông", "type": "figure", "aliases": [], "description": "", "date": "",
+            "quote": "Ông còn soạn Hịch tướng sĩ."}
+    assert "tên là đại từ, không phải tên riêng" in check_entity(item, "Ông còn soạn Hịch tướng sĩ.")
+    item["name"] = "Trần Hưng Đạo"
+    item["quote"] = "Trần Hưng Đạo còn soạn Hịch tướng sĩ."
+    assert check_entity(item, item["quote"]) == []

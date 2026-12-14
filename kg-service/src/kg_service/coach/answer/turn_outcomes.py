@@ -50,6 +50,12 @@ def _with_follow_ups(
     return TurnOutcome(status, answer, facts, cited, follow_ups, suggestions_for_entities(follow_ups, snapshot))
 
 
+# Kết cục của một lượt hỏi, ba nhánh:
+#   1. out_of_scope: ngoài phạm vi lịch sử -> lời từ chối lịch sự + gợi ý
+#   2. no_data     : không tìm được thực thể nào, hoặc có nhưng chưa đủ dữ kiện
+#                    -> gợi ý thực thể liên quan để hỏi tiếp
+#   3. answered    : build_facts (lấy dữ kiện từ đồ thị) -> compose_answer (viết câu)
+# Luôn kèm `follow_ups` (gợi ý hỏi tiếp) lấy từ các thực thể láng giềng.
 def build_turn_outcome(
     question: str, link: LinkOutcome, conversation: ConversationEntities, snapshot: Snapshot
 ) -> TurnOutcome:

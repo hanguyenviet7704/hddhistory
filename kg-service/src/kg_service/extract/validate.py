@@ -14,6 +14,14 @@ MAX_NAME = 200
 _YEAR = re.compile(r"(?<![0-9])[0-9]{3,4}(?![0-9])")
 
 
+# Đại từ không phải tên riêng: câu chứa "Ông còn soạn…" qua được kiểm tra "tên nằm trong câu trích",
+# nên phải chặn riêng.
+PRONOUNS = frozenset({
+    "ông", "bà", "nó", "họ", "ngài", "hắn", "anh", "chị", "y", "ta", "tôi", "chúng", "chúng ta", "chúng tôi",
+    "ông ấy", "bà ấy", "ông ta", "bà ta", "anh ấy", "chị ấy", "vị này", "người này", "ông này", "bà này",
+})
+
+
 def norm_text(text: str) -> str:
     return " ".join(unicodedata.normalize("NFC", text or "").lower().split())
 
@@ -49,6 +57,8 @@ def check_entity(item: dict, passage: str) -> list[str]:
         return ["thiếu tên"]
     if len(name) > MAX_NAME:
         problems.append("tên quá dài")
+    if norm_text(name) in PRONOUNS:
+        problems.append("tên là đại từ, không phải tên riêng")
     if item.get("type") not in KG_ENTITY_TYPE_LABELS:
         problems.append(f"loại thực thể không hợp lệ: {item.get('type')}")
     quote = item.get("quote")

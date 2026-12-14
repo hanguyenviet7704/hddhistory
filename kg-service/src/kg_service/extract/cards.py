@@ -64,6 +64,35 @@ def plan_writes(preview: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     return {"entities": entities, "relations": relations}
 
 
+class CachedLlm:
+    """Ghi lại đầu ra thô của LLM theo chỉ số thẻ (jsonl) để chạy lại không cần mạng.
+
+    Thẻ đã có trong tệp thì dùng lại; chưa có thì gọi `inner` rồi ghi thêm. Khi `inner` là
+    None (chế độ phát lại) mà thiếu thẻ thì báo lỗi, không bao giờ gọi LLM."""
+
+    def __init__(self, path: Path, inner: Any | None) -> None:
+        self.path, self.inner, self.current = path, inner, -1
+        self.raw: dict[int, str] = {}
+        self.called = False  # true nếu lượt vừa rồi thật sự gọi LLM (để biết có cần nghỉ)
+        if path.exists():
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    row = json.loads(line)
+                    self.raw[row["i"]] = row["raw"]
+
+    def generate_json(self, system: str, user: str) -> str:
+        if self.current in self.raw:
+            return self.raw[self.current]
+        if self.inner is None:
+            raise ValueError(f"thiếu đầu ra đã ghi của thẻ #{self.current}")
+        self.called = True
+        raw = self.inner.generate_json(system, user)
+        self.raw[self.current] = raw
+        with self.path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"i": self.current, "raw": raw}, ensure_ascii=False) + "\n")
+        return raw
+
+
 class Client:
     def __init__(self, base: str, token: str) -> None:
         self.base, self.token = base.rstrip("/"), token
@@ -125,6 +154,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--source-id", default=None, help="gắn nguồn có sẵn trong đồ thị cho mục được ghi")
     ap.add_argument("--apply", action="store_true", help="ghi mục new vào đồ thị (mặc định chỉ báo cáo)")
     ap.add_argument("--sleep", type=float, default=0.5, help="nghỉ giữa hai thẻ (giây)")
+    ap.add_argument("--local", type=Path, default=None, metavar="SNAPSHOT_ROWS.json",
+                    help="chạy ngay trong tiến trình trên bản chụp đồ thị này, không qua HTTP (không dùng được với --apply)")
+    ap.add_argument("--record", type=Path, default=None, metavar="RAW.jsonl",
+                    help="với --local: ghi/dùng lại đầu ra thô của Gemini để phát lại không cần mạng")
+    ap.add_argument("--replay", type=Path, default=None, metavar="RAW.jsonl",
+                    help="với --local: chỉ phát lại tệp đã ghi, không gọi Gemini")
     ap.add_argument("--out", type=Path, default=Path("extract-cards-report.json"))
     args = ap.parse_args(argv)
 
@@ -133,6 +168,29 @@ def main(argv: list[str] | None = None) -> int:
     if args.limit:
         cards = cards[: args.limit]
     client = Client(args.url, os.environ.get("KG_SERVICE_TOKEN", ""))
+    cached: CachedLlm | None = None
+    local_snapshot = None
+    if args.local:
+        if args.apply:
+            ap.error("--apply cần đồ thị thật, không dùng với --local")
+        from ..snapshot import build_snapshot
+        from .api import extract_preview as run_extract
+        from .llm import LazyGemini, LlmError
+
+        local_snapshot = build_snapshot(json.loads(args.local.read_text(encoding="utf-8")), 1_700_000_000_000)
+        path = args.replay or args.record
+        cached = CachedLlm(path, None if args.replay else LazyGemini()) if path else None
+        llm = cached or LazyGemini()
+
+    def get_preview(index: int, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+        if local_snapshot is None:
+            return client.call("POST", "/v1/extract/preview", body)
+        if cached is not None:
+            cached.current = index
+        try:
+            return 200, run_extract(body, local_snapshot, llm)
+        except (LlmError, ValueError) as exc:
+            return 502, {"detail": str(exc)}
 
     report: list[dict[str, Any]] = []
     totals = {"gold": 0, "recalled": 0, "newEntities": 0, "similar": 0, "newRelations": 0, "needsReview": 0, "duplicates": 0,
@@ -141,11 +199,14 @@ def main(argv: list[str] | None = None) -> int:
         body: dict[str, Any] = {"text": card["text"][:6000]}
         if args.source_id:
             body["sourceId"] = args.source_id
-        status, preview = client.call("POST", "/v1/extract/preview", body)
+        status, preview = get_preview(args.offset + i - 1, body)
         if status != 200:
             totals["errors"] += 1
             report.append({"card": card["title"], "lesson": card["lesson"], "error": preview.get("detail", status)})
             print(f"[{i}/{len(cards)}] {card['title'][:50]}: LỖI {status}", file=sys.stderr)
+            if cached is not None:
+                cached.called = False
+            time.sleep(args.sleep)
             continue
         score = score_card(card, preview)
         plan = plan_writes(preview)
@@ -163,7 +224,10 @@ def main(argv: list[str] | None = None) -> int:
         totals["rejected"] += len(preview["rejected"])
         print(f"[{i}/{len(cards)}] {card['title'][:50]}: phủ {score['recalled']}/{score['gold']}, "
               f"mới {len(plan['entities'])} tt / {len(plan['relations'])} qh", file=sys.stderr)
-        time.sleep(args.sleep)
+        if cached is None or cached.called:
+            time.sleep(args.sleep)
+        if cached is not None:
+            cached.called = False
 
     totals["recallRate"] = round(totals["recalled"] / totals["gold"], 3) if totals["gold"] else None
     args.out.write_text(json.dumps({"mode": "apply" if args.apply else "report", "totals": totals, "cards": report},

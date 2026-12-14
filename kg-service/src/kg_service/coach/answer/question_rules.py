@@ -27,6 +27,10 @@ class QuestionIntent(str, Enum):
     WHICH_ORG = "which_org"
 
 
+# BƯỚC 2 của nhận diện: Ý ĐỊNH câu hỏi (ai / khi nào / ở đâu / vì sao...).
+# Mỗi ý định là một nhóm cụm từ khoá; câu hỏi chứa cụm nào thì mang ý định đó.
+# Một câu có thể mang nhiều ý định ("Ai chỉ huy và năm nào?" -> WHO + WHEN).
+# Đây là luật cụm từ, không phải mô hình học máy: dễ đọc, dễ sửa, kết quả luôn như nhau.
 INTENT_CUES: tuple[tuple[QuestionIntent, tuple[str, ...]], ...] = (
     (QuestionIntent.YES_NO, ("đúng không", "phải không", "có phải", "đúng chứ", "có đúng", "đúng hay sai", "chăng")),
     (QuestionIntent.FIRST, ("đầu tiên", "thứ nhất", "khai sáng")),
@@ -48,6 +52,9 @@ INTENT_CUES: tuple[tuple[QuestionIntent, tuple[str, ...]], ...] = (
     (QuestionIntent.WHAT, ("là gì", "gì", "là ai", "nói về", "giới thiệu", "kể về")),
 )
 
+# Động từ trong câu hỏi -> LOẠI QUAN HỆ cần tìm trong đồ thị.
+# Ví dụ "Ai đánh thắng quân Mông?" có "đánh thắng" -> tìm quan hệ `defeated`.
+# Tên loại quan hệ lấy từ 39 loại của đồ thị.
 VERB_CUES: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
     (("chỉ huy", "lãnh đạo", "cầm quân", "thống lĩnh"), ("led",)),
     (("đánh thắng", "đánh bại", "đại phá", "đánh tan", "chiến thắng", "thắng"), ("defeated",)),
@@ -81,11 +88,13 @@ def _has_cue(text: str, cue: str) -> bool:
     return f" {cue} " in text
 
 
+# Trả về danh sách ý định của câu hỏi, theo thứ tự trong INTENT_CUES.
 def detect_intents(question: str) -> list[QuestionIntent]:
     text = padded(question)
     return [intent for intent, cues in INTENT_CUES if any(_has_cue(text, c) for c in cues)]
 
 
+# Trả về các loại quan hệ ứng với động từ xuất hiện trong câu hỏi.
 def verb_relation_types(question: str) -> list[str]:
     text = padded(question)
     out: list[str] = []
@@ -121,6 +130,8 @@ STOPWORDS = frozenset(
 )
 
 
+# Từ mang nghĩa của câu hỏi sau khi bỏ từ hư (STOPWORDS): dùng để chấm điểm
+# xem nhận định/quan hệ nào "khớp" nội dung câu hỏi.
 def content_tokens(text: str) -> list[str]:
     """Từ mang nghĩa của câu hỏi (bỏ từ hư), dạng tách từ có dấu."""
     return [t for t in tokenize(text) if t not in STOPWORDS]

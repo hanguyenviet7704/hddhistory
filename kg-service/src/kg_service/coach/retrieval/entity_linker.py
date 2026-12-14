@@ -69,6 +69,8 @@ class EntityLinkResult:
 _TONE_MARKS = re.compile("[̣̀́̃̉]")
 
 
+# BƯỚC 1 của nhận diện: tách câu thành từ. Chữ thường, bỏ dấu câu.
+# Ví dụ "Ai lãnh đạo trận Cầu Giấy năm 1873?" -> ["ai","lãnh","đạo","trận","cầu","giấy","năm","1873"].
 def tokenize(text: str | None) -> list[str]:
     """Chữ thường NFC, mọi thứ không phải chữ/số/dấu thành khoảng trắng, tách từ.
 
@@ -81,6 +83,8 @@ def tokenize(text: str | None) -> list[str]:
     return [t for t in spaced.split(" ") if t]
 
 
+# Hai cách so khớp một từ: có dấu (tone_key) và bỏ hết dấu (plain_key).
+# Tone_key chuẩn hoá vị trí dấu thanh để "hòa"/"hoà" coi như một.
 def tone_key(token: str) -> str:
     """Khoá so có dấu của một từ: dấu thanh dời về cuối, dấu mũ/móc/trăng giữ nguyên."""
     decomposed = unicodedata.normalize("NFD", token)
@@ -125,6 +129,11 @@ def is_denylisted_surface_form(text: str) -> bool:
     return " ".join(tone_key(t) for t in tokenize(text)) in _DENYLIST_KEYS
 
 
+# Thêm một "dạng bề mặt" (cách gọi) của thực thể vào danh sách dò.
+# Mỗi thực thể có nhiều cách gọi: tên, tên bỏ phần trong ngoặc, các bí danh.
+# - Cách gọi nằm trong DENYLIST (quá chung chung như "Đổi Mới") bị loại.
+# - Cách gọi không có entity_id là "blocker": cụm không phải thực thể, dùng để chặn khớp nhầm.
+# - allow_plain: chỉ cho khớp khi gõ không dấu nếu cụm >= 2 từ (tránh "ma" khớp nhầm).
 def _add_form(forms: dict[str, SurfaceForm], surface: str, entity_id: str | None) -> None:
     tokens = tokenize(surface)
     if not tokens:
@@ -151,6 +160,8 @@ def _add_form(forms: dict[str, SurfaceForm], surface: str, entity_id: str | None
     )
 
 
+# Dựng chỉ mục dò từ toàn bộ thực thể trong bản chụp đồ thị (một lần, rồi nhớ lại).
+# Khoá tra nhanh theo TỪ ĐẦU TIÊN của mỗi cách gọi.
 def _build_index(snapshot: Snapshot) -> _LinkerIndex:
     forms: dict[str, SurfaceForm] = {}
     for entity in snapshot.entities.values():
@@ -210,6 +221,13 @@ def find_entity_mentions(text: str | None, snapshot: Snapshot) -> list[EntityMen
     return result
 
 
+# Thuật toán dò thực thể trong câu (khớp cụm dài nhất trước):
+#   1. Với mỗi vị trí từ trong câu, tìm mọi cách gọi bắt đầu ở đó (khớp có dấu; hoặc
+#      khớp không dấu nhưng chỉ khi cả cụm được gõ không dấu).
+#   2. Sắp ứng viên: cụm DÀI hơn trước, blocker trước, rồi theo vị trí.
+#   3. Duyệt lần lượt, lấy ứng viên nếu các từ của nó chưa bị ứng viên khác chiếm
+#      (nên "Nhà Trần" thắng "Trần", "Chiến thắng Bạch Đằng" thắng "Bạch Đằng").
+#   4. Bỏ blocker, trả về theo thứ tự xuất hiện trong câu.
 def _find_entity_mentions(text: str, index: _LinkerIndex) -> list[EntityMention]:
     tokens = tokenize(text)
     if not tokens:
@@ -255,6 +273,7 @@ def _find_entity_mentions(text: str, index: _LinkerIndex) -> list[EntityMention]
     ]
 
 
+# Lấy tối đa `max_` thực thể đầu tiên (không trùng) làm hạt giống của câu hỏi.
 def link_entities(text: str | None, snapshot: Snapshot, max_: int = 3) -> EntityLinkResult:
     """Seed của một câu hỏi: tối đa `max_` thực thể, theo vị trí xuất hiện."""
     mentions = find_entity_mentions(text, snapshot)
