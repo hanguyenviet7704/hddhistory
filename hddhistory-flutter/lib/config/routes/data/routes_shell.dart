@@ -154,14 +154,6 @@ part of '../routes.dart';
               path: RoutePath.weekRecap,
               name: RouteNamed.weekRecap,
             ),
-            TypedGoRoute<KnowledgeGraphSearchRoute>(
-              path: RoutePath.knowledgeGraph,
-              name: RouteNamed.knowledgeGraph,
-            ),
-            TypedGoRoute<KnowledgeGraphEntityRoute>(
-              path: RoutePath.knowledgeGraphEntity,
-              name: RouteNamed.knowledgeGraphEntity,
-            ),
             TypedGoRoute<MyLessonsRoute>(
               path: RoutePath.myLessons,
               name: RouteNamed.myLessons,

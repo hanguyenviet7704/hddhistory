@@ -29,7 +29,11 @@ class DMainApp extends StatelessWidget {
       builder: (context, child) {
         final app = EasyLoading.init()(context, child);
         // Floating draggable buttons for the in-app dev tools — DEV only.
-        if (F.appFlavor != Flavor.dev) return app;
+        // HIDE_DEV_TOOLS=true in the env file hides them (screen recordings).
+        if (F.appFlavor != Flavor.dev ||
+            const bool.fromEnvironment('HIDE_DEV_TOOLS')) {
+          return app;
+        }
         return Stack(
           textDirection: TextDirection.ltr,
           children: [

@@ -189,15 +189,21 @@ class _BestMatchedLabel extends StatelessWidget {
       children: [
         _labelStar(),
         9.horizontalSpace,
-        AppText(
-          onbCopy(onboardData, 'onboardingV2P8Label', fallback: onboardingL10n.onboardingV2P8Label).toUpperCase(),
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          style: AppStyle.text14.copyWith(
-            color: AppCustomColor.brandPrimary,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.56,
-            height: 1.4,
+        // Nhãn lấy từ server có thể dài hơn một dòng — co chữ lại thay vì tràn.
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: AppText(
+              onbCopy(onboardData, 'onboardingV2P8Label', fallback: onboardingL10n.onboardingV2P8Label).toUpperCase(),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              style: AppStyle.text14.copyWith(
+                color: AppCustomColor.brandPrimary,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.56,
+                height: 1.4,
+              ),
+            ),
           ),
         ),
         9.horizontalSpace,

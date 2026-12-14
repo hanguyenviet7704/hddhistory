@@ -140,10 +140,6 @@ class _LibraryPageState extends State<LibraryPage> {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(child: _LibraryHeader(title: l10n.title)),
-              // Tra cứu đồ thị tri thức lịch sử. Đặt ngay dưới đầu trang vì nó
-              // là lối vào duy nhất của tính năng, và vì nó không phụ thuộc
-              // tiến độ học — luôn dùng được, kể cả với người vừa cài app.
-              const SliverToBoxAdapter(child: KnowledgeGraphEntryCard()),
               SliverToBoxAdapter(
                 child: _LibrarySectionHeader(
                   title: l10n.inProgressSection,

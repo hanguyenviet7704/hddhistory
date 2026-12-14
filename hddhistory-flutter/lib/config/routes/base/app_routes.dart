@@ -102,8 +102,6 @@ mixin RoutePath {
   // Nằm trong nhánh /library vì lối vào là một thẻ trên tab Thư viện: một
   // đường dẫn được push từ nhánh khác sẽ hiện trong navigator của nhánh đó,
   // tức là ngoài màn hình.
-  static const String knowledgeGraph = 'knowledge-graph';
-  static const String knowledgeGraphEntity = 'knowledge-graph/:entityId';
 
   //* Library - Week recap ("Hành trình tuần qua" + the Sổ tay it is filed into)
   static const String weekRecapArchive = 'week-recap';
@@ -242,8 +240,6 @@ mixin RouteNamed {
   static const String examResult = 'Exam Result';
 
   //* Library - Knowledge graph
-  static const String knowledgeGraph = 'Knowledge Graph';
-  static const String knowledgeGraphEntity = 'Knowledge Graph Entity';
 
   //* Library - Week recap
   static const String weekRecapArchive = 'Week Recap Archive';
