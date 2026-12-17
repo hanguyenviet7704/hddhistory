@@ -1,23 +1,20 @@
 import Link from 'next/link';
 
 import { CourseGrid } from '@/components/course-card';
-import { formatWeekRange } from '@/components/progress/format';
 import { SavedCardList } from '@/components/learning/saved-card-list';
 import { Notice, SectionHeader } from '@/components/section';
 import { PageHeader } from '@/components/page-header';
 import { buttonClass, PAGE } from '@/components/ui-classes';
 import { getMyCourses, getSavedCourses } from '@/lib/content';
 import { getSavedCardPage } from '@/lib/learning';
-import { getWeekRecapArchive, type WeekRecapSummary } from '@/lib/progress';
 
 /**
  * Tab Thư viện — cùng bố cục với `LibraryPage` của app: dải "Đang học" (kèm
- * lối sang Lịch sử học), rồi các kệ Bài tôi tạo · Đã lưu · Thẻ đã lưu · Sổ tay
- * tuần. Kệ trống thì ẩn đi như app, để người mới thấy một trang ngắn thay vì
- * bốn ô "chưa có gì".
+ * lối sang Lịch sử học), rồi các kệ Bài tôi tạo · Đã lưu · Thẻ đã lưu. Kệ trống thì ẩn đi như app, để người mới thấy một trang ngắn thay vì
+ * vài ô "chưa có gì".
  */
 export default async function LibraryPage() {
-  const [mine, saved, cards, recaps] = await Promise.all([
+  const [mine, saved, cards] = await Promise.all([
     getMyCourses(1, 30).then(
       (p) => p.items,
       () => null
@@ -27,10 +24,6 @@ export default async function LibraryPage() {
       () => null
     ),
     getSavedCardPage(1, 4).then(
-      (p) => p.items,
-      () => null
-    ),
-    getWeekRecapArchive(1).then(
       (p) => p.items,
       () => null
     ),
@@ -108,17 +101,6 @@ export default async function LibraryPage() {
             </section>
           ) : null}
 
-          {recaps && recaps.length > 0 ? (
-            <section>
-              <SectionHeader title="Sổ tay tuần" href="/tien-do/tuan" />
-              <ul className="space-y-2">
-                {recaps.map((recap, index) => (
-                  <WeekRecapRow key={recap.id ?? index} recap={recap} />
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
           {saved?.length === 0 && cards?.length === 0 ? (
             <p className="mt-6 text-sm text-ink-faint">
               Chạm “Lưu khoá học” trên một khoá, hoặc “Lưu thẻ” ở cuối một phần
@@ -128,24 +110,5 @@ export default async function LibraryPage() {
         </aside>
       </div>
     </div>
-  );
-}
-
-/** Một tuần trong sổ tay — mở tấm "Hành trình tuần qua" của trang Tiến độ. */
-function WeekRecapRow({ recap }: { recap: WeekRecapSummary }) {
-  return (
-    <li>
-      <Link
-        href={`/tien-do/tuan/${encodeURIComponent(recap.id)}`}
-        className="block rounded-2xl border border-hairline bg-surface p-3 transition hover:border-brand-200"
-      >
-        <span className="block font-semibold text-ink">
-          Tuần {recap.weekNumber}
-        </span>
-        <span className="mt-0.5 block text-sm text-ink-muted">
-          {formatWeekRange(recap.weekStart, recap.weekEnd)}
-        </span>
-      </Link>
-    </li>
   );
 }

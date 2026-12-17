@@ -4,35 +4,25 @@ import { CourseCard } from '@/components/course-card';
 import { EraHero } from '@/components/eras/era-hero';
 import { EraTimeline } from '@/components/eras/era-timeline';
 import { InAppSurvey } from '@/components/feedback/in-app-survey';
-import { HomeBannerCarousel } from '@/components/learning/home-banner';
-import { HomePopupDialog } from '@/components/learning/home-popup';
 import { StreakStrip } from '@/components/learning/streak-strip';
 import { Notice, SectionHeader } from '@/components/section';
 import { PAGE } from '@/components/ui-classes';
 import { ApiError } from '@/lib/api';
 import {
   getCoursesByCategory,
-  getHomeBanner,
-  getHomePopup,
   getMyCourses,
   getRandomQuote,
   getSuggestedCourses,
   text,
-  type BannerSlide,
   type Course,
-  type HomeBanner,
   type Quote,
 } from '@/lib/content';
 import { getEras, type Era } from '@/lib/eras';
-import { getDailyWarmUpCount, getSpacedReviewSessionCount } from '@/lib/learning';
+import { getSpacedReviewSessionCount } from '@/lib/learning';
 import { spacedSessionMinutes } from '@/lib/practice-scoring';
 import { getStreak } from '@/lib/progress';
 import { getSurveyConfig } from '@/lib/actions/feedback';
 import { getSessionUser } from '@/lib/session';
-import {
-  getChosenStudyTheme,
-  studyThemeBackground,
-} from '@/lib/study-themes';
 
 export default async function HomePage() {
   const user = await getSessionUser();
@@ -45,12 +35,8 @@ export default async function HomePage() {
     suggested,
     quote,
     streak,
-    banner,
-    popup,
     reviewDue,
-    warmUpCount,
     survey,
-    theme,
   ] = await Promise.all([
     getEras().catch(() => [] as Era[]),
     getMyCourses().then(
@@ -63,15 +49,9 @@ export default async function HomePage() {
     ),
     getRandomQuote().catch(() => null),
     getStreak().catch(() => null),
-    getHomeBanner().catch(() => null),
-    getHomePopup().catch(() => null),
     getSpacedReviewSessionCount().catch(() => null),
-    getDailyWarmUpCount().catch(() => null),
     getSurveyConfig(),
-    getChosenStudyTheme().catch(() => null),
   ]);
-  // Nền theo giao diện học người dùng đã chọn (ảnh hoặc dải màu), như app.
-  const themeBg = studyThemeBackground(theme);
 
   const failure = [myCourses, suggested].find(
     (value): value is ApiError => value instanceof Error,
@@ -92,30 +72,10 @@ export default async function HomePage() {
 
   return (
     <div className={`${PAGE} pt-6`}>
-      {themeBg ? (
-        <div
-          className="relative overflow-hidden rounded-2xl px-5 py-8 md:px-8 md:py-10"
-          style={{ background: themeBg }}
-        >
-          {/* Lớp tối giữ chữ đọc được trên mọi ảnh nền. */}
-          <div aria-hidden className="absolute inset-0 bg-black/45" />
-          <div className="relative">
-            <h1 className="text-2xl font-bold tracking-tight text-white md:text-3xl">
-              Xin chào{user?.name ? `, ${user.name}` : ''}!
-            </h1>
-            <div className="text-white/90 [&_*]:!border-white/40 [&_*]:!text-white/90">
-              <QuoteLine quote={quote} />
-            </div>
-          </div>
-        </div>
-      ) : (
-        <>
-          <h1 className="text-2xl font-bold tracking-tight text-brand-900 md:text-3xl">
-            Xin chào{user?.name ? `, ${user.name}` : ''}!
-          </h1>
-          <QuoteLine quote={quote} />
-        </>
-      )}
+      <h1 className="text-2xl font-bold tracking-tight text-brand-900 md:text-3xl">
+        Xin chào{user?.name ? `, ${user.name}` : ''}!
+      </h1>
+      <QuoteLine quote={quote} />
 
       {eras.length ? (
         <section className="mt-6" aria-labelledby="timeline-title">
@@ -132,10 +92,6 @@ export default async function HomePage() {
           <Notice>Không tải được các thời kỳ lịch sử.</Notice>
         </div>
       )}
-
-      {popup?.visible && popup.imageUrl && popup.campaignKey ? (
-        <HomePopupDialog popup={popup} />
-      ) : null}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr] lg:gap-8">
         <div className="min-w-0">
@@ -185,26 +141,11 @@ export default async function HomePage() {
               muted={reviewDue === 0}
             />
             <EntryCard
-              href="/khoi-dong"
-              title="Khởi động hằng ngày"
-              // Chưa có câu nào nghĩa là người dùng chưa học gì để ôn lại: nói
-              // thẳng điều đó thay vì mời vào một màn trống.
-              subtitle={
-                warmUpCount === null
-                  ? 'Vài câu hỏi nhanh từ những gì bạn đã học'
-                  : warmUpCount > 0
-                    ? `${warmUpCount} câu hỏi nhanh · củng cố bài trước khi quên`
-                    : 'Học một bài để mở phần khởi động ngày mai'
-              }
-              muted={warmUpCount === 0}
-            />
-            <EntryCard
               href="/nhap-bai"
               title="Tạo bài học từ PDF/YouTube"
               subtitle="Biến tài liệu của bạn thành một bài học"
             />
           </ul>
-          <HomeBannerCarousel slides={bannerSlides(banner)} />
           {survey ? <InAppSurvey config={survey} /> : null}
         </aside>
       </div>
@@ -235,17 +176,6 @@ function ContinueCard({ course }: { course: Course }) {
         Học tiếp →
       </Link>
     </div>
-  );
-}
-
-/**
- * Slide của banner. Chỉ đọc `slides`: `imageUrl`/`linkUrl` ở gốc là bản sao
- * slide 1 server giữ cho app 1.5.0, đọc cả hai là hiện slide đầu hai lần.
- */
-function bannerSlides(banner: HomeBanner | null): BannerSlide[] {
-  if (!banner?.visible) return [];
-  return (banner.slides ?? []).filter(
-    (slide) => slide.imageUrl && slide.campaignKey,
   );
 }
 

@@ -1,8 +1,8 @@
 'use server';
 
 /**
- * Các thao tác ghi của vòng học: hoàn thành keypoint, lưu khoá/thẻ, hạn mức
- * đọc, lịch sử tìm kiếm, xem gần đây, và sự kiện banner/popup trang chủ.
+ * Các thao tác ghi của vòng học: hoàn thành keypoint, lưu khoá/thẻ,
+ * lịch sử tìm kiếm, xem gần đây.
  *
  * Mỗi hàm ở đây là một endpoint công khai (server action), nên KHÔNG tin dữ
  * liệu client gửi lên hơn mức cần: khoá học của một bài lấy lại từ API chứ
@@ -117,34 +117,6 @@ export async function completeKeypoint(
 }
 
 // ---------------------------------------------------------------------------
-// Hạn mức đọc keypoint
-// ---------------------------------------------------------------------------
-
-export interface ClaimResult {
-  granted: boolean;
-  reason?: string;
-}
-
-/**
- * Hỏi server xem có được đọc tiếp qua bức tường không. Không tiêu lượt nào —
- * lượt chỉ bị trừ khi HOÀN THÀNH keypoint — nên bấm thử bao nhiêu lần cũng an
- * toàn. Được thì làm mới trang để bức tường biến mất.
- */
-export async function claimKeypointAccess(
-  keypointId: string,
-): Promise<ActionResult<ClaimResult>> {
-  if (!isId(keypointId)) return { ok: false, error: 'Phần học không hợp lệ.' };
-  const result = await attempt(() =>
-    request<ClaimResult>(
-      `/api/v1/keypoint-access/${encodeURIComponent(keypointId)}/claim`,
-      { method: 'POST' },
-    ),
-  );
-  if (result.ok && result.data.granted) refresh();
-  return result;
-}
-
-// ---------------------------------------------------------------------------
 // Lưu khoá học / thẻ
 // ---------------------------------------------------------------------------
 
@@ -253,39 +225,4 @@ export async function clearSearchHistory(): Promise<ActionResult> {
   );
   if (result.ok) refresh();
   return result.ok ? { ok: true, data: undefined } : result;
-}
-
-// ---------------------------------------------------------------------------
-// Banner và popup trang chủ — sự kiện bắn-và-quên
-// ---------------------------------------------------------------------------
-
-/** API chỉ nhận khoá chiến dịch dạng 16 ký tự hex thường. */
-function isCampaignKey(value: unknown): value is string {
-  return typeof value === 'string' && /^[a-f0-9]{16}$/.test(value);
-}
-
-type CampaignEvent =
-  'banner-impression' | 'banner-click' | 'popup-impression' | 'popup-click';
-
-const CAMPAIGN_PATHS: Record<CampaignEvent, string> = {
-  'banner-impression': '/api/v1/home-banner/impression',
-  'banner-click': '/api/v1/home-banner/click',
-  'popup-impression': '/api/v1/home-popup/impression',
-  // Bấm popup cũng "về hưu" chiến dịch đó với người này — server sẽ thôi trả về.
-  'popup-click': '/api/v1/home-popup/click',
-};
-
-/**
- * Một lần hiện / một lần bấm. Không bao giờ ném, không làm mới trang: sự kiện
- * thống kê hỏng thì người dùng cũng không nên thấy gì khác.
- */
-export async function trackCampaign(
-  event: CampaignEvent,
-  campaignKey: string,
-): Promise<void> {
-  if (!isCampaignKey(campaignKey) || !(event in CAMPAIGN_PATHS)) return;
-  await request(CAMPAIGN_PATHS[event], {
-    method: 'POST',
-    body: { campaignKey },
-  }).catch(() => null);
 }

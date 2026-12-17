@@ -3,12 +3,9 @@ import { redirect } from 'next/navigation';
 
 import { CoachLauncher } from '@/components/coach/coach-launcher';
 import { IncompleteFeedbackHost } from '@/components/feedback/feedback-prompt';
-import { mondayIndex } from '@/components/progress/format';
-import { StreakCheckIn } from '@/components/progress/streak-check-in';
 import { TopBar } from '@/components/shell/top-bar';
 import { ApiError, request } from '@/lib/api';
 import { getCoachStatus } from '@/lib/actions/coach';
-import { getStreak, getStreakConfig, localToday } from '@/lib/progress';
 import { getSessionUser } from '@/lib/session';
 
 interface Me {
@@ -51,15 +48,8 @@ export default async function AppLayout({
   // Khách chưa đặt tên mang tên mặc định "Guest" của API — đừng hiện chữ đó.
   const name = (me?.name !== 'Guest' && me?.name) || session.name;
 
-  // Điểm danh chuỗi ngày học sau N giây ở trong app, như app làm. Đặt ở layout
-  // chứ không ở một trang: layout không dựng lại khi chuyển trang, nên bộ đếm
-  // chạy liền mạch thay vì về 0 mỗi lần người học bấm sang bài khác.
   // Coach tắt (admin) thì ẩn nút nổi; hỏi không được thì vẫn hiện.
-  const [streak, streakConfig, coachEnabled] = await Promise.all([
-    getStreak().catch(() => null),
-    getStreakConfig().catch(() => null),
-    getCoachStatus(),
-  ]);
+  const coachEnabled = await getCoachStatus();
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -85,15 +75,6 @@ export default async function AppLayout({
       ) : null}
 
       <main className="w-full flex-1 pb-16">{children}</main>
-
-      {streak ? (
-        <StreakCheckIn
-          checkedIn={streak.weekStudy?.[mondayIndex(localToday())] ?? false}
-          triggerAfterSeconds={streakConfig?.triggerAfterSeconds ?? 120}
-          popupEnabled={streakConfig?.popupEnabled ?? true}
-          autoHideSeconds={streakConfig?.autoHideSeconds ?? 3}
-        />
-      ) : null}
 
       <IncompleteFeedbackHost />
 

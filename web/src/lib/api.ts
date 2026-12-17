@@ -46,7 +46,7 @@ export async function request<T>(
     // App gửi header này ở mọi request; API dùng nó để chọn ngôn ngữ nội dung.
     lang: 'vi',
     // Phút lệch UTC, giống app gửi ở mọi request. API dùng nó để chia ngày cho
-    // chuỗi ngày học, hạn mức keypoint/ngày và lịch nhắc của Coach; thiếu thì
+    // chuỗi ngày học và lịch nhắc của Coach; thiếu thì
     // tính theo UTC, và học lúc 0h–7h giờ Việt Nam bị ghi vào hôm trước. Web
     // chỉ phục vụ tiếng Việt nên cố định múi giờ Việt Nam.
     'x-timezone-offset': '420',

@@ -5,11 +5,6 @@ import { OnboardingFlow } from '@/components/onboarding/onboarding-flow';
 import { request } from '@/lib/api';
 import type { OnboardingConfig, Taxonomy } from '@/lib/onboarding';
 import { getSessionUser } from '@/lib/session';
-import {
-  getChosenStudyTheme,
-  getStudyThemes,
-  toThemeOptions,
-} from '@/lib/study-themes';
 
 export const metadata = { title: 'Bắt đầu — HDDhistory' };
 
@@ -26,7 +21,7 @@ export default async function OnboardingPage() {
 
   // Hai endpoint này công khai. Hỏng thì vẫn hỏi được tên/tuổi và vào học —
   // câu hỏi lĩnh vực tự ẩn khi không có lựa chọn nào.
-  const [config, taxonomy, themes, chosen] = await Promise.all([
+  const [config, taxonomy] = await Promise.all([
     request<OnboardingConfig>('/api/v1/onboarding-config', {
       anonymous: true,
       revalidate: 300,
@@ -35,8 +30,6 @@ export default async function OnboardingPage() {
       anonymous: true,
       revalidate: 300,
     }).catch(() => null),
-    getStudyThemes().catch(() => []),
-    getChosenStudyTheme().catch(() => null),
   ]);
 
   return (
@@ -45,8 +38,6 @@ export default async function OnboardingPage() {
         config={config}
         taxonomy={taxonomy ?? { branches: [], packages: [] }}
         initialName={session?.name ?? ''}
-        themes={toThemeOptions(themes)}
-        themeKey={chosen?.key ?? 'default'}
       />
     </AuthShell>
   );

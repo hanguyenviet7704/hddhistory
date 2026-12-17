@@ -115,49 +115,6 @@ export function getCategoryList(): Promise<PageBreak<Category>> {
 }
 
 // ---------------------------------------------------------------------------
-// Quyền đọc keypoint (hạn mức miễn phí mỗi ngày)
-// ---------------------------------------------------------------------------
-
-export type KeypointAccessReason =
-  | 'quota_disabled'
-  | 'user_lesson'
-  | 'premium'
-  | 'already_completed'
-  | 'todays_free_keypoint'
-  | 'ticket_available'
-  | 'quota_spent';
-
-export interface KeypointAccess {
-  /**
-   * Chỉ số thẻ CAO NHẤT được đọc tới, `null` = không giới hạn. Server gửi thẳng
-   * mức chặn chứ không gửi dữ kiện: luật phụ thuộc lịch sử học, client tự tính
-   * thì phải được kể cả lịch sử.
-   */
-  cardCap: number | null;
-  reason: KeypointAccessReason | string;
-  quota: {
-    limit: number;
-    used: number;
-    remaining: number;
-    claimedKeypointId: string | null;
-  } | null;
-}
-
-/**
- * Không bao giờ cache — API cũng dặn vậy: giữ câu trả lời một phút là vẫn
- * khoá sau khi người học đã có lượt, hoặc vẫn mở sau khi lượt đã hết.
- *
- * Lỗi thì trả `null` và trang mở hết nội dung: app cũng "mở khi không đánh giá
- * được", một bức tường không xác định được không được phép giấu nội dung.
- */
-export function getKeypointAccess(id: string): Promise<KeypointAccess | null> {
-  return request<KeypointAccess>(
-    `/api/v1/keypoint-access/${encodeURIComponent(id)}`,
-    { revalidate: 0 },
-  ).catch(() => null);
-}
-
-// ---------------------------------------------------------------------------
 // Thẻ đã lưu
 // ---------------------------------------------------------------------------
 
@@ -249,7 +206,7 @@ function flattenTakeaway(item: LearningItem): MultiLang {
 }
 
 // ---------------------------------------------------------------------------
-// Lối vào ôn tập / khởi động trên trang chủ
+// Lối vào ôn tập trên trang chủ
 // ---------------------------------------------------------------------------
 
 /**
@@ -259,15 +216,4 @@ function flattenTakeaway(item: LearningItem): MultiLang {
 export async function getSpacedReviewSessionCount(): Promise<number> {
   const today = await getSpacedReviewToday();
   return spacedSessionQuestions(today.questions).questions.length;
-}
-
-/**
- * Số câu khởi động hôm nay. Rỗng nghĩa là người dùng chưa học gì để khởi động
- * lại — thẻ trên trang chủ phải nói vậy thay vì dẫn vào một màn trống.
- */
-export function getDailyWarmUpCount(): Promise<number> {
-  return request<{ questions?: unknown[] }>(
-    '/api/v1/courses-user-progress/daily-warm-up',
-    { revalidate: 0 },
-  ).then((data) => data?.questions?.length ?? 0);
 }

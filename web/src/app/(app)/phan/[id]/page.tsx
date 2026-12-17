@@ -5,7 +5,6 @@ import { DocumentBody } from "@/components/content-blocks";
 import { MarkKeypointInProgress } from "@/components/feedback/pending-feedback";
 import { CompleteKeypointForm } from "@/components/learning/complete-keypoint-form";
 import { KeypointAudio } from "@/components/learning/keypoint-audio";
-import { QuotaWall } from "@/components/learning/quota-wall";
 import { ReportIssueButton } from "@/components/learning/report-issue-button";
 import { SaveCardButton } from "@/components/learning/save-card-button";
 import { ExerciseItem } from "@/components/practice/exercise-item";
@@ -26,7 +25,6 @@ import {
 } from "@/lib/content";
 import {
   getKeypoint,
-  getKeypointAccess,
   getLearningItems,
   getSavedCardIds,
   keypointAudioUrl,
@@ -76,12 +74,11 @@ export default async function KeypointPage({
     throw error;
   }
 
-  const [items, access, lesson, savedCardIds] = await Promise.all([
+  const [items, lesson, savedCardIds] = await Promise.all([
     getLearningItems(id).then(
       (page) => page.items,
       () => null,
     ),
-    getKeypointAccess(id),
     lessonId
       ? getLesson(lessonId).catch(() => null)
       : Promise.resolve<LessonDetail | null>(null),
@@ -118,28 +115,13 @@ export default async function KeypointPage({
     });
   });
 
-  // Hạn mức miễn phí: server nói thẻ cao nhất được đọc tới. Bài tập không
-  // tính là thẻ (app đã bỏ luồng bài tập khỏi bộ thẻ), chỉ trang tài liệu.
-  const cap = access?.cardCap ?? null;
-  let cardIndex = -1;
-  let walled = false;
-  const visible = pieces.filter((piece) => {
-    if (walled) return false;
-    if (piece.kind === "card") {
-      cardIndex += 1;
-      if (cap !== null && cardIndex > cap) {
-        walled = true;
-        return false;
-      }
-    }
-    return true;
-  });
+  // Mọi keypoint đều mở: không còn hạn mức thẻ miễn phí mỗi ngày.
+  const visible = pieces;
 
   // Đích của "Luyện tập ngay" trên màn hoàn thành (`#luyen-tap`).
   const firstExercise = visible.findIndex((piece) => piece.kind === "exercise");
 
-  // Thuyết minh chỉ hiện khi đọc được nội dung (sau bức tường thì không).
-  const audioUrl = !walled ? keypointAudioUrl(keypoint) : null;
+  const audioUrl = keypointAudioUrl(keypoint);
 
   const recap: MultiLang | undefined =
     takeaway.text ?? keypoint.description ?? undefined;
@@ -244,12 +226,9 @@ export default async function KeypointPage({
               )
             )}
 
-            {walled ? <QuotaWall keypointId={id} /> : null}
           </div>
 
-          {/* Thẻ tóm tắt và nút hoàn thành chỉ hiện khi đã đọc được tới cuối —
-          sau bức tường hạn mức thì chưa có gì để tóm tắt hay hoàn thành. */}
-          {!walled && items !== null && pieces.length > 0 ? (
+          {items !== null && pieces.length > 0 ? (
             <>
               {recapText ? (
                 <section className="mt-6 rounded-xl border border-brand-200 bg-brand-50 p-4">

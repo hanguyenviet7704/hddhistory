@@ -234,59 +234,6 @@ export function toQuestions(raw: unknown): Question[] {
 // Đọc dữ liệu
 // ---------------------------------------------------------------------------
 
-/** `GET /courses-user-progress/daily-warm-up` — thử thách khởi động hằng ngày. */
-export interface DailyWarmUp {
-  courseId: string;
-  suggestedCourseId: string;
-  lessonId: string;
-  keypointId: string;
-  isCourseCompleted: boolean;
-  questions: Question[];
-}
-
-export async function getDailyWarmUp(): Promise<DailyWarmUp> {
-  // Server chọn câu ngẫu nhiên theo tiến độ — cache là trả lại đúng bộ cũ.
-  const raw = obj(
-    await request<unknown>('/api/v1/courses-user-progress/daily-warm-up', {
-      revalidate: 0,
-    }),
-  );
-  return {
-    courseId: str(raw.courseId),
-    suggestedCourseId: str(raw.suggestedCourseId),
-    lessonId: str(raw.lessonId),
-    keypointId: str(raw.keypointId),
-    isCourseCompleted: raw.isCourseCompleted === true,
-    questions: toQuestions(raw.questions),
-  };
-}
-
-/** `GET /warm-up/for-course/{id}` — ôn bài trước khi học tiếp một khoá. */
-export interface CourseWarmUp {
-  isDue: boolean;
-  previousLesson: { id: string; title: MultiLang; questions: Question[] } | null;
-}
-
-export async function getCourseWarmUp(courseId: string): Promise<CourseWarmUp> {
-  const raw = obj(
-    await request<unknown>(
-      `/api/v1/warm-up/for-course/${encodeURIComponent(courseId)}`,
-      { revalidate: 0 },
-    ),
-  );
-  const lesson = raw.previousLesson ? obj(raw.previousLesson) : null;
-  return {
-    isDue: raw.isDue === true,
-    previousLesson: lesson
-      ? {
-          id: str(lesson.id),
-          title: ml(lesson.title),
-          questions: toQuestions(lesson.questions),
-        }
-      : null,
-  };
-}
-
 /**
  * `GET /spaced-review/today` — phiên ôn ngắt quãng hôm nay, theo TỪNG CÂU.
  *

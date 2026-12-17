@@ -5,10 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useMemo, useState, useTransition } from 'react';
 
 import { GoogleSignInButton } from '@/components/google-sign-in-button';
-import {
-  StudyThemePicker,
-  type StudyThemeOption,
-} from '@/components/study-theme-picker';
 import { buttonClass, inputClass } from '@/components/ui-classes';
 import {
   branchOptions,
@@ -35,8 +31,7 @@ type Step =
   | 'problem'
   | 'desire'
   | 'how'
-  | 'result'
-  | 'theme';
+  | 'result';
 
 const ORDER: Step[] = [
   'intro',
@@ -47,7 +42,6 @@ const ORDER: Step[] = [
   'desire',
   'how',
   'result',
-  'theme',
 ];
 
 const DEFAULT_AGES = [
@@ -110,18 +104,13 @@ export function OnboardingFlow({
   config,
   taxonomy,
   initialName,
-  themes = [],
-  themeKey = 'default',
 }: {
   config: OnboardingConfig | null;
   taxonomy: Taxonomy;
   initialName: string;
   /** Bước cuối "Cá nhân hoá giao diện"; rỗng thì bỏ bước này. */
-  themes?: StudyThemeOption[];
-  themeKey?: string;
 }) {
   const router = useRouter();
-  const [target, setTarget] = useState('/');
   const [step, setStep] = useState<Step>('intro');
   const [name, setName] = useState(initialName);
   const [ageKey, setAgeKey] = useState<string | null>(null);
@@ -247,11 +236,6 @@ export function OnboardingFlow({
         return;
       }
       const href = courseId ? `/khoa-hoc/${courseId}` : '/';
-      if (themes.length) {
-        setTarget(href);
-        setStep('theme');
-        return;
-      }
       enter(href);
     });
   }
@@ -272,7 +256,7 @@ export function OnboardingFlow({
     step === 'intro' ? 0 : (visible.indexOf(step) + 1) / visible.length;
 
   const back =
-    step !== 'intro' && step !== 'result' && step !== 'theme' ? (
+    step !== 'intro' && step !== 'result' ? (
       <button
         type="button"
         onClick={() => go(previous(step))}
@@ -619,29 +603,6 @@ export function OnboardingFlow({
             className={`${buttonClass.ghost} w-full`}
           >
             Tôi sẽ tự khám phá
-          </button>
-        </div>
-      ) : null}
-      {step === 'theme' ? (
-        <div className="space-y-4">
-          <Heading prefix="Cá nhân hoá" highlight="giao diện" />
-          <p className="text-sm text-ink-muted">
-            Chọn giao diện cho toàn bộ ứng dụng
-          </p>
-          <StudyThemePicker
-            themes={themes}
-            selectedKey={themeKey}
-            onSaved={() => enter(target)}
-          />
-          <p className="text-xs text-ink-muted">
-            Bạn có thể đổi lại sau trong Cài đặt
-          </p>
-          <button
-            type="button"
-            onClick={() => enter(target)}
-            className={`${buttonClass.primary} w-full`}
-          >
-            Bắt đầu khám phá
           </button>
         </div>
       ) : null}

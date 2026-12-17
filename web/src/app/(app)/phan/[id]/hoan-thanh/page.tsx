@@ -14,7 +14,6 @@ import {
   getRoadmap,
   keypointHref,
   locateKeypoint,
-  roadmapNodeRows,
   roadmapStops,
   stopNeighbours,
   text,
@@ -87,19 +86,11 @@ export default async function KeypointCompletePage({
       ? badges.find((b) => b.level === place.level.level)
       : undefined) ?? (badges.length === 1 ? badges[0] : undefined);
 
-  // "Luyện tập ngay": luyện nói của nút nếu có, không thì quay lại bài tập
-  // của chính phần này. Không có gì để luyện thì không hiện nút.
-  const outputRow =
-    place && courseId
-      ? roadmapNodeRows(place.node, courseId).find((r) => r.kind === "output")
-      : undefined;
+  // "Luyện tập ngay": quay lại bài tập của chính phần này; không có thì ẩn nút.
   const hasExercise = items.some((item) => (item.questions?.length ?? 0) > 0);
-  const practiceHref =
-    outputRow && outputRow.kind !== "lesson"
-      ? outputRow.href
-      : hasExercise
-        ? `${keypointHref(id, lessonId)}#luyen-tap`
-        : null;
+  const practiceHref = hasExercise
+    ? `${keypointHref(id, lessonId)}#luyen-tap`
+    : null;
 
   return (
     <article className={`${PAGE} pt-6 pb-10`}>

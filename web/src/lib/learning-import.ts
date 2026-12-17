@@ -45,11 +45,8 @@ export interface ImportQuota {
   limit: number;
   used: number;
   remaining: number;
-  /** Null với người dùng miễn phí: một lượt trọn đời, không có ngày hồi lại. */
+  /** Mốc hồi lượt; null nếu không có ngày hồi lại. */
   resetsAt: string | null;
-  isPremium: boolean;
-  /** Số lượt mỗi tuần NẾU có Premium — để câu mời nâng cấp không phải đoán số. */
-  premiumLimit: number;
   /** Công tắc của admin. Tắt = chỉ đóng đường TẠO, bài đã có vẫn đọc được. */
   enabled: boolean;
   disabledNote: string;

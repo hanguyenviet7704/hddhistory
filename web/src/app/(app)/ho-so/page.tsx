@@ -55,7 +55,7 @@ export default async function ProfilePage() {
             <span className="flex-1">
               <span className="block font-semibold text-ink">Tiến độ</span>
               <span className="block text-sm text-ink-muted">
-                Chuỗi ngày học, hành trình tuần, thành tích, nhật ký học tập
+                Chuỗi ngày học và thành tích
               </span>
             </span>
             <span aria-hidden className="text-brand-700">

@@ -10,8 +10,6 @@ import { RecordCourseView } from '@/components/learning/record-course-view';
 import { SaveCourseButton } from '@/components/learning/save-course-button';
 import { Notice, SectionHeader } from '@/components/section';
 import { buttonClass, PAGE } from '@/components/ui-classes';
-import { getCourseWarmUp } from '@/lib/practice';
-import { filterUsableWarmUpQuestions } from '@/lib/practice-scoring';
 import { ApiError } from '@/lib/api';
 import {
   getBadgeProgress,
@@ -47,19 +45,11 @@ export default async function CoursePage({
 
   // Lộ trình (kèm trạng thái học), huy hiệu và dấu trang là ba phần độc lập:
   // hỏng phần nào thì phần đó tự rút lui, phần đầu khoá học vẫn hiện.
-  const [roadmap, badges, savedIds, warmUp] = await Promise.all([
+  const [roadmap, badges, savedIds] = await Promise.all([
     getRoadmap(id).catch(() => null),
     getBadgeProgress(id).catch(() => [] as BadgeProgress[]),
     getSavedCourseIds().catch(() => null),
-    getCourseWarmUp(id).catch(() => null),
   ]);
-  // Như app: tới hạn khởi động thì nút chính là "Khởi động ngay" — ôn lại bài
-  // trước rồi mới học tiếp. Chỉ khi có câu làm được trên web.
-  const warmUpDue =
-    warmUp?.isDue === true &&
-    filterUsableWarmUpQuestions(warmUp.previousLesson?.questions ?? []).length >
-      0;
-
   const stops = roadmapStops(roadmap);
   const hasRoadmap = stops.length > 0;
   // Không có lộ trình (khoá cũ, hoặc API lỗi) thì quay về danh sách bài phẳng
@@ -122,17 +112,7 @@ export default async function CoursePage({
             {hasRoadmap ? (
               <div className="rounded-2xl border border-hairline bg-surface p-4">
                 <CourseProgress done={doneCount} total={stops.length} />
-                {next && warmUpDue ? (
-                  <Link
-                    href={`/khoi-dong/khoa-hoc/${encodeURIComponent(id)}`}
-                    className={`${buttonClass.primary} mt-4 w-full flex-wrap`}
-                  >
-                    Khởi động ngay
-                    <span className="font-normal opacity-90">
-                      · ôn lại bài trước
-                    </span>
-                  </Link>
-                ) : next ? (
+                {next ? (
                   <Link
                     href={keypointHref(next.keypoint._id, next.lesson._id)}
                     className={`${buttonClass.primary} mt-4 w-full flex-wrap text-center`}
@@ -297,7 +277,6 @@ function RoadmapView({
 const SPECIAL_LABELS = {
   video: 'Video',
   roleplay: 'Nhập vai',
-  output: 'Luyện nói',
 } as const;
 
 function RoadmapLessonRow({ row, order }: { row: RoadmapRow; order: number }) {

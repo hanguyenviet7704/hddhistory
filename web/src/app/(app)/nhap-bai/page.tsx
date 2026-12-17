@@ -83,13 +83,11 @@ export default async function ImportLessonPage() {
                 <span className="block font-semibold text-brand-900">
                   Bạn đã hết lượt
                 </span>
-                {quota.isPremium
-                  ? quota.resetsAt
-                    ? `Có lại ${quota.limit} lượt vào ${formatWeekday(
-                        quota.resetsAt
-                      )}.`
-                    : 'Bạn đã dùng hết lượt tạo bài trong tuần này.'
-                  : 'Bạn đã dùng hết lượt tạo bài, quay lại vào tuần sau nhé.'}
+                {quota.resetsAt
+                  ? `Có lại ${quota.limit} lượt vào ${formatWeekday(
+                      quota.resetsAt
+                    )}.`
+                  : 'Bạn đã dùng hết lượt tạo bài.'}
               </Notice>
             </div>
           ) : null}

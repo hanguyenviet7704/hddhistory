@@ -253,19 +253,17 @@ export function roadmapStops(roadmap: Roadmap | null): RoadmapStop[] {
 export type RoadmapRow =
   | { kind: 'lesson'; lesson: RoadmapLesson }
   | {
-      kind: 'video' | 'roleplay' | 'output';
+      kind: 'video' | 'roleplay';
       lesson: RoadmapLesson & { learningItemId?: string };
       href: string;
     };
 
 /**
  * Các dòng của một nút theo đúng thứ tự app (`lessonsList`): video mở đầu,
- * nhập vai, các bài, luyện nói, video kết. Chặng đặc biệt mang sẵn đường dẫn
+ * nhập vai, các bài, video kết. Chặng đặc biệt mang sẵn đường dẫn
  * tới trang riêng của nó:
  * - video → `/video/{courseId}/{nodeId}/{lessonId}`
  * - nhập vai → `/nhap-vai/{learningItemId}?bai={lessonId}` (thiếu item thì id bài)
- * - luyện nói → `/luyen-noi/{nodeId}?khoa={courseId}` — API gọi id nút là
- *   `sectionId`, giống `resolveOutputPracticeSectionId` của app.
  * Nút không có id thì bỏ các chặng cần id nút (không mở được).
  */
 export function roadmapNodeRows(
@@ -301,13 +299,6 @@ export function roadmapNodeRows(
   for (const lesson of node.lessons ?? []) {
     rows.push({ kind: 'lesson', lesson });
   }
-  if (node.output?._id && nodeId) {
-    rows.push({
-      kind: 'output',
-      lesson: node.output,
-      href: `/luyen-noi/${enc(nodeId)}?khoa=${course}`,
-    });
-  }
   video(node.closingVideo);
   return rows;
 }
@@ -324,19 +315,6 @@ export function locateKeypoint(
           return { level, node };
         }
       }
-    }
-  }
-  return null;
-}
-
-/** Tìm nút lộ trình theo id (dùng cho tiêu đề trang luyện nói). */
-export function findRoadmapNode(
-  roadmap: Roadmap | null,
-  nodeId: string,
-): RoadmapNode | null {
-  for (const level of roadmap?.levels ?? []) {
-    for (const node of level.nodes ?? []) {
-      if (node.id === nodeId) return node;
     }
   }
   return null;
@@ -471,44 +449,6 @@ export function getExplore(): Promise<{ sections: ExploreSection[] }> {
   return request<{ sections: ExploreSection[] }>('/api/v1/courses-explore', {
     revalidate: 60,
   });
-}
-
-// ---------------------------------------------------------------------------
-// Trang chủ: banner và popup quảng bá
-// ---------------------------------------------------------------------------
-
-export interface BannerSlide {
-  campaignKey: string;
-  imageUrl: string;
-  linkUrl?: string;
-}
-
-export interface HomeBanner {
-  enabled?: boolean;
-  visible?: boolean;
-  imageUrl?: string;
-  linkUrl?: string;
-  slides?: BannerSlide[];
-}
-
-export interface HomePopup {
-  enabled?: boolean;
-  visible?: boolean;
-  imageUrl?: string;
-  linkUrl?: string;
-  campaignKey?: string;
-}
-
-export function getHomeBanner(): Promise<HomeBanner> {
-  return request<HomeBanner>('/api/v1/home-banner', { revalidate: 60 });
-}
-
-/**
- * Không cache: câu trả lời đổi ngay khi người dùng bấm vào popup (server ẩn
- * chiến dịch đó với họ), nên giữ bản cũ là hiện lại thứ họ vừa bấm.
- */
-export function getHomePopup(): Promise<HomePopup> {
-  return request<HomePopup>('/api/v1/home-popup', { revalidate: 0 });
 }
 
 /**
