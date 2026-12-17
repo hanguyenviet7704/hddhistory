@@ -3,12 +3,8 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { FirebaseService } from '@base/config/firebase';
 import { CourseRepository } from 'src/modules/courses/src/modules/course/repository/course.repository';
 import { UserProgressRepository } from 'src/modules/courses/src/modules/progress/src/modules/user-progress/repository/user-progress.repository';
-import { WeekRecapRepository } from 'src/modules/courses/src/modules/progress/src/modules/week-recap/repository/week-recap.repository';
 import { QuoteRepository } from 'src/modules/courses/src/modules/quotes/repository/quote.repository';
 import { CategoryRepository } from 'src/modules/courses/src/modules/category/repository/category.repository';
-import { UserHabitState } from 'src/modules/habit/src/modules/user-habit/enum/user-habit.enum';
-import { HabitCheckinRepository } from 'src/modules/habit/src/modules/user-habit/repository/habit-checkin.repository';
-import { UserHabitRepository } from 'src/modules/habit/src/modules/user-habit/repository/user-habit.repository';
 import { UserRepository } from 'src/modules/user/src/modules/auth/repository/user.repository';
 
 import { describeSendFailure } from './notification-failure.helper';
@@ -32,7 +28,6 @@ import {
   NotificationLogStatus,
   NotificationType,
 } from './notification.enum';
-import { SegmentMemberFilterService } from '../segment/segment-member-filter.service';
 import { NotificationLogRepository } from './repository/notification-log.repository';
 import { NotificationTemplate } from './schema/notification-template.schema';
 
@@ -96,20 +91,10 @@ export class NotificationDispatchService {
     private readonly userProgressRepository: UserProgressRepository,
     private readonly courseRepository: CourseRepository,
     private readonly categoryRepository: CategoryRepository,
-    private readonly userHabitRepository: UserHabitRepository,
-    private readonly habitCheckinRepository: HabitCheckinRepository,
     private readonly quoteRepository: QuoteRepository,
     private readonly logRepository: NotificationLogRepository,
     private readonly templateService: NotificationTemplateService,
     private readonly firebaseService: FirebaseService,
-    // The snapshot store only — never WeekRecapService, which reads the
-    // request-scoped RequestService and would drag this singleton (and the
-    // @Cron above it) into request scope, the trap notification-campaign
-    // already documents.
-    private readonly weekRecapRepository: WeekRecapRepository,
-    // The filter compiler, NOT SegmentService: that one is request-scoped and
-    // would drag this singleton (and the @Cron above it) into request scope.
-    private readonly segmentService: SegmentMemberFilterService,
   ) {}
 
   /**
@@ -261,21 +246,9 @@ export class NotificationDispatchService {
     );
     if (!shared) return 0;
 
-    // Segment targeting is pushed INTO the candidate query, not applied to its
-    // result: the query is capped (default 5000 rows), so filtering afterwards
-    // would spend that cap on people the admin excluded and could return none
-    // of the targeted ones on a busy zone group.
-    //
-    // A template whose segments have all been deleted sends to nobody rather
-    // than to everybody — see `memberFilterForSegments`.
-    const segmentFilter = await this.segmentService.memberFilterForSegments(
-      template.segmentIds,
-    );
-
     const candidates = (await this.userRepository.findPushCandidatesByTimezones(
       timezones,
       undefined,
-      segmentFilter ?? undefined,
     )) as unknown as PushCandidate[];
 
     let sent = 0;
@@ -747,65 +720,6 @@ export class NotificationDispatchService {
           },
           payload: { courseId: course.courseId },
           meta: { courseId: course.courseId, courseName },
-        };
-      }
-
-      case NotificationType.HABIT_TRACKING: {
-        const habits = await this.userHabitRepository.findForUser(
-          userId,
-          UserHabitState.ACTIVE,
-        );
-        if (!habits?.length) return null;
-
-        const habitIds = habits.map(habit => String((habit as any)._id));
-        const doneToday = await this.habitCheckinRepository.findTodayForUserHabits(
-          habitIds,
-          this.startOfLocalDay(candidate.timezone),
-        );
-        const doneIds = new Set(
-          (doneToday ?? [])
-            .filter(checkin => (checkin as any).done)
-            .map(checkin => String((checkin as any).userHabitId)),
-        );
-        const pending = habitIds.filter(id => !doneIds.has(id));
-        if (pending.length === 0) return null;
-
-        return {
-          variables: { user_name: userName },
-          payload: {},
-          meta: { pendingHabits: pending.length },
-        };
-      }
-
-      case NotificationType.WEEKLY_RECAP_READY:
-      case NotificationType.WEEKLY_RECAP_REMINDER: {
-        // The finished week's snapshot, if the reader has already opened it —
-        // generation is lazy (first ask writes it, see WeekRecapService), so a
-        // missing row is the NORMAL Monday-morning state, not an error.
-        const recap = await this.weekRecapRepository.findForWeek(
-          userId,
-          this.lastWeekStart(new Date(), candidate.timezone),
-        );
-
-        // The reminder stands down once the recap has been VIEWED — the same
-        // stamp that retires the in-app Monday popup. `dismissedAt` ("Để sau")
-        // deliberately does not count: postponing the popup is not seeing the
-        // week. The 10:00 announcement has no condition at all ("All users" on
-        // the sheet).
-        if (
-          type === NotificationType.WEEKLY_RECAP_REMINDER &&
-          (recap as any)?.viewedAt
-        ) {
-          return null;
-        }
-
-        const recapId = recap ? String((recap as any)._id) : '';
-        return {
-          variables: { user_name: userName },
-          // Empty recapId tells the app "open my current one" — its poster
-          // route fetches (and thereby generates) the week on a missing id.
-          payload: { recapId },
-          meta: recapId ? { recapId } : {},
         };
       }
 

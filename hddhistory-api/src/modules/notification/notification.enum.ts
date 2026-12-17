@@ -20,8 +20,6 @@ export enum NotificationType {
    * a cross-type rule.
    */
   PROGRESS_START = 'progress_start',
-  /** 21:00 — at least one habit is still unchecked today. */
-  HABIT_TRACKING = 'habit_tracking',
   /**
    * 20:00 — the newest published course, pushed every day.
    *
@@ -31,24 +29,6 @@ export enum NotificationType {
    * several variants instead of one sentence.
    */
   NEW_COURSE = 'new_course',
-  /**
-   * Monday 10:00 — last week's recap is ready ("6. Weekly recap" on the sheet,
-   * Nhắc lần 1). The first WEEKLY type: its template carries `localWeekday`,
-   * which the daily five leave unset.
-   *
-   * Unconditional beyond "has a device", exactly as the sheet's audience says
-   * ("All users"). The snapshot itself is generated lazily on the reader's
-   * first ask (see `WeekRecapService`), so its absence at send time means
-   * nothing — the poster builds itself when the tap lands.
-   */
-  WEEKLY_RECAP_READY = 'weekly_recap_ready',
-  /**
-   * Monday 19:00 — the same recap, for readers who have not OPENED it yet
-   * (Nhắc lần 2). "Opened" is the server's own `viewedAt` stamp on the week's
-   * snapshot; a reader with no snapshot row has by definition not opened it
-   * and is exactly who this is for.
-   */
-  WEEKLY_RECAP_REMINDER = 'weekly_recap_reminder',
   /**
    * Nhắc học theo GIỜ USER CHỌN ở onboarding (S8). `localHour` của template trơ;
    * giờ thật nằm ở `users.studyReminderTime`. Xem
@@ -81,7 +61,6 @@ export enum NotificationDeeplink {
   HOME = 'home',
   /** The keypoint the reader stopped at (see `UserProgress.stopAt`). */
   RESUME_LESSON = 'resume_lesson',
-  HABIT_TRACKER = 'habit_tracker',
   /**
    * The course the notification is about — its roadmap, from the payload's
    * `courseId`. App builds that predate this value log it as unsupported and
@@ -99,14 +78,6 @@ export enum NotificationDeeplink {
    * flipped here from the admin screen once such a build is out.
    */
   EXPLORE = 'explore',
-  /**
-   * The week-recap poster ("Hành trình tuần qua"). The payload carries
-   * `recapId` when the week's snapshot already exists — the app can pass it
-   * straight to the poster route — and an empty string when it does not, which
-   * the poster route treats as "load my current one" (generating it on that
-   * first ask). Installs that predate this value log it and just open the app.
-   */
-  WEEK_RECAP = 'week_recap',
   /**
    * The Coach lịch sử sheet (hỏi–đáp lịch sử Việt Nam), opened with no context
    * — same destination as the `coach` key of the deeplink catalog. No scheduled

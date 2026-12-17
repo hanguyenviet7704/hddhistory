@@ -3,7 +3,6 @@ import { MongooseModule } from '@nestjs/mongoose';
 
 import { LoggerModule } from '@base/logging/logger.module';
 import { FileModule } from 'src/modules/file/file.module';
-import { KeypointQuotaLedgerModule } from 'src/modules/keypoint-access/keypoint-quota-ledger.module';
 import { AuthModule } from 'src/modules/user/src/modules/auth/auth.module';
 
 import { UserProgressExportRepository } from './repository/user-progress-export.repository';
@@ -50,11 +49,6 @@ import { UserStreakModule } from '../user-streak/user-streak.module';
     forwardRef(() => LessonModule),
     FeedbackModule,
     UserStreakModule,
-    // Finishing a keypoint is what spends the daily free-keypoint ticket, so the
-    // ledger is written from here. The LEDGER module, never the access module:
-    // access imports this module, and the ledger is a leaf precisely so this
-    // import cannot close a cycle.
-    KeypointQuotaLedgerModule,
     // SpacedReviewSubmitService: câu trắc nghiệm đã làm trong bài vào lịch ôn.
     forwardRef(() => SpacedReviewModule),
   ],

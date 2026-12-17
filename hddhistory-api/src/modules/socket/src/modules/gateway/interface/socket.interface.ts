@@ -20,5 +20,4 @@ export enum SocketServerEvent {
   CHAT_STARTED = 'chat:started',
   CHAT_CHUNK = 'chat:chunk',
   CHAT_ENDED = 'chat:ended',
-  OUTPUT_PRACTICE_EVENT = 'output-practice:event',
 }

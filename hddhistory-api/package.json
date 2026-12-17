@@ -9,8 +9,6 @@
     "build": "nest build",
     "start:prod": "node dist/main.js",
     "migrate:category": "ts-node scripts/migrate-skillset-to-category.ts",
-    "seed:habits": "ts-node scripts/seed-habits.ts",
-    "seed:study-themes": "ts-node scripts/seed-study-themes.ts",
     "seed:exams": "ts-node scripts/seed-exams.ts",
     "seed:chat-rooms": "ts-node scripts/seed-community-chat-rooms.ts",
     "backfill:keypoint-entities": "ts-node -r ./scripts/_register-aliases.js scripts/backfill-keypoint-entities.ts",

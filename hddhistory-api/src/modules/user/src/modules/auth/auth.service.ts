@@ -5,9 +5,7 @@ import {
   UnauthorizedException,
   BadRequestException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
 import { I18nContext, I18nService } from 'nestjs-i18n/dist';
-import { Repository } from 'typeorm';
 
 import { Configuration } from '@base/config/configuration';
 import { FirebaseService } from '@base/config/firebase';
@@ -16,8 +14,6 @@ import { RequestService } from '@base/service/request.service';
 import { comparePassword, hashPassword } from '@utils/hash.utils';
 import { JwtUtil } from '@utils/jwt';
 import { UserProgressRepository } from 'src/modules/courses/src/modules/progress/src/modules/user-progress/repository/user-progress.repository';
-import { Purchase } from 'src/modules/payment/purchases/entities/purchase.entity';
-import { Subscription } from 'src/modules/payment/subscriptions/entities/subscription.entity';
 
 import { CreateUserDto } from './dto/create-user.dto';
 import { DeviceDto } from './dto/device.dto';
@@ -55,10 +51,6 @@ export class AuthService {
     private readonly onboardingRepository: OnboardingRepository,
     private readonly firebaseService: FirebaseService,
     private readonly userProgressRepository: UserProgressRepository,
-    @InjectRepository(Purchase)
-    private readonly purchaseRepository: Repository<Purchase>,
-    @InjectRepository(Subscription)
-    private readonly subscriptionRepository: Repository<Subscription>,
   ) {}
 
   private get user() {
@@ -66,26 +58,6 @@ export class AuthService {
   }
   get lang(): string {
     return I18nContext.current()?.lang ?? 'en';
-  }
-
-  private async syncPaymentUserInfo(
-    userId: string,
-    payload: { name?: string; email?: string },
-  ) {
-    if (!payload.name && !payload.email) return;
-    const purchaseUpdate: Partial<Purchase> = {};
-    if (payload.name) purchaseUpdate.userName = payload.name;
-    if (payload.email) purchaseUpdate.userEmail = payload.email;
-
-    const subscriptionUpdate: Partial<Subscription> = {};
-    if (payload.name) subscriptionUpdate.userName = payload.name;
-    if (payload.email) subscriptionUpdate.userEmail = payload.email;
-
-    await this.purchaseRepository.update({ userId }, purchaseUpdate as any);
-    await this.subscriptionRepository.update(
-      { userId },
-      subscriptionUpdate as any,
-    );
   }
 
   async checkDevice(user: User, device: DeviceDto, refreshToken: string) {
@@ -336,11 +308,6 @@ export class AuthService {
           updateData = { ...cleanedData, anonymous: false };
         }
         await this.userRepository.updateOne({ _id: user._id }, updateData);
-
-        await this.syncPaymentUserInfo(String(user._id), {
-          name: updateData.name,
-          email: updateData.email,
-        });
       }
     }
 
@@ -388,11 +355,6 @@ export class AuthService {
           updateData = { ...cleanedData };
         }
         await this.userRepository.updateOne({ _id: user._id }, updateData);
-
-        await this.syncPaymentUserInfo(String(user._id), {
-          name: updateData.name,
-          email: updateData.email,
-        });
       }
 
       if (!user) {
@@ -621,12 +583,6 @@ export class AuthService {
       this.user,
     );
 
-    if (dto.name) {
-      await this.syncPaymentUserInfo(id, {
-        name: dto.name,
-        email: dto.email,
-      });
-    }
 
     return result;
   }

@@ -103,21 +103,13 @@ export class LearningImportService {
 
     const quota = await this.quotaService.getQuota(userId);
 
-    // No premium GATE any more: a reader without a subscription gets one
-    // lifetime ticket (`freeQuotaLifetime`), so the only thing standing between
-    // them and an import is the count below. `isPremium` still rides along on the
-    // quota response, because it decides which allowance applies and what the
-    // app's upsell line says.
     if (quota.remaining <= 0) {
       throw new ForbiddenException({
-        message: quota.isPremium
-          ? `Weekly import limit reached (${quota.limit})`
-          : `Free import limit reached (${quota.limit})`,
+        message: `Weekly import limit reached (${quota.limit})`,
         errors: [
           {
             code: ImportRejectionCode.QUOTA_EXCEEDED,
             resetsAt: quota.resetsAt,
-            isPremium: quota.isPremium,
           },
         ],
       });

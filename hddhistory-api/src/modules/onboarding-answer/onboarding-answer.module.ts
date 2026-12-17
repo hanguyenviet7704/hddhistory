@@ -14,7 +14,6 @@ import {
   OnboardingAnswerSchema,
 } from './schema/onboarding-answer.schema';
 import { OnboardingTaxonomyModule } from '../onboarding-taxonomy/onboarding-taxonomy.module';
-import { SegmentModule } from '../segment/segment.module';
 
 @Module({
   imports: [
@@ -26,10 +25,6 @@ import { SegmentModule } from '../segment/segment.module';
     OnboardingTaxonomyModule,
     // Plain import: NotificationModule does not import back into this module.
     NotificationModule,
-    // forwardRef: SegmentModule reaches back into AuthModule, which this module
-    // is already tangled with — see NotificationModule's own note on the same
-    // import.
-    forwardRef(() => SegmentModule),
   ],
   controllers: [OnboardingAnswerController],
   providers: [

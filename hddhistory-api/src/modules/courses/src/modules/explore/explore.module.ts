@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 
-import { SegmentModule } from 'src/modules/segment/segment.module';
 import { AuthModule } from 'src/modules/user/src/modules/auth/auth.module';
 
 import { ExploreController } from './explore.controller';
@@ -20,7 +19,6 @@ import { RecentlyViewedModule } from '../recently-viewed/recently-viewed.module'
     CourseModule,
     RecentlyViewedModule,
     UserProgressModule,
-    SegmentModule,
   ],
   controllers: [ExploreController],
   providers: [ExploreService],

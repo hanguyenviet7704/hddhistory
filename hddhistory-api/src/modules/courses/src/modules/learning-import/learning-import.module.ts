@@ -4,7 +4,6 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigurationProvider } from '@base/config/configuration.provider';
 import { LoggerModule } from '@base/logging/logger.module';
 import { FileModule } from 'src/modules/file/file.module';
-import { SubscriptionsModule } from 'src/modules/payment/subscriptions/subscriptions.module';
 import { AuthModule } from 'src/modules/user/src/modules/auth/auth.module';
 
 import { TtsModule } from '../voiceover/tts.module';
@@ -51,8 +50,6 @@ import { UserLessonService } from './user-lesson.service';
     LoggerModule,
     // R2Service, to fetch the uploaded PDF back out of storage.
     FileModule,
-    // SubscriptionService, for the server-side premium check.
-    SubscriptionsModule,
     // Speech synthesis only. Deliberately NOT VoiceoverModule, which would drag
     // in Course/Keypoint/Lesson/LearningItem -- none of which a generated lesson
     // has any use for, and each a chance at a dependency cycle.

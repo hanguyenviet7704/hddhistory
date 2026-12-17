@@ -17,7 +17,6 @@ import { KeypointModule } from './keypoint/keypoint.module';
 import { LearningImportModule } from './learning-import/learning-import.module';
 import { LearningItemModule } from './learning-item/learning-item.module';
 import { LessonModule } from './lesson/lesson.module';
-import { OutputPracticeModule } from './output-practice/output-practice.module';
 import { ProgressModule } from './progress/src/modules/progress.module';
 import { QuoteModule } from './quotes/quote.module';
 import { RecentlyViewedModule } from './recently-viewed/recently-viewed.module';
@@ -27,8 +26,6 @@ import { SearchHistoryModule } from './search-history/search-history.module';
 import { SpacedReviewModule } from './spaced-review/spaced-review.module';
 import { TagModule } from './tags/tag.module';
 import { VoiceoverModule } from './voiceover/voiceover.module';
-import { WarmUpModule } from './warm-up/warm-up.module';
-import { WarmUpConfigModule } from './warm-up-config/warm-up-config.module';
 
 @Module({
   imports: [
@@ -48,7 +45,6 @@ import { WarmUpConfigModule } from './warm-up-config/warm-up-config.module';
     LearningImportModule,
     LearningItemModule,
     LessonModule,
-    OutputPracticeModule,
     ProgressModule,
     QuoteModule,
     RecentlyViewedModule,
@@ -59,8 +55,6 @@ import { WarmUpConfigModule } from './warm-up-config/warm-up-config.module';
     CategoryModule,
     TagModule,
     VoiceoverModule,
-    WarmUpConfigModule,
-    WarmUpModule,
   ],
 })
 export class CoursesModule {}

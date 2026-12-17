@@ -23,26 +23,10 @@ export class Configuration {
       MYSQL_USERNAME: Joi.string().required(),
       MYSQL_PASSWORD: Joi.string().required(),
       MYSQL_DB: Joi.string().required(),
-      APPLE_ISSUER_ID: Joi.string().required(),
-      APPLE_KEY_ID: Joi.string().required(),
-      APPLE_BUNDLE_ID: Joi.string().required(),
-      APPLE_KEY_PATH: Joi.string(),
-      GOOGLE_WEBHOOK_AUDIENCE: Joi.string(),
-      GOOGLE_WEBHOOK_SERVICE_ACCOUNT_EMAIL: Joi.string(),
-      OUTPUT_PRACTICE_AI_HOST: Joi.string(),
-      OUTPUT_PRACTICE_AI_SECRET_TOKEN: Joi.string(),
       GEMINI_API_KEY: Joi.string().optional(),
       GEMINI_MODEL: Joi.string().optional(),
       GEMINI_FALLBACK_MODELS: Joi.string().optional(),
       GEMINI_TIMEOUT_MS: Joi.string().optional(),
-      AFFILIATE_ORDERS_SECRET_TOKEN: Joi.string(),
-      APPLE_ASC_BUNDLE_ID: Joi.string().optional(),
-      APPLE_ASC_KEY_PATH: Joi.string().optional(),
-      APPLE_ASC_KEY_ID: Joi.string(),
-      APPLE_ASC_ISSUER_ID: Joi.string(),
-      APPLE_ASC_PRIVATE_KEY: Joi.string(),
-      GOOGLE_PACKAGE_NAME: Joi.string(),
-      DOWNLOAD_LINK_IP_SALT: Joi.string().optional(),
       // Đồ thị tri thức (module knowledge-graph). Để optional có chủ đích: mọi
       // môi trường đang chạy đều chưa có 3 biến này, bắt buộc sẽ làm app crash
       // ngay lúc khởi động. Thiếu cấu hình thì module trả 503 thay vì chết app.
@@ -96,37 +80,6 @@ export class Configuration {
     return this.envConfig.KG_SERVICE_TIMEOUT_MS;
   }
 
-  // Apple
-  get getAppleKeyId(): string {
-    return this.envConfig.APPLE_KEY_ID;
-  }
-  get getAppleIssuerId(): string {
-    return this.envConfig.APPLE_ISSUER_ID;
-  }
-  get getAppleBundleId(): string {
-    return this.envConfig.APPLE_BUNDLE_ID;
-  }
-  get getAppleKeyPath(): string {
-    return this.envConfig.APPLE_KEY_PATH;
-  }
-
-  // Google webhook
-  get getGoogleWebhookAudience(): string | undefined {
-    return this.envConfig.GOOGLE_WEBHOOK_AUDIENCE;
-  }
-  get getGoogleWebhookServiceAccountEmail(): string | undefined {
-    return this.envConfig.GOOGLE_WEBHOOK_SERVICE_ACCOUNT_EMAIL;
-  }
-
-  // Output practice AI
-  get getOutputPracticeAiHost(): string | undefined {
-    return this.envConfig.OUTPUT_PRACTICE_AI_HOST;
-  }
-
-  get getOutputPracticeAiSecretToken(): string | undefined {
-    return this.envConfig.OUTPUT_PRACTICE_AI_SECRET_TOKEN;
-  }
-
   // Gemini, used only by the learning-import feature (PDF/YouTube -> generated
   // lesson). Optional on purpose: without a key the rest of the API boots and
   // runs exactly as before, and the import endpoints reject with a clear
@@ -155,68 +108,5 @@ export class Configuration {
 
   get getGeminiTimeoutMs(): string | undefined {
     return this.envConfig.GEMINI_TIMEOUT_MS;
-  }
-
-  // Affiliate orders API (POST /purchase/affiliateOrder) -- shared secret the
-  // caller must send as `key_project` in the body. @Public() route, guarded
-  // by AffiliateKeyGuard instead of JWT.
-  get getAffiliateOrdersSecretToken(): string | undefined {
-    return this.envConfig.AFFILIATE_ORDERS_SECRET_TOKEN;
-  }
-
-  // Salt for hashing click IPs on GET /r/:slug. Optional on purpose: when it
-  // is unset the click is still recorded but with a NULL ip_hash, so unique
-  // counts degrade instead of the server writing an unsalted hash -- IPv4
-  // space is small enough that an unsalted digest is reversible by brute
-  // force, which would make it personal data again.
-  get getDownloadLinkIpSalt(): string | undefined {
-    return this.envConfig.DOWNLOAD_LINK_IP_SALT;
-  }
-
-  // App Store Connect API (regional price sync, Part 2 of
-  // plans/260727-voucher-paywall-config-affiliate/design.md). Distinct
-  // credentials from APPLE_KEY_ID/APPLE_ISSUER_ID above -- those sign App
-  // Store Server API tokens (purchase verification/webhooks); these sign App
-  // Store Connect API tokens (reading the catalog: apps, subscription
-  // groups/prices). Must be set before the price sync can run.
-  /**
-   * Bundle id used for App Store Connect *price* lookups.
-   *
-   * Deliberately separate from APPLE_BUNDLE_ID, which identifies the bundle a
-   * webhook payload must be signed for and is therefore the environment's own
-   * bundle. IAP products only exist under the production app record —
-   * com.hddhistory.app.dev / .stg have no App Store Connect app at all — so a dev
-   * deployment reusing APPLE_BUNDLE_ID would always fail with "No App Store
-   * Connect app found". Falls back to APPLE_BUNDLE_ID when unset so production,
-   * where the two coincide, needs no extra config.
-   */
-  get getAppleAscBundleId(): string {
-    return this.envConfig.APPLE_ASC_BUNDLE_ID || this.envConfig.APPLE_BUNDLE_ID;
-  }
-
-  /** Path to a mounted App Store Connect .p8, as an alternative to
-   * APPLE_ASC_PRIVATE_KEY -- mirrors APPLE_KEY_PATH for the Server API key. */
-  get getAppleAscKeyPath(): string | undefined {
-    return this.envConfig.APPLE_ASC_KEY_PATH;
-  }
-
-  get getAppleAscKeyId(): string | undefined {
-    return this.envConfig.APPLE_ASC_KEY_ID;
-  }
-  get getAppleAscIssuerId(): string | undefined {
-    return this.envConfig.APPLE_ASC_ISSUER_ID;
-  }
-  // Raw .p8 key content (not a file path) -- the API server has no
-  // checked-in key file for these credentials.
-  get getAppleAscPrivateKey(): string | undefined {
-    return this.envConfig.APPLE_ASC_PRIVATE_KEY;
-  }
-
-  // Android package name for the Play Developer "monetization" API
-  // (regional price sync). Distinct from any single `packageName` sent by a
-  // client verify request -- this sync runs server-side with no client, so
-  // the app id has to come from config.
-  get getGooglePackageName(): string | undefined {
-    return this.envConfig.GOOGLE_PACKAGE_NAME;
   }
 }

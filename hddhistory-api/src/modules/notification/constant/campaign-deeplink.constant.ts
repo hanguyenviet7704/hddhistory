@@ -1,5 +1,3 @@
-import { DEEPLINK_DESTINATIONS } from 'src/modules/deeplink/deeplink.catalog';
-
 import { NotificationDeeplink } from '../notification.enum';
 
 /**
@@ -14,29 +12,7 @@ import { NotificationDeeplink } from '../notification.enum';
  */
 export const CAMPAIGN_NOTI_TYPE = 'campaign';
 
-/**
- * Đích mà một campaign gửi thủ công được phép trỏ tới: mọi khoá trong danh mục
- * deeplink dùng chung với link marketing (`deeplink.catalog.ts`), cộng các giá
- * trị `NotificationDeeplink` của những loại có lịch.
- *
- * Hai họ khoá cùng tồn tại là có lý do, không phải nợ kỹ thuật:
- * - `NotificationDeeplink` là đích của 8 loại có lịch. Vài cái chỉ có nghĩa khi
- *   bộ gửi bơm thêm dữ liệu vào payload (`new_course` cần `courseId`,
- *   `week_recap` cần `recapId`) — campaign không có gì để
- *   bơm, nên màn soạn không mời chọn chúng. Vẫn NHẬN ở đây để campaign nháp tạo
- *   trước ngày này còn sửa và gửi được, và vì `home` với `resume_lesson` là hai
- *   đích campaign dùng nhiều nhất.
- * - Danh mục deeplink là đích của link marketing, app route đủ qua
- *   `enum DeeplinkDestination`. Dùng lại nó nghĩa là thêm một màn sau này chỉ
- *   cần deploy API — không release admin, không release app.
- *
- * Danh sách này là biên VALIDATE, không phải danh sách hiện trong dropdown: màn
- * soạn campaign tự lọc bỏ khoá cần tham số bắt buộc (`lesson`,
- * `category-courses`) vì ở đó không có picker chọn khoá học/bài.
- */
-export const CAMPAIGN_DEEPLINK_KEYS: string[] = Array.from(
-  new Set<string>([
-    ...Object.values(NotificationDeeplink),
-    ...DEEPLINK_DESTINATIONS.map(destination => destination.key),
-  ]),
+/** Đích mà một campaign gửi thủ công được phép trỏ tới. */
+export const CAMPAIGN_DEEPLINK_KEYS: string[] = Object.values(
+  NotificationDeeplink,
 );

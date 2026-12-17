@@ -13,8 +13,6 @@ import { IResponseListPage } from '@utils/interface/paging/page.interface';
 import { viewerMarketsForRequest } from '@utils/market-query.util';
 import { OrderType } from '@utils/type/orderByType';
 import { R2Service } from 'src/modules/file/cloudflare/config/r2.config';
-import { resolveTimezoneOffsetMinutes } from 'src/modules/keypoint-access/keypoint-access.util';
-import { KeypointQuotaLedgerService } from 'src/modules/keypoint-access/keypoint-quota-ledger.service';
 import { UserRepository } from 'src/modules/user/src/modules/auth/repository/user.repository';
 
 import { DeleteUserProgressDto } from './dto/delete-user-progress.dto';
@@ -131,7 +129,6 @@ export class UserProgressService {
     private readonly userRepository: UserRepository,
     private readonly logger: LoggerService,
     private readonly i18n: I18nService,
-    private readonly keypointQuotaLedgerService: KeypointQuotaLedgerService,
     private readonly contentSource: ContentSource,
     private readonly spacedReviewSubmitService: SpacedReviewSubmitService,
   ) {}
@@ -422,12 +419,6 @@ export class UserProgressService {
           )?.type
         : undefined);
 
-    // Which keypoints were ALREADY finished before this write, for the daily
-    // quota: finishing a keypoint spends the day's ticket, re-finishing one does
-    // not. `ensureProgressNode` below mutates `progress` in place, so the snapshot
-    // has to be taken here or the answer is always "already passed".
-    const passedBeforeWrite = this.passedKeypointIdsForQuota(progress);
-
     const helperPayload: Parameters<typeof ensureProgressNode>[2] = {
       lessonId,
       averageScore,
@@ -514,10 +505,6 @@ export class UserProgressService {
       dto,
     });
 
-    if (grade === GradeResultType.KEYPOINT) {
-      await this.spendDailyQuotaOnCompletions(userId, keypoints, passedBeforeWrite);
-    }
-
     if (grade === GradeResultType.EXERCISE) {
       await this.scheduleAnsweredQuestions(userId, dto, exercises);
     }
@@ -531,8 +518,7 @@ export class UserProgressService {
    * thời gian trả lời nên đúng luôn là Good). Câu đã có lịch: sai → một lần ôn
    * Again; đúng → không đổi, để làm lại bài không thổi phồng độ bền.
    *
-   * Người được ghi là người ĐĂNG NHẬP, không phải `dto.userId` (cùng lý do với
-   * `spendDailyQuotaOnCompletions`). Không bao giờ ném lỗi.
+   * Người được ghi là người ĐĂNG NHẬP, không phải `dto.userId`. Không bao giờ ném lỗi.
    */
   private async scheduleAnsweredQuestions(
     bodyUserId: string,
@@ -562,73 +548,6 @@ export class UserProgressService {
         courseId: dto.courseId ?? null,
       })),
     );
-  }
-
-  /**
-   * Charge the daily free-keypoint quota for keypoints FINISHED by this request.
-   *
-   * This endpoint is what "hoàn thành keypoint" means end to end — the app posts
-   * `passed: true` when the reader reaches the end of a deck — so it is where the
-   * ticket is spent. Opening a keypoint, reading part of it and leaving writes
-   * nothing here and therefore costs nothing.
-   *
-   * Only keypoints that were NOT already passed count: revision is free, and
-   * without [passedBefore] every re-read of an old keypoint would eat the day.
-   *
-   * The AUTHENTICATED reader is charged, never `dto.userId`: that field comes off
-   * the request body, so trusting it would let one client spend another reader's
-   * day (or dodge their own by sending someone else's id).
-   */
-  private async spendDailyQuotaOnCompletions(
-    bodyUserId: string,
-    keypoints: IKeypointResult[] | undefined,
-    passedBefore: Set<string>,
-  ): Promise<void> {
-    if (!keypoints?.length) return;
-
-    const userId = this.user?.id?.toString();
-    if (!userId || (bodyUserId && bodyUserId.toString() !== userId)) return;
-
-    const offsetMinutes = resolveTimezoneOffsetMinutes(
-      this.requestService.headers?.['x-timezone-offset'],
-    );
-
-    const charged = new Set<string>();
-    for (const keypoint of keypoints) {
-      const keypointId = keypoint?.keypointId?.toString();
-      if (!keypointId || !keypoint.passed) continue;
-      if (passedBefore.has(keypointId) || charged.has(keypointId)) continue;
-      charged.add(keypointId);
-
-      await this.keypointQuotaLedgerService.recordCompletion({
-        userId,
-        keypointId,
-        offsetMinutes,
-      });
-    }
-  }
-
-  /**
-   * Every keypoint marked passed in a progress row, whatever kind of lesson it
-   * sits in.
-   *
-   * Deliberately NOT [buildLessonPassedKeypointSet] (lessons only) or
-   * [buildPassedKeypointSet] (lessons plus the roleplay optional list): the quota
-   * has to match what `KeypointAccessService` calls "already completed", and that
-   * reads `findPassedKeypointIds`, which looks at every keypoint result there is.
-   * A narrower set here would charge a reader twice for the same keypoint.
-   */
-  private passedKeypointIdsForQuota(progress?: UserProgress): Set<string> {
-    const passed = new Set<string>();
-    for (const lesson of progress?.lessonsResult || []) {
-      for (const keypoint of lesson.keypointsResult || []) {
-        if (keypoint?.passed && keypoint.keypointId) {
-          passed.add(keypoint.keypointId.toString());
-        }
-      }
-    }
-
-    return passed;
   }
 
   async updateCompletedLevelAdditionalContentRequest(

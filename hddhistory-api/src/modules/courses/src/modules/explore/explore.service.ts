@@ -2,7 +2,6 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { viewerMarketsForRequest } from '@utils/market-query.util';
 import { OrderType } from '@utils/type/orderByType';
-import { SegmentService } from 'src/modules/segment/segment.service';
 
 import {
   EXPLORE_BECAUSE_YOU_SIZE,
@@ -48,7 +47,6 @@ export class ExploreService {
     private readonly courseRepository: CourseRepository,
     private readonly recentlyViewedRepository: RecentlyViewedRepository,
     private readonly userProgressRepository: UserProgressRepository,
-    private readonly segmentService: SegmentService,
   ) {}
 
   /**
@@ -111,12 +109,7 @@ export class ExploreService {
     const published = await this.collectionRepository.findPublishedOrdered();
     if (!published.length) return { top: [], bottom: [] };
 
-    // Segment targeting, by the same call banner slides and popups use: rows
-    // with no segmentIds pass untouched, the rest need the viewer to match one.
-    const visible = await this.segmentService.filterItemsForViewer(
-      published as any[],
-      userId,
-    );
+    const visible = published as any[];
 
     const sections = await Promise.all(
       visible.map(async (collection: any) => {

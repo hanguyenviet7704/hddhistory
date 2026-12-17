@@ -5,10 +5,8 @@ import { FirebaseService } from '@base/config/firebase';
 import { IUserMeta } from '@base/database/mongodb/abstract.interface';
 import { DEFAULT_APP_ENV } from 'src/modules/analytics/constant/dashboard.constant';
 import { UserEventRepository } from 'src/modules/analytics/repository/user-event.repository';
-import { sanitizeDeeplinkParams } from 'src/modules/deeplink/deeplink.catalog';
 import { UserRepository } from 'src/modules/user/src/modules/auth/repository/user.repository';
 
-import { SegmentMemberFilterService } from '../segment/segment-member-filter.service';
 import { CAMPAIGN_NOTI_TYPE } from './constant/campaign-deeplink.constant';
 import {
   NOTI_TAP_CAMPAIGN_PARAM,
@@ -83,7 +81,6 @@ export class NotificationCampaignService {
     private readonly campaignRepository: NotificationCampaignRepository,
     private readonly sendRepository: NotificationCampaignSendRepository,
     private readonly userRepository: UserRepository,
-    private readonly segmentFilter: SegmentMemberFilterService,
     private readonly dispatchService: NotificationDispatchService,
     private readonly firebaseService: FirebaseService,
     private readonly userEventRepository: UserEventRepository,
@@ -188,7 +185,7 @@ export class NotificationCampaignService {
       copies: this.toCopyMap(dto),
       imageUrl: normalizeNotificationImageUrl(dto.imageUrl),
       deeplink: dto.deeplink,
-      deeplinkParams: sanitizeDeeplinkParams(dto.deeplink, dto.deeplinkParams),
+      deeplinkParams: dto.deeplinkParams ?? {},
       segmentIds: (dto.segmentIds ?? []).map(id => id.trim()).filter(Boolean),
       sendMode: dto.sendMode,
       localHour: dto.localHour ?? 9,
@@ -223,10 +220,7 @@ export class NotificationCampaignService {
     // `variant` của paywall còn sót lại sau khi chuyển sang `home` là một khoá
     // vô nghĩa đi thẳng vào payload push.
     if (dto.deeplink !== undefined || dto.deeplinkParams !== undefined) {
-      set.deeplinkParams = sanitizeDeeplinkParams(
-        dto.deeplink ?? campaign.deeplink,
-        dto.deeplinkParams ?? campaign.deeplinkParams,
-      );
+      set.deeplinkParams = (dto.deeplinkParams ?? {});
     }
     if (dto.segmentIds !== undefined) {
       set.segmentIds = dto.segmentIds.map(sid => sid.trim()).filter(Boolean);
@@ -245,7 +239,7 @@ export class NotificationCampaignService {
    * sees this before authorising the send.
    */
   async preview(segmentIds: string[] | undefined) {
-    const filter = await this.segmentFilter.memberFilterForSegments(segmentIds);
+    const filter: Record<string, unknown> | undefined = undefined;
     const reach = await this.userRepository.countPushCandidates(
       filter ?? undefined,
     );
@@ -387,9 +381,7 @@ export class NotificationCampaignService {
 
   /** NOW mode: walk the whole audience by `_id`, one batch per tick. */
   private async stepNow(campaign: any) {
-    const filter = await this.segmentFilter.memberFilterForSegments(
-      campaign.segmentIds,
-    );
+    const filter: Record<string, unknown> | undefined = undefined;
     const candidates = (await this.userRepository.findPushCandidatesAfterId(
       campaign.cursorUserId ?? null,
       NotificationCampaignService.BATCH_SIZE,
@@ -466,9 +458,7 @@ export class NotificationCampaignService {
       });
     }
 
-    const filter = await this.segmentFilter.memberFilterForSegments(
-      campaign.segmentIds,
-    );
+    const filter: Record<string, unknown> | undefined = undefined;
     const candidates = (await this.userRepository.findPushCandidatesByTimezones(
       active,
       NotificationCampaignService.BATCH_SIZE,

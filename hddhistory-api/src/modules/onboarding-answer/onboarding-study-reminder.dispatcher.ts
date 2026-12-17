@@ -9,7 +9,6 @@ import {
   variantsOf,
 } from 'src/modules/notification/notification-variant.helper';
 import { NotificationType } from 'src/modules/notification/notification.enum';
-import { SegmentMemberFilterService } from 'src/modules/segment/segment-member-filter.service';
 import { UserRepository } from 'src/modules/user/src/modules/auth/repository/user.repository';
 
 import { OnboardingAnswerRepository } from './repository/onboarding-answer.repository';
@@ -48,7 +47,6 @@ export class OnboardingStudyReminderDispatcher {
     private readonly userRepository: UserRepository,
     private readonly answerRepository: OnboardingAnswerRepository,
     private readonly courseRepository: CourseRepository,
-    private readonly segmentFilterService: SegmentMemberFilterService,
   ) {}
 
   @Cron('* * * * *')
@@ -79,10 +77,7 @@ export class OnboardingStudyReminderDispatcher {
     );
     if (!template?.enabled) return 0;
 
-    const segmentFilter =
-      await this.segmentFilterService.memberFilterForSegments(
-        template.segmentIds,
-      );
+    const segmentFilter: Record<string, unknown> | undefined = undefined;
 
     let sent = 0;
     for (const time of times) {
@@ -107,9 +102,7 @@ export class OnboardingStudyReminderDispatcher {
     time: string,
     hour: number,
     minute: number,
-    segmentFilter: Awaited<
-      ReturnType<SegmentMemberFilterService['memberFilterForSegments']>
-    >,
+    segmentFilter: Record<string, unknown> | undefined,
     now: Date,
   ): Promise<number> {
     const zones = await this.dispatchService.zonesDueAt(hour, minute, now);
