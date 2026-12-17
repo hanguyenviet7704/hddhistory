@@ -60,7 +60,7 @@ class HomeSectionTitle extends StatelessWidget {
           fontSize: 15.5.sp,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.1,
-          color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+          color: AppCustomColor.textPrimary,
         ),
       ),
     );
@@ -99,7 +99,7 @@ class HomeStreakSection extends StatelessWidget {
                 children: [
                   Semantics(
                     label: label,
-                    child: ThemedGlassCard(
+                    child: SolidCard(
                       key: const Key('home-streak-card'),
                       padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 12.h),
                       radius: 20,
@@ -163,7 +163,7 @@ class _HomeStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ThemedGlassCard(
+    return SolidCard(
       padding: EdgeInsets.all(13.w),
       radius: 18,
       shadow: _homeCardShadow,
@@ -190,7 +190,7 @@ class _HomeStatCard extends StatelessWidget {
                   // Same reason, for a longer label ("Chuỗi dài nhất"), while
                   // keeping both tiles a single line and equal height.
                   enableFitScaleDown: true,
-                  style: AppStyle.text12.copyWith(color: studyThemeCardMuted(context, _homeMutedTextColor)),
+                  style: AppStyle.text12.copyWith(color: _homeMutedTextColor),
                 ),
               ],
             ),
@@ -253,7 +253,7 @@ class HomeLearningProgressSection extends StatelessWidget {
             HomeSectionTitle(context.l10n.setting.settingProfileLearningProgressSection),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 20.w),
-              child: ThemedGlassCard(
+              child: SolidCard(
                 padding: EdgeInsets.all(12.w),
                 radius: 20,
                 shadow: _homeCardShadow,

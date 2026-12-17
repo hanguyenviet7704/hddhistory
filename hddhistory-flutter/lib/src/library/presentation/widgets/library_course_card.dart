@@ -75,7 +75,7 @@ class LibraryCourseCard extends StatelessWidget {
           width: width,
           height: _kLibraryCardHeight.h,
           decoration: BoxDecoration(
-            color: studyThemeCardColor(context),
+            color: AppCustomColor.backgroundWhite,
             border: Border.all(color: _kLibraryCardBorder, width: 1.5),
             borderRadius: BorderRadius.circular(20.r),
           ),
@@ -159,7 +159,7 @@ class _LibraryCardAuthor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = studyThemeCardMuted(context, _kLibraryAuthorText);
+    final color = _kLibraryAuthorText;
     return Row(
       children: [
         Icon(Icons.edit_outlined, size: 13.w, color: color),

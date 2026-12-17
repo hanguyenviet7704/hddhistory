@@ -3,7 +3,6 @@ part of '../constants.dart';
 mixin DIKey {
   //* Base configurations
   static const String apiBaseUrl = 'apiBaseUrl';
-  static const String socketBaseUrl = 'socketBaseUrl';
   static const String aiServiceBaseUrl = 'aiServiceBaseUrl';
   static const String apiKey = 'apiKey';
   static const String connectTimeout = 'connectTimeout';
@@ -33,9 +32,6 @@ mixin DIKey {
   static const String examRouterObserver = 'examRouterObserver';
   static const String rootNavigatorKey = 'rootNavigatorKey';
   static const String shellNavigatorKey = 'shellNavigatorKey';
-
-  //* Socket Services
-  static const String socketLive = 'socketLive';
 
   //* Tracking Services
   static const String trackingService = 'trackingService';

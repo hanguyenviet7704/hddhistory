@@ -70,14 +70,13 @@ class _SpacedReviewCompletionPageState extends State<SpacedReviewCompletionPage>
             ),
           ),
         ),
-        // SafeArea: Scaffold does NOT inset bottomNavigationBar (see
-        // WarmUpCompletionPage).
+        // SafeArea: Scaffold does NOT inset bottomNavigationBar.
         bottomNavigationBar: SafeArea(
           top: false,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              DailyWarmUpBottomCta(
+              ReviewPlayerBottomCta(
                 key: const Key('spaced-review-back-home-button'),
                 label: l10n.backHomeButton,
                 enabled: true,

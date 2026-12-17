@@ -68,7 +68,7 @@ class CommunityChatPinBar extends StatelessWidget {
       margin: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 0),
       padding: EdgeInsets.fromLTRB(12.w, 9.h, 6.w, 9.h),
       decoration: BoxDecoration(
-        color: studyThemeCardColor(context, opacity: 0.86),
+        color: AppCustomColor.backgroundWhite,
         borderRadius: BorderRadius.circular(14.r),
         boxShadow: pinnedBubbleShadow(),
       ),

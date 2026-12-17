@@ -234,7 +234,7 @@ class _CommunityTopicPageState extends State<CommunityTopicPage> {
     final topic = _topic;
 
     return Scaffold(
-      backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundGray),
+      backgroundColor: AppCustomColor.backgroundGray,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -393,7 +393,7 @@ class _TopicStickyBar extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.fromLTRB(20.w, 6.h, 20.w, 12.h),
-      color: studyThemeScaffoldColor(context, AppCustomColor.backgroundGray),
+      color: AppCustomColor.backgroundGray,
       child: Row(
         children: [
           GestureDetector(
@@ -404,7 +404,7 @@ class _TopicStickyBar extends StatelessWidget {
               child: Icon(
                 Icons.arrow_back_ios_new,
                 size: 18.sp,
-                color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                color: AppCustomColor.textPrimary,
               ),
             ),
           ),
@@ -434,7 +434,7 @@ class _TopicStickyBar extends StatelessWidget {
                     child: AppText(
                       topic?.name ?? '',
                       style: AppStyle.textBold14.copyWith(
-                        color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                        color: AppCustomColor.textPrimary,
                       ),
                       maxLines: 1,
                     ),
@@ -524,7 +524,7 @@ class _TopicHeaderCard extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 14.h),
       decoration: BoxDecoration(
-        color: studyThemeCardColor(context),
+        color: AppCustomColor.backgroundWhite,
         borderRadius: BorderRadius.circular(18.r),
         border: Border.all(color: AppCustomColor.borderDefault),
       ),

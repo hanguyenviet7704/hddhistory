@@ -72,16 +72,6 @@ class _ImportLessonPageState extends State<ImportLessonPage> {
     });
   }
 
-  /// Straight to the paywall — the Create button's answer for a free reader
-  /// whose one ticket is spent (the popups below are the PILL's answer).
-  void _openUpgrade() {
-    AppHaptic.select();
-    AppDI.injector.get<IapCubit>().setPaywallEntryPoint(
-      PaywallEntryPoint.learningImport,
-    );
-    unawaited(const PaywallRoute().push(context));
-  }
-
   /// The ticket pill, tapped: the popup that matches the reader's tier (design
   /// `4 · Explore` — "popup số ticket & reset" / "popup số ticket").
   ///
@@ -93,11 +83,7 @@ class _ImportLessonPageState extends State<ImportLessonPage> {
     AppHaptic.select();
     final quota = context.read<LearningImportCubit>().state.quota;
     if (!quota.isKnown) return;
-    if (quota.isPremium) {
-      unawaited(showImportTicketInfoPopup(context, quota: quota));
-    } else {
-      unawaited(showImportTicketUpsellPopup(context, quota: quota));
-    }
+    unawaited(showImportTicketInfoPopup(context, quota: quota));
   }
 
   /// A subscriber who has spent the week's allowance. Nothing to sell and nothing
@@ -127,12 +113,11 @@ class _ImportLessonPageState extends State<ImportLessonPage> {
     if (quota.isFeatureOff) return;
 
     // Spending a ticket the reader does not have is a request that comes back
-    // rejected, so it is answered here instead — the paywall for a free reader
-    // who has used their one import, the refill day for a subscriber mid-week.
+    // rejected, so it is answered here instead — with the refill day.
     // Skipped when the allowance was never read (see `isKnown`): there the
     // server stays the judge.
     if (quota.isKnown && !quota.canImport) {
-      quota.isPremium ? _tellPremiumToWait(quota) : _openUpgrade();
+      _tellPremiumToWait(quota);
       return;
     }
 

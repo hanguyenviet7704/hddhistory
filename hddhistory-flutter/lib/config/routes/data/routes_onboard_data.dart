@@ -78,14 +78,9 @@ class DataCollectSummaryRoute extends GoRouteData with $DataCollectSummaryRoute 
 class NotificationRequestRoute extends GoRouteData with $NotificationRequestRoute {
   const NotificationRequestRoute({
     this.courseEntryMode = false,
-    this.showPaywallAfterAuth = false,
-  }) : assert(
-         !(courseEntryMode && showPaywallAfterAuth),
-         'NotificationRequestRoute cannot enter course mode and show paywall after auth at the same time.',
-       );
+  });
 
   final bool courseEntryMode;
-  final bool showPaywallAfterAuth;
 
   @override
   Widget build(BuildContext context, GoRouterState state) => MultiBlocProvider(
@@ -103,7 +98,6 @@ class NotificationRequestRoute extends GoRouteData with $NotificationRequestRout
     ],
     child: NotificationRequestPage(
       courseEntryMode: courseEntryMode,
-      showPaywallAfterAuth: showPaywallAfterAuth,
     ),
   );
 }

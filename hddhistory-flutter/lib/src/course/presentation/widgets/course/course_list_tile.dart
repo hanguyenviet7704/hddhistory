@@ -34,7 +34,7 @@ class CourseListTile extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
           decoration: showBorder
               ? BoxDecoration(
-                  color: isSelected ? AppCustomColor.brandPrimary50 : studyThemeCardColor(context),
+                  color: isSelected ? AppCustomColor.brandPrimary50 : AppCustomColor.backgroundWhite,
                   border: Border.all(
                     color: isSelected ? AppCustomColor.brandPrimary : AppCustomColor.borderDefault,
                   ),

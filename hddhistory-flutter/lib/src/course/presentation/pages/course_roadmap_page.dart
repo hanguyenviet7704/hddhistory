@@ -293,18 +293,6 @@ class _CourseRoadmapPageState extends State<CourseRoadmapPage> {
     unawaited(context.read<ProgressCubit>().loadAllUserProgresss(courseId: courseId, silent: true));
   }
 
-  String _lastCheckedWarmUpCourseId = '';
-
-  /// Resolves whether the "Let's warm up" return-refresher CTA should show for
-  /// the course the roadmap just loaded. Runs silently — a failure or "not
-  /// due" result simply leaves the floating CTA in its normal start/continue
-  /// lesson state (see [CourseRoadmapFloatingButton]).
-  void _checkWarmUpForRoadmap(String courseId) {
-    if (courseId.isEmpty || _lastCheckedWarmUpCourseId == courseId) return;
-    _lastCheckedWarmUpCourseId = courseId;
-    unawaited(AppDI.injector.get<WarmUpCubit>().check(courseId));
-  }
-
   /// Surfaces (and keeps fresh) the "resume this course" Live Activity while
   /// this roadmap is the visible screen, so leaving the app FROM the roadmap —
   /// not just mid-lesson — still shows the lesson card. Started while
@@ -333,17 +321,6 @@ class _CourseRoadmapPageState extends State<CourseRoadmapPage> {
     final keypoint = lesson.keypoints.firstWhere((item) => item.id == keypointId, orElse: KeypointEntity.new);
     if (keypoint.id.isEmpty) return;
     roadmapCubit.clearPendingResumeKeypointId();
-
-    // A stale card must never walk past lesson lock: the paywall config or the
-    // user's premium state can have changed since the card was raised, so this
-    // re-checks exactly what the roadmap's own tap path checks and otherwise
-    // leaves the reader on the roadmap.
-    final paywallConfig = AppDI.injector.get<IapCubit>().resolvedPaywallConfig;
-    final isPremium = context.read<ProfileCubit>().state.user.isPremium;
-    if (state.roadmap.isLessonLocked(lesson, paywallConfig, isPremium: isPremium)) {
-      LogDev.info('Live activity resume: keypoint $keypointId is locked, staying on the roadmap');
-      return;
-    }
 
     startKeypointLesson(
       lessonCubit: AppDI.injector.get<LessonCubit>(),
@@ -374,7 +351,6 @@ class _CourseRoadmapPageState extends State<CourseRoadmapPage> {
         _trackRoadmapScrView();
         final courseId = context.read<CourseRoadmapCubit>().state.roadmap.courseId;
         _loadProgressForRoadmap(courseId);
-        _checkWarmUpForRoadmap(courseId);
         _ensureRoadmapLiveActivity(courseId);
         // Hydrated roadmap already holds the course → resolve the resume now
         // instead of waiting for a fetch that may never emit a change.
@@ -448,7 +424,6 @@ class _CourseRoadmapPageState extends State<CourseRoadmapPage> {
             // LEAVING the roadmap route (above), so re-entry re-tracks.
             _trackRoadmapScrView();
             _loadProgressForRoadmap(state.roadmap.courseId);
-            _checkWarmUpForRoadmap(state.roadmap.courseId);
             _ensureRoadmapLiveActivity(state.roadmap.courseId);
           },
         ),
@@ -468,47 +443,10 @@ class _CourseRoadmapPageState extends State<CourseRoadmapPage> {
             _tryShowRoleplayIncompleteFeedback(state);
           },
         ),
-        // Each warm-up page sets its own non-primary route name on entry to
-        // hide the shell's floating nav (branch nav doesn't fire the root
-        // observer). When the flow closes, branch pops likewise don't restore
-        // the name, so do it here: if we're still on a warm-up route name,
-        // put it back to courseRoadmap (skip when a lesson route took over).
-        BlocListener<WarmUpCubit, WarmUpState>(
-          listenWhen: (previous, current) => previous.status != current.status,
-          listener: (context, state) {
-            const flowStatuses = {
-              WarmUpStatus.intro,
-              WarmUpStatus.question,
-              WarmUpStatus.result,
-              WarmUpStatus.completion,
-            };
-            if (flowStatuses.contains(state.status)) return;
-            const warmUpRouteNames = {
-              RouteNamed.warmUpIntro,
-              RouteNamed.warmUpQuestion,
-              RouteNamed.warmUpCompletion,
-            };
-            final page = context.read<PageCubit>();
-            if (warmUpRouteNames.contains(page.state.currentRouteName)) {
-              page.setCurrentRouteName(RouteNamed.courseRoadmap);
-            }
-            // "Start today's lesson" / "Skip to lesson": the warm-up pages only
-            // close the flow and return here; THIS page launches the lesson so
-            // the paywall/lesson stacks on the roadmap (dismissing the paywall
-            // lands back here, not on a dead-end warm-up screen).
-            if (state.isRoutingToLesson) {
-              context.read<WarmUpCubit>().setRoutingToLesson(false);
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (!mounted) return;
-                RoadmapNodeActionHelper.startLastInProgressAction(context);
-              });
-            }
-          },
-        ),
       ],
       child: Scaffold(
         // Transparent only when a custom study background is active.
-        backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundWhite),
+        backgroundColor: AppCustomColor.backgroundWhite,
         body: BlocSelector<CourseRoadmapCubit, CourseRoadmapState, ({CourseRoadmapStatus status, bool hasLevels})>(
           selector: (state) => (
             status: state.status,
@@ -569,7 +507,7 @@ class _CourseRoadmapPageState extends State<CourseRoadmapPage> {
                                     icon: Icon(
                                       Icons.arrow_back_ios_new_rounded,
                                       size: 20.w,
-                                      color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                                      color: AppCustomColor.textPrimary,
                                     ),
                                     onPressed: () {
                                       AppHaptic.select();
@@ -612,7 +550,7 @@ class _CourseRoadmapPageState extends State<CourseRoadmapPage> {
                                     fontSize: 14.sp,
                                     fontWeight: FontWeight.w700,
                                     height: 26 / 14,
-                                    color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                                    color: AppCustomColor.textPrimary,
                                   ),
                                 ),
                               ),
@@ -689,16 +627,6 @@ class _CourseRoadmapPageState extends State<CourseRoadmapPage> {
                             const CourseRoute().go(context);
                             return;
                           }
-                          // Return-refresher available for this course: open
-                          // the warm-up intro instead of jumping straight into
-                          // the last in-progress lesson.
-                          final hasWarmUpAvailable = context.read<WarmUpCubit>().state.hasWarmUpAvailable;
-                          if (hasWarmUpAvailable) {
-                            _trackRoadmapQuickLearningClick('warm_up');
-                            context.read<WarmUpCubit>().openIntro();
-                            WarmUpIntroRoute().push(context);
-                            return;
-                          }
                           _trackRoadmapQuickLearningClick('new_lesson');
                           RoadmapNodeActionHelper.startLastInProgressAction(context);
                         },
@@ -723,8 +651,8 @@ class _CourseRoadmapPageState extends State<CourseRoadmapPage> {
   /// dark bg, soft white on a light one) so the CTA still separates from the
   /// content without stamping a white slab over the personalized background.
   Color _roadmapFadeColor(BuildContext context) {
-    if (!studyThemeHasCustomBg(context)) return AppCustomColor.backgroundWhite;
-    return studyThemeIsDarkBg(context) ? const Color(0xB3000000) : AppCustomColor.backgroundWhite.op(0.65);
+    if (!false) return AppCustomColor.backgroundWhite;
+    return false ? const Color(0xB3000000) : AppCustomColor.backgroundWhite.op(0.65);
   }
 
   Widget _buildCourseSwitchOverlay(BuildContext context) {
@@ -733,7 +661,7 @@ class _CourseRoadmapPageState extends State<CourseRoadmapPage> {
     // use a theme-aware scrim (gentle darkening on a dark bg, a soft white haze
     // on a light one) and keep the stock white only when no custom background
     // is active.
-    final Color veil = studyThemeHasCustomBg(context) ? (studyThemeIsDarkBg(context) ? const Color(0x66000000) : const Color(0x40FFFFFF)) : AppCustomColor.backgroundWhite.op(0.72);
+    final Color veil = false ? (false ? const Color(0x66000000) : const Color(0x40FFFFFF)) : AppCustomColor.backgroundWhite.op(0.72);
     return Positioned.fill(
       child: AbsorbPointer(
         child: Container(

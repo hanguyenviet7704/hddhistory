@@ -40,22 +40,6 @@ mixin AppEndpoint {
   static const String usersById = '/api/v1/users/{id}';
   static const String userByDeviceId = '/api/v1/users/check-onboarding/{deviceId}';
 
-  //* IAP
-  static const String packages = '/api/v1/payment/products';
-  static const String voucherValidate = '/api/v1/payment/vouchers/validate';
-  static const String verify = '/api/v1/payment/purchases/verify';
-  static const String userIapSubscriptions = '/api/v1/payment/subscriptions/users/{userId}/active-premium';
-
-  //* Paywall Config API — backend CMS source of truth (Firebase Remote Config
-  //* is kept as a fallback layer only). See IapCubit.resolvedPaywallConfig.
-  static const String paywallConfigMobile = '/api/v1/paywall-config/mobile';
-
-  /// Per-user "LogicSale" campaign — public route, but the answer is
-  /// segment-targeted by decoding the auth header. See
-  /// IapCubit._resolveLogicSale.
-  static const String paywallConfigLogicSale = '/api/v1/paywall-config/logic-sale';
-  static const String streakConfig = '/api/v1/streak-config';
-
   //* Onboardings API
   static const String onboardings = '/api/v1/onboardings';
   static const String onboardingsScenarios = '/api/v2/onboardings';
@@ -145,54 +129,9 @@ mixin AppEndpoint {
   static const String coursesUserProgressSuggestCourses = '/api/v1/courses-user-progress/suggest-courses';
   static const String coursesUserProgressCompletedLevelAdditionalContentRequest = '/api/v1/courses-user-progress/completed-level/additional-content-request';
 
-  //* Home Banner API
-  static const String homeBanner = '/api/v1/home-banner';
-
-  /// "A banner slide was shown" — fire-and-forget impression, keyed by the
-  /// slide's `campaignKey`.
-  static const String homeBannerImpression = '/api/v1/home-banner/impression';
-
-  /// "A banner slide was tapped" — fire-and-forget click, keyed by the
-  /// slide's `campaignKey`.
-  static const String homeBannerClick = '/api/v1/home-banner/click';
-
-  /// Admin-configured promo popup on Home. Unlike the banner this one is NOT
-  /// public server-side: the response depends on whether THIS user has already
-  /// tapped the campaign.
-  static const String homePopup = '/api/v1/home-popup';
-
-  /// "I tapped it" — retires the popup for this user and this campaign.
-  static const String homePopupClick = '/api/v1/home-popup/click';
-
-  /// "The popup was shown" — fire-and-forget impression, mirrors
-  /// [homePopupClick].
-  static const String homePopupImpression = '/api/v1/home-popup/impression';
-
-  /// How much of a keypoint this reader may read — the free tier's daily quota.
-  /// Server-owned: it depends on what this user has already read today, which no
-  /// client can know.
-  static const String keypointAccessById = '/api/v1/keypoint-access/{keypointId}';
-
-  /// Spends today's free ticket on a keypoint. Called when the reader tries to
-  /// move past the lock, so opening a keypoint and leaving costs nothing.
-  static const String keypointAccessClaim = '/api/v1/keypoint-access/{keypointId}/claim';
-
-  //* Courses Output Practice API
-  static const String coursesOutputPracticeConversations = '/api/v1/courses-output-practice-conversations';
-  static const String coursesOutputPracticeSectionConversations = '/api/v1/courses-output-practice-conversations/section/{sectionId}';
-  static const String coursesOutputPracticeSectionConversationsUsage = '/api/v1/courses-output-practice-conversations/section/{sectionId}/usage';
-  static const String coursesOutputPracticeMessages = '/api/v1/courses-output-practice-messages';
-  static const String coursesOutputPracticeMessagesSend = '/api/v1/courses-output-practice-messages/send';
-
   //* Course User Video Lessons Activity API
   static const String coursesUserVideoLessonsActivity = '/api/v1/courses-user-video-lesson-activity';
   static const String coursesUserVideoLessonsActivityById = '/api/v1/courses-user-video-lesson-activity/{id}';
-
-  //* Daily Warm Up API
-  static const String dailyWarmUp = '/api/v1/courses-user-progress/daily-warm-up';
-
-  //* Warm Up (return-refresher) API
-  static const String warmUpForCourse = '/api/v1/warm-up/for-course/{courseId}';
 
   //* Spaced Review ("Ôn tập hôm nay") API
   static const String spacedReviewToday = '/api/v1/spaced-review/today';
@@ -208,34 +147,9 @@ mixin AppEndpoint {
   static const String examSaveAnswers = '/api/v1/exams/attempts/{attemptId}/answers';
   static const String examSubmit = '/api/v1/exams/attempts/{attemptId}/submit';
 
-  //* Habit API
-  static const String habits = '/api/v1/habits';
-  static const String userHabits = '/api/v1/user-habits';
-  static const String userHabitsSummary = '/api/v1/user-habits/summary';
-  // Combined Habit-tab bootstrap: config + habits + summary in one round trip
-  // — replaces separate calls to userHabits + userHabitsSummary + habitConfig
-  // on the tab's initial load.
-  static const String userHabitsScreen = '/api/v1/user-habits/screen';
-  static const String habitConfig = '/api/v1/habit-config';
-  static const String userHabitsById = '/api/v1/user-habits/{id}';
-  static const String userHabitsCheckIn = '/api/v1/user-habits/{id}/check-in';
-  static const String userHabitsCheckins = '/api/v1/user-habits/{id}/checkins';
-  // Published practices for one habit, content hydrated from learning_item.
-  /// Published courses teaching a habit's keypoints — the habit detail's
-  /// "Read more on this" rail.
-  static const String habitCourses = '/api/v1/habits/{id}/courses';
-  static const String habitPractices = '/api/v1/habit-practices';
-  // Finishing a practice ALSO files the day's check-in server-side — do not
-  // post to userHabitsCheckIn as well, or the two writes race on the same
-  // {userHabitId, date} row.
-  static const String habitPracticeAttempts = '/api/v1/habit-practices/attempts';
-
   //* In App Survey API
   static const String inAppSurveyConfigs = '/api/v1/courses-in-app-survey/config';
   static const String inAppSurveyResponses = '/api/v1/courses-in-app-survey/responses';
-
-  //* Study Theme (Change Background) API
-  static const String studyThemes = '/api/v1/study-themes';
 
   //* Analytics API (behaviour event sink read by the admin panel)
   static const String analyticsEvents = '/api/v1/analytics/events';

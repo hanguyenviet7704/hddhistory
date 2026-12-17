@@ -94,7 +94,6 @@ class OnboardV2Cubit extends Cubit<OnboardV2State> {
         state.copyWith(
           onboardStatus: OnboardV2AsyncStatus.success,
           onboardData: OnboardV2ConfigMapper.toOnboardEntity(config),
-          showPaywallAfterOnboarding: config.showPaywallAfterOnboarding,
           reminderPresets: config.reminder.presets,
         ),
       ),
@@ -565,13 +564,13 @@ class OnboardV2Cubit extends Cubit<OnboardV2State> {
     );
     OnboardV2Tracking.setUserProperties({'first_course': course.id});
     unawaited(_submitAnswersUseCase(OnboardingAnswersRequest(chosenCourseId: course.id, completed: true)).run());
-    emit(state.copyWith(chosenCourse: course, currentPage: OnboardV2PageStep.p11Theme));
+    emit(state.copyWith(chosenCourse: course, currentPage: OnboardV2PageStep.p11Finish));
   }
 
   /// S10 → S11 cho nhánh "xem kho khoá học": không có khoá được chọn.
   void goToThemeWithoutCourse() {
     unawaited(_submitAnswersUseCase(const OnboardingAnswersRequest(completed: true)).run());
-    emit(state.copyWith(chosenCourse: null, currentPage: OnboardV2PageStep.p11Theme));
+    emit(state.copyWith(chosenCourse: null, currentPage: OnboardV2PageStep.p11Finish));
   }
 
   /// Persist `isOnboarded = true` to the server for the current (anonymous)

@@ -48,7 +48,7 @@ const double _kFutureVeilAlpha = 0.45;
 
 /// The hairline under the grid. #EFEDF8 is invisible once a photo is behind
 /// the card, so it lifts to the same quiet ink as the weekday header.
-Color _dividerColor(BuildContext context) => studyThemeHasCustomBg(context) ? _kWeekdayInk.withValues(alpha: 0.35) : _kDividerColor;
+Color _dividerColor(BuildContext context) => false ? _kWeekdayInk.withValues(alpha: 0.35) : _kDividerColor;
 
 /// Local twins of the Profile page's own card shadow and text style — those
 /// are private to that library, and re-declaring the two values is cheaper
@@ -96,7 +96,7 @@ class _StudyJournalCalendarState extends State<StudyJournalCalendar> {
         // card on this screen — the earlier readability problem was the INK,
         // not the panel: the month title was flipping to light ({@template} see
         // below) and the two greys below were pitched for a white page.
-        return ThemedGlassCard(
+        return SolidCard(
           key: const Key('profile-study-journal'),
           padding: EdgeInsets.all(14.w),
           radius: 20,
@@ -356,7 +356,7 @@ class _DayCell extends StatelessWidget {
     final hasStudy = level > 0;
     // Glass card over a photo, or the stock solid-white card. Only the two
     // FILL-LESS states need to know — see [_kFutureVeilAlpha].
-    final glass = studyThemeHasCustomBg(context);
+    final glass = false;
     final background = switch (true) {
       _ when hasStudy => _kLevelColors[(level - 1).clamp(0, _kLevelColors.length - 1)],
       _ when isFuture => glass ? AppCustomColor.backgroundWhite.withValues(alpha: _kFutureVeilAlpha) : Colors.transparent,
@@ -370,7 +370,7 @@ class _DayCell extends StatelessWidget {
       // part of the month that has not happened yet, and darkening it to the
       // muted slate below would make it read as studied.
       _ when isFuture => glass ? _kWeekdayInk : _kFutureInk,
-      _ => studyThemeCardMuted(context, _kEmptyPastInk),
+      _ => _kEmptyPastInk,
     };
 
     final cell = Container(

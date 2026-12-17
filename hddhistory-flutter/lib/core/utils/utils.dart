@@ -38,8 +38,6 @@ import '../../src/course/course.dart';
 import '../../src/progress/progress.dart';
 import '../../src/learning_import/learning_import.dart';
 import '../../src/learning_streak/learning_streak.dart';
-import '../../src/monetization/monetization.dart';
-import '../../src/study_theme/study_theme.dart';
 import '../../src/week_recap/week_recap.dart';
 import '../constants/constants.dart';
 import '../helpers/helpers.dart';

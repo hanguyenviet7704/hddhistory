@@ -41,9 +41,8 @@ class _MyLessonsPageState extends State<MyLessonsPage> {
 
     return Scaffold(
       backgroundColor:
-          studyThemeScaffoldColor(context, AppCustomColor.backgroundGray),
-      body: ThemedBackground(
-        child: BlocListener<LearningImportCubit, LearningImportState>(
+          AppCustomColor.backgroundGray,
+      body: BlocListener<LearningImportCubit, LearningImportState>(
           // The run just ended. Its lesson exists on the server now but not in
           // the page this screen fetched on entry, so the card vanishes and
           // nothing takes its place — the shelf would be missing the very lesson
@@ -141,7 +140,6 @@ class _MyLessonsPageState extends State<MyLessonsPage> {
             ),
           ),
         ),
-      ),
     );
   }
 
@@ -170,14 +168,14 @@ class _MyLessonsHeader extends StatelessWidget {
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,
               size: 20.w,
-              color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+              color: AppCustomColor.textPrimary,
             ),
           ),
           Expanded(
             child: AppText(
               title,
               style: AppStyle.textBold16.copyWith(
-                color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                color: AppCustomColor.textPrimary,
               ),
             ),
           ),
@@ -221,7 +219,7 @@ class _MyLessonsEmpty extends StatelessWidget {
         Icon(
           Icons.auto_stories_outlined,
           size: 56.w,
-          color: studyThemeCardMuted(context, AppCustomColor.textSecondary),
+          color: AppCustomColor.textSecondary,
         ),
         20.verticalSpace,
         AppText(
@@ -260,7 +258,7 @@ class _MyLessonsEmpty extends StatelessWidget {
     // No card on the stock theme: there the page background IS a flat light
     // surface, and a white panel on light gray would be a box drawn around
     // nothing.
-    if (!studyThemeHasCustomBg(context)) {
+    if (!false) {
       return Center(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 40.w),
@@ -272,7 +270,7 @@ class _MyLessonsEmpty extends StatelessWidget {
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 24.w),
-        child: ThemedGlassCard(
+        child: SolidCard(
           padding: EdgeInsets.fromLTRB(24.w, 28.h, 24.w, 28.h),
           child: content,
         ),
@@ -365,7 +363,7 @@ class _LessonCard extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.all(12.w),
           decoration: BoxDecoration(
-            color: studyThemeCardColor(context),
+            color: AppCustomColor.backgroundWhite,
             borderRadius: BorderRadius.circular(20.r),
             border: Border.all(color: const Color(0xFFEEF1F6), width: 1.5),
           ),
@@ -477,7 +475,7 @@ class _GeneratingCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: studyThemeCardColor(context),
+        color: AppCustomColor.backgroundWhite,
         borderRadius: BorderRadius.circular(20.r),
         border: Border.all(color: const Color(0xFFEEF1F6), width: 1.5),
       ),

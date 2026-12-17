@@ -18,7 +18,6 @@ part 'domain/entities/app_version_config_entity.dart';
 part 'domain/entities/course_config_entity.dart';
 part 'domain/entities/deeplink_target.dart';
 part 'domain/entities/onboarding_config_entity.dart';
-part 'domain/entities/paywall_config_entity.dart';
 
 //* Presentation Layer - BLoC or Cubit - States, Events, Cubits, Blocs
 part 'presentation/cubits/connectivity/connectivity_cubit.dart';
@@ -40,6 +39,7 @@ part 'presentation/pages/no_internet_connection.dart';
 //* Presentation Layer - Widgets
 part 'presentation/widgets/course_card_meta.dart';
 part 'presentation/widgets/support_fanpage_card.dart';
+part 'presentation/widgets/solid_card.dart';
 
 //* Parts for generated files
 part 'common.freezed.dart';

@@ -76,7 +76,7 @@ class _CommunityComposerBarState extends State<CommunityComposerBar> {
         // Nearly opaque rather than transparent: this bar sits under the
         // keyboard and holds an input being typed into — legibility beats
         // letting the background through, on this one strip.
-        color: studyThemeCardColor(context, opacity: 0.94),
+        color: AppCustomColor.backgroundWhite,
         border: const Border(top: BorderSide(color: AppCustomColor.communityRule)),
       ),
       child: SafeArea(
@@ -92,7 +92,7 @@ class _CommunityComposerBarState extends State<CommunityComposerBar> {
                     AppText(
                       l10n.replyingTo,
                       style: AppStyle.text12.copyWith(
-                        color: studyThemeCardMuted(context, AppCustomColor.communityMuted),
+                        color: AppCustomColor.communityMuted,
                       ),
                     ),
                     SizedBox(width: 4.w),

@@ -17,7 +17,7 @@ class CommunityWeeklyPage extends StatelessWidget {
         final weekly = state.weekly;
 
         return Scaffold(
-          backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundGray),
+          backgroundColor: AppCustomColor.backgroundGray,
           appBar: _CommunityAppBar(title: l10n.weeklyTitle),
           body: state.status == CommunityStatus.loading && weekly == null
               ? const Center(child: CircularProgressIndicator())
@@ -184,7 +184,7 @@ class _WeeklyHeaderBlock extends StatelessWidget {
             weekly.note.isNotEmpty ? weekly.note : l10n.weeklyNote,
             style: AppStyle.text12.copyWith(
               // Outside the question card, so it is on the background itself.
-              color: studyThemeCardMuted(context, AppCustomColor.communityMuted),
+              color: AppCustomColor.communityMuted,
               height: 1.5,
             ),
             // The note is written by the team in admin and can be longer than

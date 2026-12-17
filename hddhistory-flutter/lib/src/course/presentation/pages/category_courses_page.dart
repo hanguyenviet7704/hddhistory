@@ -80,7 +80,7 @@ class _CategoryCoursesPageState extends State<CategoryCoursesPage> {
           return Scaffold(
             key: const Key('category-courses-page'),
             // Transparent only when a custom study background is active.
-            backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundWhite),
+            backgroundColor: AppCustomColor.backgroundWhite,
             // The header floats over the background instead of sitting on an
             // opaque white bar, so the study background runs to the very top of
             // the screen. The grid below re-adds the header's height as padding.
@@ -111,18 +111,17 @@ class _CategoryCoursesPageState extends State<CategoryCoursesPage> {
                     // Lifted to a light ink on a dark study background — the bar
                     // is transparent now, so the slate default could land on a
                     // dark photo.
-                    color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                    color: AppCustomColor.textPrimary,
                     size: 20.w,
                   ),
                 ),
               ),
               title: AppText(
                 category.title.text,
-                style: AppStyle.textBold20.copyWith(color: studyThemeOnBg(context, AppCustomColor.textPrimary)),
+                style: AppStyle.textBold20.copyWith(color: AppCustomColor.textPrimary),
               ),
             ),
-            body: ThemedBackground(
-              child: sorted.isEmpty
+            body: sorted.isEmpty
                   ? const CourseEmptyState()
                   : GridView.builder(
                       key: const Key('category-courses-grid'),
@@ -171,7 +170,6 @@ class _CategoryCoursesPageState extends State<CategoryCoursesPage> {
                         );
                       },
                     ),
-            ),
           );
         },
       ),

@@ -16,11 +16,6 @@ import '../../support/test_di.dart';
 /// call throws loudly instead of returning a silent null.
 class _FakeUploadRepository extends Fake implements IUploadRepository {}
 
-class _FakeStudyThemeRepository extends Fake implements IStudyThemeRepository {
-  @override
-  TaskEither<AppException, List<StudyThemePreset>> getStudyThemes() => TaskEither.right(const []);
-}
-
 /// The shelf's data: an empty page of lessons (the reported case) unless a test
 /// says otherwise, plus whatever job the test wants `getJob` to answer with.
 class _FakeImportRepository implements ILearningImportRepository {
@@ -114,15 +109,6 @@ void main() {
     }
     AppDI.injector.registerSingleton<ILocalStoreService>(store);
 
-    // The page paints inside ThemedBackground, which reads this cubit straight
-    // out of the injector rather than the widget tree.
-    if (AppDI.injector.isRegistered<StudyThemeCubit>()) {
-      AppDI.injector.unregister<StudyThemeCubit>();
-    }
-    AppDI.injector.registerSingleton<StudyThemeCubit>(
-      StudyThemeCubit(GetStudyThemesUseCase(_FakeStudyThemeRepository())),
-    );
-
     importCubit = LearningImportCubit(
       CreateLearningImportUseCase(repository),
       GetLearningImportJobUseCase(repository),
@@ -151,10 +137,6 @@ void main() {
             providers: [
               BlocProvider.value(value: importCubit),
               BlocProvider.value(value: lessonCubit),
-              // The page's own colours come from the study theme through the
-              // tree (`studyThemeScaffoldColor`), while ThemedBackground reads
-              // the same cubit out of the injector — both need it.
-              BlocProvider.value(value: AppDI.injector.get<StudyThemeCubit>()),
             ],
             child: child,
           ),

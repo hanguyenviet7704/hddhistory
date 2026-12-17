@@ -52,7 +52,6 @@ class _SplashPageState extends State<SplashPage> {
     AppGlobalValue.accessToken = userState.accessToken;
     AppGlobalValue.refreshToken = userState.refreshToken;
 
-    context.read<IapCubit>().init();
     context.read<PageCubit>().setIsPassSplashScreen(true);
 
     if (!shouldInitializeAuthenticatedHomeData(
@@ -77,14 +76,12 @@ class _SplashPageState extends State<SplashPage> {
       final hasHandledPendingLink = deeplinkCubit.setIsPassSplashScreen(true);
       if (!mounted) return;
       if (hasHandledPendingLink) {
-        context.read<IapCubit>().suppressPaywallAutoOpenForSession();
         return;
       }
 
       final hasHandledInitialLink = await deeplinkCubit.initialLink();
       if (!mounted) return;
       if (hasHandledInitialLink) {
-        context.read<IapCubit>().suppressPaywallAutoOpenForSession();
         return;
       }
       await splashDelay;
@@ -108,12 +105,7 @@ class _SplashPageState extends State<SplashPage> {
     final onboardingConfig = AppService.instance.remoteConfigService.onboardingConfig;
 
     if (!userCubit.state.isUserPassOnboarding) {
-      _goToRegister(
-        showPaywallAfterAuth: shouldShowRegisterPaywallAfterAuth(
-          hasRecognizedDevice: false,
-          hasPendingFirstTimePaywallAfterAuth: userCubit.state.hasPendingFirstTimePaywallAfterAuth,
-        ),
-      );
+      _goToRegister();
       return;
     }
 
@@ -138,12 +130,7 @@ class _SplashPageState extends State<SplashPage> {
         return;
       case SplashUnauthenticatedDestination.legacyRegisterNotification:
         userCubit.startFirstTimeRegisterFlow();
-        _goToRegister(
-          showPaywallAfterAuth: shouldShowRegisterPaywallAfterAuth(
-            hasRecognizedDevice: onboardCubit.state.hasRecognizedDevice,
-            hasPendingFirstTimePaywallAfterAuth: userCubit.state.hasPendingFirstTimePaywallAfterAuth,
-          ),
-        );
+        _goToRegister();
         return;
       case SplashUnauthenticatedDestination.onboardingFlow:
         _goOnboardingEntryByFlowConfig();
@@ -184,12 +171,7 @@ class _SplashPageState extends State<SplashPage> {
     }
 
     if (!userCubit.state.isUserPassOnboarding) {
-      _goToRegister(
-        showPaywallAfterAuth: shouldShowRegisterPaywallAfterAuth(
-          hasRecognizedDevice: false,
-          hasPendingFirstTimePaywallAfterAuth: userCubit.state.hasPendingFirstTimePaywallAfterAuth,
-        ),
-      );
+      _goToRegister();
       return;
     }
 
@@ -213,8 +195,8 @@ class _SplashPageState extends State<SplashPage> {
     const NotificationRequestRoute(courseEntryMode: true).go(context);
   }
 
-  void _goToRegister({required bool showPaywallAfterAuth}) {
-    NotificationRequestRoute(showPaywallAfterAuth: showPaywallAfterAuth).go(context);
+  void _goToRegister() {
+    const NotificationRequestRoute().go(context);
   }
 
   @override
@@ -257,14 +239,6 @@ class _SplashPageState extends State<SplashPage> {
       ),
     );
   }
-}
-
-@visibleForTesting
-bool shouldShowRegisterPaywallAfterAuth({
-  required bool hasRecognizedDevice,
-  required bool hasPendingFirstTimePaywallAfterAuth,
-}) {
-  return hasRecognizedDevice || hasPendingFirstTimePaywallAfterAuth;
 }
 
 @visibleForTesting

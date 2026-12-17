@@ -13,16 +13,12 @@ daySemantics(param=count):
 dayFuture: Ngày ${day}, chưa tới
 dayTitle: "${weekday}, ${day} tháng ${month}"
 sectionLessons: Bài học
-sectionHabits: Thói quen được luyện tập
 lessonCount(param=count):
   one: ${count} bài học
   other: ${count} bài học
 minuteCount(param=count):
   one: ${count} phút
   other: ${count} phút
-habitCount(param=count):
-  one: ${count} thói quen
-  other: ${count} thói quen
 dayRest: Ngày nghỉ
 dayEmpty: Ngày này bạn chưa học gì.
 dayError: Không tải được ngày này.

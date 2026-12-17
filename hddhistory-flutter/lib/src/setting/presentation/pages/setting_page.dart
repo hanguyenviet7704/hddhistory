@@ -59,7 +59,6 @@ class _SettingPageState extends State<SettingPage> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    context.read<IapCubit>().loadIapProducts();
     _scrollController.addListener(_handleScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _trackView();
@@ -140,7 +139,7 @@ class _SettingPageState extends State<SettingPage> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return Scaffold(
       // Transparent only when a custom study background is active.
-      backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundGray),
+      backgroundColor: AppCustomColor.backgroundGray,
       body: CupertinoScaffold(
         topRadius: const Radius.circular(24),
         transitionBackgroundColor: AppCustomColor.backgroundWhite,
@@ -153,8 +152,7 @@ class _SettingPageState extends State<SettingPage> with WidgetsBindingObserver {
         // while leaving `transitionBackgroundColor` (which also decides the
         // status-bar style of sheets pushed from here, e.g. the theme picker
         // itself) exactly as it was. No-ops on the default preset.
-        body: ThemedBackground(
-          child: SafePage(
+        body: SafePage(
           child: ListView(
             controller: _scrollController,
             // No nav-bar allowance: the pill is not drawn on this screen any
@@ -168,31 +166,14 @@ class _SettingPageState extends State<SettingPage> with WidgetsBindingObserver {
               SettingHeader(),
               12.verticalSpace,
               // Everything the old Profile screen still had to say, now that its
-              // progress blocks live on Home: who you are, and the upsell.
+              // progress blocks live on Home: who you are.
               const ProfileIdentityCard(),
-              const ProfilePremiumBanner(),
               BlocSelector<ProfileCubit, ProfileState, UserEntity>(
                 selector: (state) => state.user,
                 builder: (context, user) {
                   return SettingSectionCard(
                     title: context.l10n.setting.settingSectionHeaderGeneral,
                     children: [
-                      // Theme moved HERE from Home's header (design `6 ·
-                      // Profile` → Settings): Home's slot now carries the
-                      // avatar, and a background you change once a month
-                      // belongs with the other once-a-month switches.
-                      BlocBuilder<StudyThemeCubit, StudyThemeState>(
-                        bloc: AppDI.injector.get<StudyThemeCubit>(),
-                        buildWhen: (previous, current) => previous.preset.id != current.preset.id,
-                        builder: (context, themeState) {
-                          return SettingOptionTile(
-                            iconAsset: AppAsset.svg.app.icChangeTheme,
-                            title: context.l10n.setting.settingRowTheme,
-                            trailingText: themeState.preset.name.trim().isEmpty ? 'Default' : themeState.preset.name,
-                            onTap: () => ChangeBackgroundSheet.show(context, source: 'settings'),
-                          );
-                        },
-                      ),
                       BlocBuilder<NotificationCubit, NotificationState>(
                         builder: (context, notificationState) {
                           return SettingSwitchTile(
@@ -217,33 +198,6 @@ class _SettingPageState extends State<SettingPage> with WidgetsBindingObserver {
                           );
                         },
                       ),
-                      if (user.iapSubscriptions.isNotEmpty) ...[
-                        SettingOptionTile(
-                          iconAsset: AppAsset.svg.app.icCreditCard,
-                          title: context.l10n.setting.settingRowUpgradePremium,
-                          onTap: () {
-                            AppService.instance.appTrackingService.trackSettingPremiumClick();
-                            const ManageSubscriptionRoute().go(context);
-                          },
-                        ),
-                      ],
-                      if (user.iapSubscriptions.isEmpty) ...[
-                        BlocBuilder<IapCubit, IapState>(
-                          buildWhen: (previous, current) => previous.status != current.status,
-                          builder: (context, iapState) {
-                            final bool isRestoring = iapState.status == MonetizationStatus.restoring;
-                            return SettingOptionTile(
-                              iconAsset: AppAsset.svg.app.icSet,
-                              title: context.l10n.setting.settingRowRestorePurchase,
-                              isLoading: isRestoring,
-                              onTap: () {
-                                AppService.instance.appTrackingService.trackSettingRestorePurchClick();
-                                context.read<IapCubit>().restorePurchases();
-                              },
-                            );
-                          },
-                        ),
-                      ],
                     ],
                   );
                 },
@@ -284,7 +238,6 @@ class _SettingPageState extends State<SettingPage> with WidgetsBindingObserver {
             ],
           ),
           ),
-        ),
       ),
     );
   }
@@ -382,14 +335,14 @@ class SettingHeader extends StatelessWidget {
             Icons.arrow_back_ios_new_rounded,
             // Title bar sits on the page background, so it follows the study
             // theme — light ink on a dark custom background.
-            color: studyThemeOnBg(context, AppCustomColor.textTertiary),
+            color: AppCustomColor.textTertiary,
             size: 24.w,
           ),
         ),
         AppText(
           context.l10n.setting.settingTitle,
           style: AppStyle.textBold20.copyWith(
-            color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+            color: AppCustomColor.textPrimary,
             height: 1.5,
           ),
         ),

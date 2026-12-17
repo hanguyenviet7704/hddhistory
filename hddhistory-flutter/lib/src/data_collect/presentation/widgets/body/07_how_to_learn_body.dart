@@ -14,13 +14,6 @@ class HowToLearnBody extends StatelessWidget {
               note: context.l10n.onboarding.onboardingHowToLearnNote,
               title: context.l10n.onboarding.onboardingHowToLearnTitle,
             ),
-
-            20.verticalSpace,
-
-            // Banner carousel reusing paywall decor logic
-            PaywallBannerCarousel(
-              onIndexChanged: (_) => AppService.instance.appTrackingService.trackObdHowToLearnSwipe(),
-            ),
           ],
         );
       },

@@ -50,7 +50,7 @@ class _SavedCardsPageState extends State<SavedCardsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundWhite),
+      backgroundColor: AppCustomColor.backgroundWhite,
       body: BlocBuilder<SavedCubit, SavedState>(
         builder: (context, state) {
           return Column(
@@ -151,7 +151,7 @@ class _SavedCardsHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n.library;
-    final ink = studyThemeOnBg(context, AppCustomColor.textPrimary);
+    final ink = AppCustomColor.textPrimary;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(24.w, MediaQuery.paddingOf(context).top + 14.h, 24.w, 14.h),

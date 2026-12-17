@@ -26,9 +26,8 @@ mixin _HomeInAppSurveyMixin on State<HomePage> {
 
     final cubit = context.read<InAppSurveyCubit>();
 
-    // The home init may skip loading the survey config (e.g. when the paywall
-    // or daily warm-up opens first). Ensure it's loaded on demand so tapping
-    // the "Có góp ý?" entry always opens the popup.
+    // Ensure the survey config is loaded on demand so tapping the
+    // "Có góp ý?" entry always opens the popup.
     if (!cubit.state.hasUsableConfig) {
       await cubit.loadInAppSurveyConfig();
       if (!mounted) return;

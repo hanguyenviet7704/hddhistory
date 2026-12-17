@@ -269,6 +269,9 @@ class KeypointCardCubit extends Cubit<KeypointCardState> with WidgetsBindingObse
   /// Called by the `PageView`'s `onPageChanged` (drag) or a pip tap. Only
   /// ever asked for an index already within `furthestCardIndex` — the
   /// `PageView` is built with `itemCount: furthestCardIndex + 1`, so forward
+  /// Called by the `PageView`'s `onPageChanged` (drag) or a pip tap. Only
+  /// ever asked for an index already within `furthestCardIndex` — the
+  /// `PageView` is built with `itemCount: furthestCardIndex + 1`, so forward
   /// Highest card index the in-lesson paywall lets the reader reach, or `null`
   /// when nothing gates this keypoint.
   ///
@@ -324,20 +327,9 @@ class KeypointCardCubit extends Cubit<KeypointCardState> with WidgetsBindingObse
   /// return — coming back onto the card the reader left still has to leave queue
   /// mode, or the voice would walk off the page again at the end of the clip.
   void viewCard(int index, {Duration? startAt}) {
-    // The paywall wall is enforced HERE rather than at each call site because
-    // the deck is driven from four of them — the reader's swipe, a progress-pip
-    // tap, the voice turning the page, and the return-from-background jump —
-    // and only the swipe goes through the widget that knows about the paywall.
-    // Walling that one alone left the other three walking straight past it.
-    // The locked card sits one past the cap and is the one thing there the view
-    // may land on — it IS the wall's face.
-    final cap = _paywallCardCap;
-    final maxViewable = cap == null ? null : (_showQuotaLockedCard ? cap + 1 : cap);
-    if (maxViewable != null && index > maxViewable) index = maxViewable;
-
     if (index == state.viewedCardIndex && startAt == null) return;
     if (index < 0 || index >= state.cards.length) return;
-    _trace('viewCard($index) from=${state.viewedCardIndex} cards=${state.cards.length} cap=$_paywallCardCap');
+    _trace('viewCard($index) from=${state.viewedCardIndex} cards=${state.cards.length}');
     // A deliberate move off the entry card — swipe, pip tap, the voice turning
     // the page, or the return-from-background jump. From here on the deck is
     // being driven, so it may follow the live edge again (see [_entryPinActive]).
@@ -675,36 +667,6 @@ class KeypointCardCubit extends Cubit<KeypointCardState> with WidgetsBindingObse
     return lastCue != null && _lessonCubit.state.pageData.items.any((item) => item.id == lastCue.learningItemId);
   }
 
-  /// Cue bound for the paywall CARD cap, computed over the keypoint's FULL
-  /// card walk (straight from the lesson items) — never from the
-  /// incrementally built deck. At entry only card 0 exists, and bounding by
-  /// built cards made the wall bite one card early: the voice stalled at the
-  /// end of the FIRST card of a plain-theory keypoint even though the free
-  /// allowance was two ("card đầu chỉ có theory phải chạy bình thường",
-  /// 2026-08-04). The walk mirrors [KeypointCardsBuilder]: theory + video
-  /// documents are cards, theory documents carry the cues, in item order —
-  /// the same order the merged cue list is built in.
-  ///
-  /// Null = nothing to bound yet (items still loading) — treat as unbounded;
-  /// the first cue outlasts the entry burst by an order of magnitude.
-  int? _cueBoundForCardCap(int cap) {
-    var cardIndex = -1;
-    var cueIndex = -1;
-    int? lastAllowedAudibleCue;
-    for (final item in _lessonCubit.state.pageData.items) {
-      final isTheory = item.type == LearningItemType.theory;
-      final isVideo = item.type == LearningItemType.video;
-      if (!isTheory && !isVideo) continue;
-      for (var d = 0; d < item.documents.length; d++) {
-        cardIndex++;
-        if (isTheory) cueIndex++;
-        if (cardIndex > cap) return lastAllowedAudibleCue;
-        if (isTheory) lastAllowedAudibleCue = cueIndex;
-      }
-    }
-    return lastAllowedAudibleCue;
-  }
-
   /// Last audible cue among the built cards up to [cardBound], or null when
   /// none of them is dubbed (entry burst, empty deck).
   int? _lastAudibleCueUpTo(int cardBound) {
@@ -732,14 +694,10 @@ class KeypointCardCubit extends Cubit<KeypointCardState> with WidgetsBindingObse
   /// presses play. The gate only lives at the LIVE EDGE: revealed (read-only)
   /// question cards cannot be answered, so holding on them would deadlock —
   /// and the crossing-based clamp in [LessonAudioCubit._onMergedTick] already
-  /// leaves a voice that is PAST the bound alone. The paywall wall wins over
-  /// everything, background included.
+  /// leaves a voice that is PAST the bound alone.
   void _pushAllowedThroughCue() {
     if (!_audioCubit.isMergedMode) return;
     if (_audioCubit.timeline == null) return;
-
-    final cap = _paywallCardCap;
-    final capCue = cap == null ? null : _cueBoundForCardCap(cap);
 
     int? gateCue;
     // The canContinue gate protects the LIVE EDGE only — once the keypoint is
@@ -759,7 +717,6 @@ class KeypointCardCubit extends Cubit<KeypointCardState> with WidgetsBindingObse
     }
 
     var bound = LessonAudioCubit.unboundedCue;
-    if (capCue != null && capCue < bound) bound = capCue;
     if (gateCue != null && gateCue < bound) bound = gateCue;
     _audioCubit.setAllowedThroughCue(bound);
   }
@@ -1269,24 +1226,7 @@ class KeypointCardCubit extends Cubit<KeypointCardState> with WidgetsBindingObse
       _revealToCardTarget = null;
     }
 
-    // The daily-quota wall as a card: once the deck's content has REACHED the
-    // cap, everything past it — including the done card, whose very mount files
-    // a completion — is replaced by the single locked card. Before the content
-    // reaches the cap the deck stays untouched, or the wall would show up a
-    // card early and page mode would fight the live-edge advance for the free
-    // cards still unread. Content past the cap can exist (a keypoint half-read
-    // on an earlier day re-locks today: only COMPLETED keypoints stay free), and
-    // is cut for the same reason narration is bounded — it is what the ticket
-    // buys.
-    final wallCap = _paywallCardCap;
-    final lockedCardShown = _showQuotaLockedCard && wallCap != null && built.liveCardIndex >= wallCap;
-    final cards = lockedCardShown
-        ? [
-            ...built.cards.where((c) => !c.isDone).take(wallCap + 1),
-            const KeypointCardDescriptor.locked(),
-          ]
-        : built.cards;
-    final lockedCardIndex = lockedCardShown ? cards.length - 1 : -1;
+    final cards = built.cards;
 
     final wasFollowingEdge = state.viewedCardIndex == state.furthestCardIndex && !_edgeFollowSuspended;
     final previousViewedIndex = state.viewedCardIndex.clamp(0, cards.length - 1);
@@ -1315,11 +1255,7 @@ class KeypointCardCubit extends Cubit<KeypointCardState> with WidgetsBindingObse
     // derive from it). The lesson's real progress stays where it is — the voice
     // and the live-edge advance are both bounded by [_paywallCardCap], so
     // nothing reads this as "the reader got further".
-    final nextFurthestIndex = lockedCardShown
-        ? lockedCardIndex
-        : isKeypointCompleted
-        ? built.doneCardIndex
-        : built.liveCardIndex;
+    final nextFurthestIndex = isKeypointCompleted ? built.doneCardIndex : built.liveCardIndex;
 
     // Opening a keypoint always lands on its FIRST card, never where the reader
     // left off. Position inside a keypoint is deliberately not restored (product
@@ -1334,37 +1270,20 @@ class KeypointCardCubit extends Cubit<KeypointCardState> with WidgetsBindingObse
     // completes DURING the catch-up walk gets its view landed by the walk's own
     // viewCard once it knows where — a jump from here would be the very slam the
     // suspension exists to stop.
-    // The edge-follow may carry the view UP TO the last free card, never onto
-    // the locked card itself. `furthestCardIndex` has to point at the locked
-    // card so it exists as a page — but a reader riding the live edge who
-    // advances the last free card must LAND on that card, not get thrown one
-    // further onto the wall ("lướt được card 1 2 mà đã ra card khoá rồi",
-    // 2026-08-12: the follow skipped the last free card entirely). Stepping
-    // onto the wall is the reader's own swipe, always.
-    // (A reader ALREADY standing on the wall stays there — the clamp is only for
-    // the follow that would move them onto it, not off it.)
-    final edgeFollowTarget = lockedCardShown && previousViewedIndex < lockedCardIndex ? math.min(nextFurthestIndex, lockedCardIndex - 1) : nextFurthestIndex;
     final restoredViewedIndex = completionJustTriggered && !_edgeFollowSuspended
         ? nextFurthestIndex
         : _entryPinActive
         ? 0
-        : (wasFollowingEdge ? edgeFollowTarget : previousViewedIndex);
+        : (wasFollowingEdge ? nextFurthestIndex : previousViewedIndex);
 
-    // The paywall wall clamps the restored position too. Without this, a reader
-    // who got past the wall before it existed would be handed straight back to
-    // where they were, every time they re-entered — this emit does not go through
-    // [viewCard], so its cap does not cover it. With the locked card shown, the
-    // card itself is the one allowed place past the cap (same rule as viewCard).
-    final cap = _paywallCardCap;
-    final maxRestorable = cap == null ? null : (lockedCardShown ? lockedCardIndex : cap);
-    final nextViewedIndex = maxRestorable != null && restoredViewedIndex > maxRestorable ? maxRestorable : restoredViewedIndex;
+    final nextViewedIndex = restoredViewedIndex;
 
     // TEMP-TRACE(deck2)
     if (nextViewedIndex != previousViewedIndex || nextFurthestIndex != state.furthestCardIndex) {
       _trace(
         'rebuild view=$previousViewedIndex→$nextViewedIndex furthest=${state.furthestCardIndex}→$nextFurthestIndex '
         'live=${built.liveCardIndex} reveal=${built.revealCardIndex} cards=${built.cards.length} '
-        'edge=$wasFollowingEdge pin=$_entryPinActive pendingFollow=$_pendingVoiceFollow done=$isKeypointCompleted cap=$cap',
+        'edge=$wasFollowingEdge pin=$_entryPinActive pendingFollow=$_pendingVoiceFollow done=$isKeypointCompleted',
       );
     }
 
@@ -1373,10 +1292,7 @@ class KeypointCardCubit extends Cubit<KeypointCardState> with WidgetsBindingObse
         status: KeypointCardStatus.ready,
         cards: cards,
         furthestCardIndex: nextFurthestIndex,
-        // Bounded by the truncated deck: `revealBound` sizes the PageView, so a
-        // reveal index pointing past the locked card would build pages the card
-        // list no longer has.
-        narrationRevealIndex: lockedCardShown ? math.min(built.revealCardIndex, lockedCardIndex) : built.revealCardIndex,
+        narrationRevealIndex: built.revealCardIndex,
         viewedCardIndex: nextViewedIndex,
         isLiveCardAnswered: _isCardAnswered(cards, nextFurthestIndex),
       ),

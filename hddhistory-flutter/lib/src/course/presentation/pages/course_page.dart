@@ -28,7 +28,6 @@ class _CoursePageState extends State<CoursePage> {
     // lets the button disappear when the feature is switched off, instead of
     // waiting for the reader to tap it and be refused.
     unawaited(AppDI.injector.get<LearningImportCubit>().loadQuota());
-    WidgetsBinding.instance.addPostFrameCallback((_) => _tryOpenPaywallAutoOpen());
   }
 
   void _initializeSelection() {
@@ -51,35 +50,12 @@ class _CoursePageState extends State<CoursePage> {
     CategoryCoursesRoute(categoryId: categories[index].id).push(context);
   }
 
-  Future<void> _tryOpenPaywallAutoOpen() async {
-    if (!mounted) return;
-    final userState = context.read<UserCubit>().state;
-    final user = userState.user;
-    final profileCubit = context.read<ProfileCubit>();
-    final didPrepare = await context.read<IapCubit>().prepareAutoOpenPaywall(
-      userId: user.id,
-      accessToken: userState.accessToken,
-      hasCompletedOnboarding: !userState.isUserPassOnboarding,
-      isPremium: profileCubit.state.user.isPremium,
-      refreshPremiumStatus: () async {
-        if (profileCubit.state.user.id.isEmpty && user.id.isNotEmpty) {
-          profileCubit.setUser(user);
-        }
-        await profileCubit.loadUserIapSubscriptions();
-        if (profileCubit.state.status == ProfileStatus.failure) return null;
-        return profileCubit.state.user.isPremium;
-      },
-    );
-    if (!mounted || !didPrepare) return;
-    await const PaywallRoute().push(context);
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       key: const Key('course-page'),
       // Transparent only when a custom study background is active.
-      backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundWhite),
+      backgroundColor: AppCustomColor.backgroundWhite,
       body: Stack(
         children: [
           SafeArea(

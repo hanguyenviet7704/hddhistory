@@ -19,15 +19,10 @@ abstract class UserEntity with _$UserEntity {
     @Default('') String enery,
     @Default(false) bool anonymous,
     // @Default(OnboardEntity()) OnboardEntity onboarding,
-    @Default([]) List<IapSubscriptionEntity> iapSubscriptions,
     @Default(false) bool isOnboarded,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _UserEntity;
 
   factory UserEntity.fromJson(Map<String, dynamic> json) => _$UserEntityFromJson(json);
-}
-
-extension UserEntityExtension on UserEntity {
-  bool get isPremium => iapSubscriptions.isNotEmpty;
 }

@@ -12,10 +12,6 @@ part of '../routes.dart';
               path: RoutePath.homeLearningStreak,
               name: RouteNamed.homeLearningStreak,
             ),
-            TypedGoRoute<DailyWarmUpRoute>(
-              path: RoutePath.dailyWarmUp,
-              name: RouteNamed.dailyWarmUp,
-            ),
             //? Spaced Review ("Ôn tập hôm nay")
             TypedGoRoute<SpacedReviewQuestionRoute>(path: RoutePath.spacedReviewQuestion, name: RouteNamed.spacedReviewQuestion),
             TypedGoRoute<SpacedReviewCompletionRoute>(path: RoutePath.spacedReviewCompletion, name: RouteNamed.spacedReviewCompletion),
@@ -34,10 +30,6 @@ part of '../routes.dart';
               path: RoutePath.categoryCourses,
               name: RouteNamed.categoryCourses,
             ),
-            //? Warm Up (return-refresher)
-            TypedGoRoute<WarmUpIntroRoute>(path: RoutePath.warmUpIntro, name: RouteNamed.warmUpIntro),
-            TypedGoRoute<WarmUpQuestionRoute>(path: RoutePath.warmUpQuestion, name: RouteNamed.warmUpQuestion),
-            TypedGoRoute<WarmUpCompletionRoute>(path: RoutePath.warmUpCompletion, name: RouteNamed.warmUpCompletion),
             //? Change Course
             TypedGoRoute<ChangeCourseRoute>(
               path: RoutePath.changeCourse,
@@ -62,10 +54,6 @@ part of '../routes.dart';
                 TypedGoRoute<RoleplayCompleteRoute>(path: RoutePath.roleplayComplete, name: RouteNamed.roleplayComplete),
                 TypedGoRoute<RoleplayFeedbackRoute>(path: RoutePath.roleplayFeedback, name: RouteNamed.roleplayFeedback),
               ],
-            ),
-            TypedGoRoute<OutputPracticeRoute>(
-              path: RoutePath.outputPractice,
-              name: RouteNamed.outputPractice,
             ),
             TypedGoRoute<VideoLessonRoute>(
               path: RoutePath.videoLesson,
@@ -93,7 +81,6 @@ part of '../routes.dart';
             // because the screen behind was the same screen (owner, 2026-09-05:
             // "phải bấm 2 lần nút thoát góc trái trên mới ra được").
             TypedGoRoute<NotificationRoute>(path: RoutePath.notification, name: RouteNamed.notification),
-            TypedGoRoute<ManageSubscriptionRoute>(path: RoutePath.manageSubscription, name: RouteNamed.manageSubscription),
           ],
         ),
       ],

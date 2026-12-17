@@ -85,7 +85,7 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
     return Scaffold(
       key: const Key('my-courses-page'),
       // Transparent only when a custom study background is active.
-      backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundWhite),
+      backgroundColor: AppCustomColor.backgroundWhite,
       // Let the custom study background (painted in the body) run edge-to-edge
       // behind the transparent app bar; on the default theme the white scaffold
       // shows through so the header still reads as a white bar.
@@ -105,16 +105,15 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
               context.back();
             },
             constraints: BoxConstraints(minWidth: 44.w, minHeight: _kHeaderToolbarHeight.h),
-            icon: Icon(Icons.arrow_back_ios_new_rounded, color: studyThemeOnBg(context, AppCustomColor.textPrimary), size: 20.w),
+            icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppCustomColor.textPrimary, size: 20.w),
           ),
         ),
         title: AppText(
           context.l10n.allcourse.allcourseMyCourse,
-          style: AppStyle.textBold18.copyWith(color: studyThemeOnBg(context, AppCustomColor.textPrimary)),
+          style: AppStyle.textBold18.copyWith(color: AppCustomColor.textPrimary),
         ),
       ),
-      body: ThemedBackground(
-        child: BlocBuilder<HomeCubit, HomeState>(
+      body: BlocBuilder<HomeCubit, HomeState>(
           buildWhen: (prev, curr) => prev.categories != curr.categories || prev.status != curr.status,
           builder: (context, homeState) {
             final progressState = context.watch<ProgressCubit>().state;
@@ -168,7 +167,7 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                 ),
                 // Pinned bottom CTA (design: sticky bottom).
                 Container(
-                  color: studyThemeScaffoldColor(context, AppCustomColor.backgroundWhite),
+                  color: AppCustomColor.backgroundWhite,
                   padding: EdgeInsets.fromLTRB(24.w, 12.h, 24.w, 20.h + MediaQuery.paddingOf(context).bottom),
                   child: _ExploreMoreCoursesButton(onTap: () => _exploreMore(context)),
                 ),
@@ -176,7 +175,6 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
             );
           },
         ),
-      ),
     );
   }
 
@@ -311,7 +309,7 @@ class _MyCourseSection extends StatelessWidget {
         // background — the enrolled-course rows below stay opaque cards.
         AppText(
           category.title.text,
-          style: AppStyle.textBold18.copyWith(color: studyThemeOnBg(context, AppCustomColor.textPrimary)),
+          style: AppStyle.textBold18.copyWith(color: AppCustomColor.textPrimary),
         ),
         14.verticalSpace,
         for (var i = 0; i < enrolled.length; i++) ...[

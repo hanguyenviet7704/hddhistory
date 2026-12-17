@@ -78,7 +78,7 @@ class CommunityPostCard extends StatelessWidget {
         // card on air.
         padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 9.h),
         decoration: BoxDecoration(
-          color: studyThemeCardColor(context),
+          color: AppCustomColor.backgroundWhite,
           borderRadius: BorderRadius.circular(18.r),
           border: Border.all(color: AppCustomColor.borderDefault),
         ),
@@ -141,10 +141,7 @@ class CommunityPostCard extends StatelessWidget {
                       post.body,
                       style: AppStyle.text14.copyWith(
                         fontSize: 13.5.sp,
-                        color: studyThemeCardMuted(
-                          context,
-                          AppCustomColor.streakTextMuted,
-                        ),
+                        color: AppCustomColor.streakTextMuted,
                         height: 1.55,
                       ),
                       maxLines: 3,
@@ -198,10 +195,7 @@ class CommunityPostCard extends StatelessWidget {
                       const Spacer(),
                       _IconTap(
                         asset: AppAsset.svg.app.icCommunityMore,
-                        color: studyThemeCardMuted(
-                          context,
-                          AppCustomColor.streakTextMuted,
-                        ),
+                        color: AppCustomColor.streakTextMuted,
                         onTap: onMenu,
                       ),
                     ],
@@ -580,7 +574,7 @@ class _CountAction extends StatelessWidget {
     // the lit colour is the brand purple straight. NOT studyThemeAccentOnBg:
     // that lifts it to a pale lavender (#CFCBFF) for a dark preset, which is
     // right on a photo and nearly invisible on white — a lit heart vanished.
-    final color = isActive ? AppCustomColor.brandPrimary : studyThemeCardMuted(context, AppCustomColor.streakTextMuted);
+    final color = isActive ? AppCustomColor.brandPrimary : AppCustomColor.streakTextMuted;
 
     final button = GestureDetector(
       onTap: onTap,

@@ -198,7 +198,7 @@ class DeeplinkCubit extends Cubit<DeeplinkState> {
   /// Lắng PAGE chứ không lắng USER là có chủ đích. `UserCubit` emit ngay khoảnh
   /// khắc onboarding được đánh dấu xong — lúc đó người dùng vẫn còn đứng trên
   /// màn onboarding và chính nó sắp `.go()` sang Home. Replay tại đó là đua với
-  /// cú `.go()` đó, và `.go()` thắng: paywall vừa `.push()` bị xoá khỏi stack,
+  /// cú `.go()` đó, và `.go()` thắng: trang vừa `.push()` bị xoá khỏi stack,
   /// link im lặng biến mất. `PageCubit` emit khi màn đích đã claim tên của nó,
   /// tức là điều hướng của onboarding đã xong.
   ///
@@ -261,28 +261,6 @@ class DeeplinkCubit extends Cubit<DeeplinkState> {
         unawaited(_openCoachSheet(navContext));
         return true;
 
-      // `hddhistory://paywall` — what admin enters as a banner/popup linkUrl to send
-      // the tap to the paywall. Pushed over wherever the reader is (the link is
-      // an offer, not a relocation), with the generic entry point: which
-      // campaign sent them is the banner's own tracking's business.
-      //
-      // `?variant=full` / `?variant=compact` lets the LINK name the surface
-      // outright, overriding the admin entry-point table — a campaign banner
-      // and its landing look are then one decision made in one place. No (or an
-      // unrecognised) variant falls back to the table, exactly like the plain
-      // link, so an older admin entry keeps meaning what it meant.
-      case DeeplinkDestination.paywall:
-        final iapCubit = AppDI.injector.get<IapCubit>();
-        iapCubit.setPaywallEntryPoint(PaywallEntryPoint.other);
-        switch (target.params['variant']?.trim().toLowerCase()) {
-          case 'full':
-            iapCubit.forcePaywallVariant(PaywallProductVariant.full);
-          case 'compact':
-            iapCubit.forcePaywallVariant(PaywallProductVariant.compact);
-        }
-        unawaited(const PaywallRoute().push(navContext));
-        return true;
-
       // Đúng chuỗi mà một cú bấm tab "Khám phá" chạy (xem
       // PageCubit.handleShellRouteNavigation case 3). Trước đây còn cuộn tới
       // khoá đang học; tab không còn mục theo chủ đề để cuộn tới nữa.
@@ -290,16 +268,6 @@ class DeeplinkCubit extends Cubit<DeeplinkState> {
         AppDI.injector.get<CourseCubit>().setAllCourseSource(deeplinkRoadmapSource);
         AppDI.injector.get<PageCubit>().setCurrentRouteName(RouteNamed.course);
         const CourseRoute().go(navContext);
-        return true;
-
-      // Tính năng Thói quen đã bị gỡ, nhưng hai khoá này là hợp đồng công khai
-      // (xem [DeeplinkDestination]): link đã gửi push, đã in QR thì không rút
-      // lại được. Giữ khoá và đưa về Trang chủ — sai ít hơn là im lặng không
-      // làm gì, thứ khiến người bấm tưởng app hỏng.
-      case DeeplinkDestination.habit:
-      case DeeplinkDestination.dailyCheckIn:
-        AppDI.injector.get<PageCubit>().setCurrentRouteName(RouteNamed.home);
-        HomeRoute().go(navContext);
         return true;
 
       case DeeplinkDestination.profile:
@@ -386,11 +354,6 @@ class DeeplinkCubit extends Cubit<DeeplinkState> {
 
       // Tám đích dưới đây lồng trong một tab. Mỗi cái claim tên của BRANCH nó
       // nằm trong trước khi `.go()`; trang con tự nhận tên riêng khi push.
-      case DeeplinkDestination.dailyWarmUp:
-        AppDI.injector.get<PageCubit>().setCurrentRouteName(RouteNamed.home);
-        DailyWarmUpRoute().go(navContext);
-        return true;
-
       case DeeplinkDestination.learningStreak:
         AppDI.injector.get<PageCubit>().setCurrentRouteName(RouteNamed.home);
         HomeLearningStreakRoute().go(navContext);
@@ -426,11 +389,6 @@ class DeeplinkCubit extends Cubit<DeeplinkState> {
       case DeeplinkDestination.changeLanguage:
         AppDI.injector.get<PageCubit>().setCurrentRouteName(RouteNamed.profile);
         ProfileRoute().go(navContext);
-        return true;
-
-      case DeeplinkDestination.manageSubscription:
-        AppDI.injector.get<PageCubit>().setCurrentRouteName(RouteNamed.profile);
-        ManageSubscriptionRoute().go(navContext);
         return true;
 
       // Không có `default:` là có chủ đích: thêm một khoá vào
@@ -580,7 +538,7 @@ class DeeplinkCubit extends Cubit<DeeplinkState> {
   /// not one of ours, so the caller can fall through to the other handlers.
   ///
   /// The server sends a symbolic destination (`home` / `resume_lesson` /
-  /// `habit_tracker` / `new_course`) rather than a path, so renaming a route here
+  /// `new_course`) rather than a path, so renaming a route here
   /// never needs a server-side config change. An unknown value is logged and
   /// falls through, which is what an app build older than a newly added
   /// destination does — the tap then just brings the app forward.
@@ -645,13 +603,6 @@ class DeeplinkCubit extends Cubit<DeeplinkState> {
         );
         return true;
 
-      // Ô widget "thói quen" trên màn hình chính của máy có thể còn sót lại ở
-      // máy người dùng sau khi tính năng bị gỡ; đưa về Trang chủ.
-      case 'habit_tracker':
-        AppDI.injector.get<PageCubit>().setCurrentRouteName(RouteNamed.home);
-        HomeRoute().go(navContext);
-        return true;
-
       case 'new_course':
         _openNewCourseRoadmap(navContext, courseId);
         return true;
@@ -671,7 +622,7 @@ class DeeplinkCubit extends Cubit<DeeplinkState> {
         // the poster page treats an absent id as "load my current one",
         // which generates the snapshot on that first ask. The page lives on
         // the Library branch, so the tab is claimed first, the same dance
-        // `habit_tracker` does.
+        // the other tab-nested destinations do.
         AppDI.injector.get<PageCubit>().setCurrentRouteName(RouteNamed.library);
         final recapId = (raw['recapId'] ?? '').toString().trim();
         WeekRecapRoute(recapId: recapId.isEmpty ? null : recapId).go(navContext);
@@ -799,7 +750,7 @@ class DeeplinkCubit extends Cubit<DeeplinkState> {
   }
 
   /// Best-effort course title from the full catalog (never throws / returns ''
-  /// for an unknown or not-yet-loaded course), mirroring the habit/tracking
+  /// for an unknown or not-yet-loaded course), mirroring the tracking
   /// resolvers.
   String _resolveLiveActivityCourseName(String courseId) {
     if (courseId.isEmpty) return '';
@@ -824,7 +775,7 @@ class DeeplinkCubit extends Cubit<DeeplinkState> {
     // `localAction`.
     if (interaction.type == NotificationInteractionType.foregroundReceived) return;
 
-    // Scheduled server notifications (daily remind / unfinished lesson / habit)
+    // Scheduled server notifications (daily remind / unfinished lesson)
     // are recognised by the `deeplink` key their payload carries, not by a
     // notification id — the id is assigned by the OS on delivery.
     if (_handleScheduledNotificationTap(interaction)) return;

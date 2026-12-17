@@ -395,7 +395,7 @@ class _CollectionSection extends StatelessWidget {
                     fontSize: 15.5.sp,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.1,
-                    color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                    color: AppCustomColor.textPrimary,
                   ),
                 ),
               ),
@@ -419,7 +419,7 @@ class _CollectionSection extends StatelessWidget {
                       child: Icon(
                         Icons.chevron_right_rounded,
                         size: 24.w,
-                        color: studyThemeAccentOnBg(context, AppCustomColor.brandPrimary),
+                        color: AppCustomColor.brandPrimary,
                       ),
                     ),
                   ),
@@ -818,7 +818,7 @@ class ExploreTimeline extends StatelessWidget {
               fontSize: 15.5.sp,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.1,
-              color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+              color: AppCustomColor.textPrimary,
             ),
           ),
         ),
@@ -889,7 +889,7 @@ class _TimelineRow extends StatelessWidget {
                             fontSize: 14.5.sp,
                             fontWeight: FontWeight.w700,
                             height: 1.3,
-                            color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                            color: AppCustomColor.textPrimary,
                           ),
                         ),
                         if (years.isNotEmpty) ...[
@@ -913,7 +913,7 @@ class _TimelineRow extends StatelessWidget {
                             style: TextStyle(
                               fontFamily: AppFont.mulish,
                               fontSize: 12.sp,
-                              color: studyThemeOnBg(context, AppCustomColor.textTertiary),
+                              color: AppCustomColor.textTertiary,
                             ),
                           ),
                         ],
@@ -1292,7 +1292,7 @@ class _CourseGridCard extends StatelessWidget {
               child: AppText(
                 course.title.text,
                 style: AppStyle.text13.copyWith(
-                  color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                  color: AppCustomColor.textPrimary,
                   fontWeight: FontWeight.w600,
                   height: 1.35,
                 ),
@@ -1312,7 +1312,7 @@ class _CourseGridCard extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: CourseAuthorLine(
                         author: course.author!.trim(),
-                        color: studyThemeOnBg(context, kCourseMetaAuthorColor),
+                        color: kCourseMetaAuthorColor,
                       ),
                     ),
             ),

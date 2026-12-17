@@ -48,14 +48,10 @@ void main() {
     String currentKeypointId, {
     required List<LessonEntity> roadmap,
     LessonEntity? openLesson,
-    Set<String> gated = const {},
-    Set<String> lockedKeypoints = const {},
   }) => resolveChainStep(
     roadmapStops: stopsOf(roadmap),
     openLesson: openLesson ?? roadmap.first,
     currentKeypointId: currentKeypointId,
-    isPaywallGated: (candidate) => gated.contains(candidate.id),
-    isLessonLocked: (stop) => lockedKeypoints.contains(stop.roadmapKey),
   );
 
   ChainStopReason? reasonOf(ChainStep step) => step is ChainStepEnd ? step.reason : null;
@@ -75,12 +71,6 @@ void main() {
       final lesson = lessonOf([keypoint('kp-1'), keypoint('kp-2', dubbed: false), keypoint('kp-3')]);
 
       expect(reasonOf(stepFrom('kp-1', roadmap: [lesson])), ChainStopReason.noMergedDub);
-    });
-
-    test('stops at a paywalled keypoint', () {
-      final lesson = lessonOf([keypoint('kp-1'), keypoint('kp-2')]);
-
-      expect(reasonOf(stepFrom('kp-1', roadmap: [lesson], gated: {'kp-2'})), ChainStopReason.paywall);
     });
 
     test('carries on into a keypoint that is already completed', () {
@@ -128,20 +118,6 @@ void main() {
       expect(
         reasonOf(stepFrom('kp-4', roadmap: [lessonOne, lessonTwo], openLesson: lessonTwo)),
         ChainStopReason.endOfRoadmap,
-      );
-    });
-
-    test('stops at a lesson behind lesson lock', () {
-      expect(
-        reasonOf(stepFrom('kp-2', roadmap: [lessonOne, lessonTwo], lockedKeypoints: {'kp-3'})),
-        ChainStopReason.lessonLocked,
-      );
-    });
-
-    test('stops at the first keypoint of the next lesson being paywalled', () {
-      expect(
-        reasonOf(stepFrom('kp-2', roadmap: [lessonOne, lessonTwo], gated: {'kp-3'})),
-        ChainStopReason.paywall,
       );
     });
 

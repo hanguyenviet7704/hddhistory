@@ -12,17 +12,12 @@ part of '../../common.dart';
 enum DeeplinkDestination {
   home('home'),
   explore('explore'),
-  habit('habit'),
   profile('profile'),
   library('library'),
   courseRoadmap('course-roadmap'),
   lesson('lesson'),
   categoryCourses('category-courses'),
-  paywall('paywall'),
-  manageSubscription('manage-subscription'),
-  dailyWarmUp('daily-warm-up'),
   learningStreak('learning-streak'),
-  dailyCheckIn('daily-check-in'),
   myLessons('my-lessons'),
   importLesson('import-lesson'),
   notificationSetting('notification-setting'),
@@ -108,9 +103,9 @@ class DeeplinkTarget {
     );
   }
 
-  /// `https://meup.training/open/paywall` → `paywall`
+  /// `https://meup.training/open/course-roadmap` → `course-roadmap`
   /// `hddhistory://open/course-roadmap`         → `course-roadmap` (authority là `open`)
-  /// `hddhistory://paywall`                      → `paywall`      (dạng cũ, khoá ở host)
+  /// `hddhistory://explore`                      → `explore`      (dạng cũ, khoá ở host)
   /// `hddhistory://` · `https://meup.training/`  → `home`
   static String _extractKey(Uri uri) {
     final segments = uri.pathSegments.where((segment) => segment.trim().isNotEmpty).toList();

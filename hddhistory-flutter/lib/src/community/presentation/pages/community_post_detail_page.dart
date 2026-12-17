@@ -19,7 +19,7 @@ class CommunityPostDetailPage extends StatelessWidget {
         final post = state.post;
 
         return Scaffold(
-          backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundGray),
+          backgroundColor: AppCustomColor.backgroundGray,
           appBar: _PostAppBar(
             topic: post?.topic,
             onBack: () => Navigator.of(context).maybePop(
@@ -98,7 +98,7 @@ class _PostAppBar extends StatelessWidget implements PreferredSizeWidget {
     final slot = communityRoomSlot(room?.id ?? '');
 
     return AppBar(
-      backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundGray),
+      backgroundColor: AppCustomColor.backgroundGray,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       centerTitle: false,
@@ -117,7 +117,7 @@ class _PostAppBar extends StatelessWidget implements PreferredSizeWidget {
             // screen. 18 keeps the drawn height it had before while taking the
             // design's shape.
             size: 18,
-            color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+            color: AppCustomColor.textPrimary,
           ),
         ),
       ),
@@ -155,7 +155,7 @@ class _PostAppBar extends StatelessWidget implements PreferredSizeWidget {
                 room?.name ?? context.l10n.community.postTitle,
                 style: AppStyle.textBold14.copyWith(
                   fontSize: 15.sp,
-                  color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                  color: AppCustomColor.textPrimary,
                 ),
                 maxLines: 1,
               ),
@@ -244,7 +244,7 @@ class _PostHeaderBlock extends StatelessWidget {
                   post.body,
                   style: AppStyle.text14.copyWith(
                     fontSize: 13.5.sp,
-                    color: studyThemeCardMuted(context, AppCustomColor.streakTextMuted),
+                    color: AppCustomColor.streakTextMuted,
                     height: 1.55,
                   ),
                   // [AppText] clamps at 10 lines by DEFAULT and ellipsises what
@@ -329,7 +329,7 @@ class _PostActionRow extends StatelessWidget {
                     CommunityGlyph(
                       AppAsset.svg.app.icCommunityBubble,
                       size: 16,
-                      color: studyThemeCardMuted(context, AppCustomColor.streakTextMuted),
+                      color: AppCustomColor.streakTextMuted,
                     ),
                     SizedBox(width: 6.w),
                     AppText(
@@ -337,7 +337,7 @@ class _PostActionRow extends StatelessWidget {
                       style: AppStyle.text12.copyWith(
                         fontSize: 12.5.sp,
                         fontWeight: FontWeight.w500,
-                        color: studyThemeCardMuted(context, AppCustomColor.streakTextMuted),
+                        color: AppCustomColor.streakTextMuted,
                       ),
                     ),
                   ],
@@ -362,7 +362,7 @@ class _PostActionRow extends StatelessWidget {
                 const Spacer(),
                 _IconTap(
                   asset: AppAsset.svg.app.icCommunityMore,
-                  color: studyThemeCardMuted(context, AppCustomColor.streakTextMuted),
+                  color: AppCustomColor.streakTextMuted,
                   onTap: () => showCommunityItemMenu(
                     context,
                     isMine: post.isMine,
@@ -470,7 +470,7 @@ class _CommunityThreadListState extends State<_CommunityThreadList> {
         Container(
           padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 14.h),
           decoration: BoxDecoration(
-            color: studyThemeCardColor(context),
+            color: AppCustomColor.backgroundWhite,
             borderRadius: BorderRadius.circular(18.r),
             border: Border.all(color: AppCustomColor.borderDefault),
           ),
@@ -591,7 +591,7 @@ class _ClosedComposerNote extends StatelessWidget {
         decoration: BoxDecoration(
           // The same veil as the page: the design's composer strip is the page
           // ground with a lighter pill floating on it, not a white plank.
-          color: studyThemeCardColor(context, opacity: 0.94),
+          color: AppCustomColor.backgroundWhite,
           border: const Border(top: BorderSide(color: AppCustomColor.communityRule)),
         ),
         child: SafeArea(
@@ -602,7 +602,7 @@ class _ClosedComposerNote extends StatelessWidget {
               AppText(
                 message,
                 style: AppStyle.text12.copyWith(
-                  color: studyThemeCardMuted(context, AppCustomColor.streakTextMuted),
+                  color: AppCustomColor.streakTextMuted,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -640,10 +640,10 @@ class _CommunityAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = studyThemeOnBg(context, AppCustomColor.textPrimary);
+    final ink = AppCustomColor.textPrimary;
 
     return AppBar(
-      backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundGray),
+      backgroundColor: AppCustomColor.backgroundGray,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       centerTitle: true,

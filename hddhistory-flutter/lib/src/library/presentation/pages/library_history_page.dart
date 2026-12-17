@@ -85,7 +85,7 @@ class _LibraryHistoryPageState extends State<LibraryHistoryPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       // Transparent only when a custom study background is active.
-      backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundWhite),
+      backgroundColor: AppCustomColor.backgroundWhite,
       body: Column(
         children: [
           _LibraryHistoryHeader(
@@ -160,7 +160,7 @@ class _LibraryHistoryHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n.library;
-    final ink = studyThemeOnBg(context, AppCustomColor.textPrimary);
+    final ink = AppCustomColor.textPrimary;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(24.w, MediaQuery.paddingOf(context).top + 14.h, 24.w, 14.h),
@@ -290,7 +290,7 @@ class _LibraryHistoryEmpty extends StatelessWidget {
           message,
           textAlign: TextAlign.center,
           style: AppStyle.text14.copyWith(
-            color: studyThemeOnBg(context, AppCustomColor.textTertiary),
+            color: AppCustomColor.textTertiary,
           ),
         ),
       ],
@@ -314,7 +314,7 @@ class LibraryInlineError extends StatelessWidget {
         width: double.infinity,
         padding: EdgeInsets.all(20.w),
         decoration: BoxDecoration(
-          color: studyThemeCardColor(context),
+          color: AppCustomColor.backgroundWhite,
           border: Border.all(color: _kLibraryCardBorder, width: 1.5),
           borderRadius: BorderRadius.circular(20.r),
         ),
@@ -326,7 +326,7 @@ class LibraryInlineError extends StatelessWidget {
             AppText(
               (message?.trim().isNotEmpty ?? false) ? message!.trim() : context.l10n.library.loadFailed,
               textAlign: TextAlign.center,
-              style: AppStyle.text14.copyWith(color: studyThemeCardMuted(context, AppCustomColor.textSecondary)),
+              style: AppStyle.text14.copyWith(color: AppCustomColor.textSecondary),
             ),
             10.verticalSpace,
             OutlinedButton(
@@ -335,7 +335,7 @@ class LibraryInlineError extends StatelessWidget {
                 onRetry();
               },
               child: AppText(
-                context.l10n.monetization.retry,
+                context.l10n.common.retry,
                 style: AppStyle.text14.copyWith(color: AppCustomColor.brandPrimary),
               ),
             ),

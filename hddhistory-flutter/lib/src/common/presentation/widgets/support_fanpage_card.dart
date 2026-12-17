@@ -41,14 +41,14 @@ class SupportSection extends StatelessWidget {
         AppText(
           context.l10n.setting.settingProfileSupportSection,
           style: AppStyle.text14.copyWith(
-            color: studyThemeOnBg(context, AppCustomColor.textTertiary),
+            color: AppCustomColor.textTertiary,
           ),
         ),
         12.verticalSpace,
         Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            color: studyThemeCardColor(context),
+            color: AppCustomColor.backgroundWhite,
             borderRadius: BorderRadius.circular(20.r),
             boxShadow: [
               BoxShadow(
@@ -107,10 +107,7 @@ class SupportSection extends StatelessWidget {
                               fontFamily: AppFont.mulish,
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w500,
-                              color: studyThemeCardMuted(
-                                context,
-                                AppCustomColor.textSecondary,
-                              ),
+                              color: AppCustomColor.textSecondary,
                             ),
                           ),
                         ],

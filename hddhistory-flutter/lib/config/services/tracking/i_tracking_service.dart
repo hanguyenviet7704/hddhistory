@@ -64,8 +64,6 @@ abstract interface class ITrackingService {
 
   //* Home events
   Future<void> trackHomeScrView();
-  Future<void> trackHomePremiumClick();
-  Future<void> trackPaywallWinBackShown({required int delaySeconds});
   Future<void> trackHomeStreakPopupView({required int currentStreak});
   Future<void> trackHomeStreakPopupClose({required int currentStreak});
   Future<void> trackInAppSurveyEntryView({required String source});
@@ -84,58 +82,6 @@ abstract interface class ITrackingService {
     required bool feedbackEmpty,
     required String errorType,
   });
-  Future<void> trackDailyWarmUpEntryCheck({required String source, required String shownDate});
-  Future<void> trackDailyWarmUpSkip({required String source, required String skipReason});
-  Future<void> trackDailyWarmUpP1View({
-    required String source,
-    required String courseId,
-    required String suggestedCourseId,
-    required String lessonId,
-    required String keypointId,
-    required String shownDate,
-  });
-  Future<void> trackDailyWarmUpStartClick({
-    required String source,
-    required String courseId,
-    required String suggestedCourseId,
-    required String lessonId,
-    required String keypointId,
-    required String shownDate,
-  });
-  Future<void> trackDailyWarmUpMaybeLaterClick({
-    required String source,
-    required String courseId,
-    required String suggestedCourseId,
-    required String lessonId,
-    required String keypointId,
-    required String shownDate,
-  });
-  Future<void> trackDailyWarmUpQuestionView({
-    required String questionId,
-    required int questionIndex,
-    required String questionType,
-    required String questionForm,
-  });
-  Future<void> trackDailyWarmUpQuestionCheckClick({
-    required String questionId,
-    required int questionIndex,
-    required String questionType,
-    required String questionForm,
-  });
-  Future<void> trackDailyWarmUpQuestionResultView({
-    required String questionId,
-    required int questionIndex,
-    required String questionType,
-    required String questionForm,
-    required bool isCorrect,
-    required String resultType,
-  });
-  Future<void> trackDailyWarmUpQuestionContinueClick({required String questionId, required int questionIndex});
-  Future<void> trackDailyWarmUpExitClick({required int questionIndex, required int answeredCount});
-  Future<void> trackDailyWarmUpCompleteView({required int answeredCount, required int correctCount, required String suggestedCourseId});
-  Future<void> trackDailyWarmUpStartLessonClick({required String suggestedCourseId});
-  Future<void> trackDailyWarmUpExploreMoreClick({required String suggestedCourseId});
-  Future<void> trackDailyWarmUpRouteFailure({required String suggestedCourseId, required String failureStage});
 
   Future<void> trackRoadmapScrView(
     CourseTrackingData trackingData, {
@@ -154,44 +100,6 @@ abstract interface class ITrackingService {
   Future<void> trackHowItWorkScrView(
     CourseLessonTrackingData trackingData, {
     required String source,
-  });
-  Future<void> trackOutputPracticePopupView(
-    CourseLessonTrackingData trackingData, {
-    required String sectionId,
-  });
-  Future<void> trackOutputPracticePopupClose(
-    CourseLessonTrackingData trackingData, {
-    required String sectionId,
-  });
-  Future<void> trackOutputPracticeStartClick(
-    CourseLessonTrackingData trackingData, {
-    required String sectionId,
-  });
-  Future<void> trackOutputPracticeScrView(
-    CourseLessonTrackingData trackingData, {
-    required String sectionId,
-    required String conversationId,
-    required String language,
-    required String entryState,
-  });
-  Future<void> trackOutputPracticeOptionClick(
-    CourseLessonTrackingData trackingData, {
-    required String sectionId,
-    required String conversationId,
-    required String optionLabel,
-    required int optionValue,
-    required String inputSource,
-  });
-  Future<void> trackOutputPracticeSendClick(
-    CourseLessonTrackingData trackingData, {
-    required String sectionId,
-    required String conversationId,
-    required int messageLength,
-  });
-  Future<void> trackOutputPracticeExitClick(
-    CourseLessonTrackingData trackingData, {
-    required String sectionId,
-    required String conversationId,
   });
   Future<void> trackVideoLessonPopupView(
     CourseLessonTrackingData trackingData, {
@@ -477,8 +385,6 @@ abstract interface class ITrackingService {
     required String source,
   });
 
-  Future<void> trackSubscriptionFailed(String packageId);
-  Future<void> trackSubscriptionCompleted(String packageId);
 
   Future<void> trackProfileUpgradeClick({String? source});
 
@@ -507,24 +413,10 @@ abstract interface class ITrackingService {
   Future<void> trackProfileDeleteScrView();
   Future<void> trackProfileDeleteOptionClick(String value);
   Future<void> trackSettingTermClick();
-  Future<void> trackSettingRestorePurchClick();
   Future<void> trackSettingLogoutClick();
-  Future<void> trackSettingPremiumClick();
   Future<void> trackSettingNotifToggle(bool enabled);
   Future<void> trackSettingHapticToggle(bool enabled);
-  Future<void> trackPremiumScrView();
-  Future<void> trackPremiumRestoreClick();
-  Future<void> trackPremiumPurchase({required String productId, required String price});
-  Future<void> trackPremiumScrExit();
-  Future<void> trackPremiumAllpackPick(String productId);
-  Future<void> trackPaywallTermsClick();
-  Future<void> trackPaywallPrivacyClick();
-  Future<void> trackPaywallSuccessPopupView(String productId);
 
-  /// The `source` value the paywall on screen reports, for the paywall events
-  /// this interface does not own (the compact sheet's, in [PaywallTracking]).
-  String currentPaywallSource();
-  Future<void> trackPaywallSuccessPopupClick();
   Future<void> trackSettingBadgeClick(CourseTrackingData trackingData);
   Future<void> trackSettingBadgeSlide(CourseTrackingData trackingData);
   Future<void> trackSettingBadgeDetailView(CourseTrackingData trackingData);

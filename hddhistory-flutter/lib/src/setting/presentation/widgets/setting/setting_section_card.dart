@@ -20,14 +20,14 @@ class SettingSectionCard extends StatelessWidget {
               // Section labels ("Chung" / "Giới thiệu") sit directly on the page
               // background, so they follow the study theme; everything inside the
               // card below keeps its own dark ink.
-              color: studyThemeOnBg(context, AppCustomColor.textTertiary),
+              color: AppCustomColor.textTertiary,
             ),
           ),
           SizedBox(height: 12.h),
         ],
         Container(
           decoration: BoxDecoration(
-            color: studyThemeCardColor(context),
+            color: AppCustomColor.backgroundWhite,
             borderRadius: BorderRadius.circular(20.r),
             boxShadow: [
               BoxShadow(
@@ -162,7 +162,7 @@ class SettingOptionTile extends StatelessWidget {
                     style: AppStyle.textBold14.copyWith(
                       // Inside a glass card the pale tertiary slate loses
                       // contrast against the background bleeding through.
-                      color: trailingTextColor ?? studyThemeCardMuted(context, AppCustomColor.textTertiary),
+                      color: trailingTextColor ?? AppCustomColor.textTertiary,
                     ),
                   ),
                 ],

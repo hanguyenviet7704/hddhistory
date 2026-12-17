@@ -114,7 +114,7 @@ class CommunityFavouriteRoomRow extends StatelessWidget {
         margin: EdgeInsets.only(bottom: 9.h),
         padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
         decoration: BoxDecoration(
-          color: studyThemeCardColor(context),
+          color: AppCustomColor.backgroundWhite,
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(color: AppCustomColor.borderDefault),
         ),

@@ -14,7 +14,4 @@ abstract class LearningStreakApi {
   /// without a follow-up GET.
   @POST(AppEndpoint.coursesUserProgressStreakCheckIn)
   Future<BaseResponse<UserLearningStreakModel>> checkInStreak();
-
-  @GET(AppEndpoint.streakConfig)
-  Future<BaseResponse<StreakPopupConfigModel>> getStreakPopupConfig();
 }

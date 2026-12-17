@@ -245,7 +245,7 @@ class _CommentBody extends StatelessWidget {
                 style: AppStyle.text12.copyWith(
                   fontSize: 9.5.sp,
                   fontWeight: FontWeight.w600,
-                  color: studyThemeCardMuted(context, AppCustomColor.communityMuted),
+                  color: AppCustomColor.communityMuted,
                 ),
               ),
             ],
@@ -282,7 +282,7 @@ class _CommentBody extends StatelessWidget {
                 style: AppStyle.text12.copyWith(
                   fontSize: 11.5.sp,
                   fontWeight: FontWeight.w600,
-                  color: studyThemeCardMuted(context, AppCustomColor.communityMuted),
+                  color: AppCustomColor.communityMuted,
                 ),
               ),
               SizedBox(width: 14.w),
@@ -316,7 +316,7 @@ class _CommentBody extends StatelessWidget {
               child: CommunityGlyph(
                 AppAsset.svg.app.icCommunityMore,
                 size: 16,
-                color: studyThemeCardMuted(context, AppCustomColor.communityMuted),
+                color: AppCustomColor.communityMuted,
               ),
             ),
           ],
@@ -349,7 +349,7 @@ class _CommentMetaAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = isActive
         ? AppCustomColor.brandPrimary
-        : studyThemeCardMuted(context, AppCustomColor.streakTextMuted);
+        : AppCustomColor.streakTextMuted;
 
     return GestureDetector(
       onTap: onTap,

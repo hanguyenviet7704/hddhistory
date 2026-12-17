@@ -36,7 +36,7 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> with _HomeInAppSurveyMixin, _HomeDailyWarmUpMixin {
+class _HomePageState extends State<HomePage> with _HomeInAppSurveyMixin {
   /// How far the reader has dragged the page past its own top, in pixels.
   ///
   /// Home's hero panel starts at y=0 with nothing painted behind it, so a
@@ -116,13 +116,8 @@ class _HomePageState extends State<HomePage> with _HomeInAppSurveyMixin, _HomeDa
       // known values and refreshes behind them.
       context.read<AchievenmentProgressCubit>().loadAllAchievenmentResponses();
       await _prefetchLearningStreak();
-      final didOpenPaywall = await _tryOpenPaywallAutoOpen();
-      if (didOpenPaywall) return;
-      final didOpenWarmUp = await _tryOpenDailyWarmUp();
-      if (!didOpenWarmUp) {
-        await _loadInAppSurveyConfig();
-        if (mounted) _handleSurveyStateChanged(context.read<InAppSurveyCubit>().state);
-      }
+      await _loadInAppSurveyConfig();
+      if (mounted) _handleSurveyStateChanged(context.read<InAppSurveyCubit>().state);
     });
   }
 
@@ -170,16 +165,11 @@ class _HomePageState extends State<HomePage> with _HomeInAppSurveyMixin, _HomeDa
       child: BlocListener<InAppSurveyCubit, InAppSurveyState>(
         listenWhen: (previous, current) => previous.isEntryVisible != current.isEntryVisible,
         listener: (context, state) => _handleSurveyStateChanged(state),
-        // Raises the admin-configured promo popup once per app session, after
-        // Home has painted. Wraps the Scaffold rather than sitting inside it so
-        // the dialog is a sibling of the page content, not a descendant of the
-        // scroll view it interrupts.
-        child: HomePromoPopupHost(
-          child: Scaffold(
+        child: Scaffold(
             key: const Key('home-page'),
             // Transparent only when a custom study background is active (so it
             // shows through); otherwise the stock flat lavender is preserved.
-            backgroundColor: studyThemeScaffoldColor(context, const Color(0xFFF9F6EE)),
+            backgroundColor: const Color(0xFFF9F6EE),
             // NO SafeBody here, unlike every other tab: the design runs the purple
             // hero panel behind the status bar, so the top inset is paid inside
             // the panel instead (see HomeHero). The update banner, when it shows,
@@ -233,10 +223,7 @@ class _HomePageState extends State<HomePage> with _HomeInAppSurveyMixin, _HomeDa
                               unawaited(AppDI.injector.get<StudyJournalCubit>().ensureLoaded());
                               unawaited(context.read<SpacedReviewCubit>().refresh());
                               await _prefetchLearningStreak();
-                              final didOpenPaywall = await _tryOpenPaywallAutoOpen();
-                              if (didOpenPaywall) return;
-                              final didOpenWarmUp = await _tryOpenDailyWarmUp();
-                              if (!didOpenWarmUp) await _loadInAppSurveyConfig();
+                              await _loadInAppSurveyConfig();
                             },
                             child: SingleChildScrollView(
                               physics: const AlwaysScrollableScrollPhysics(),
@@ -259,11 +246,6 @@ class _HomePageState extends State<HomePage> with _HomeInAppSurveyMixin, _HomeDa
                                   // caption for the day rather than as a second
                                   // headline competing with the greeting.
                                   const HomeQuote(),
-
-                                  // ── Admin-configured promo banner ────────────────
-                                  // Collapses to zero height (spacing included) when
-                                  // disabled/empty — see HomeBannerCard.
-                                  const HomeBannerCard(),
 
                                   // ── Ôn tập hôm nay (spaced review) ───────────────
                                   // Collapses to zero height when nothing is due.
@@ -314,33 +296,8 @@ class _HomePageState extends State<HomePage> with _HomeInAppSurveyMixin, _HomeDa
               ),
             ),
           ),
-        ),
       ),
     );
-  }
-
-  Future<bool> _tryOpenPaywallAutoOpen() async {
-    if (!mounted) return false;
-    final userState = context.read<UserCubit>().state;
-    final user = userState.user;
-    final profileCubit = context.read<ProfileCubit>();
-    final didPrepare = await context.read<IapCubit>().prepareAutoOpenPaywall(
-      userId: user.id,
-      accessToken: userState.accessToken,
-      hasCompletedOnboarding: !userState.isUserPassOnboarding,
-      isPremium: profileCubit.state.user.isPremium,
-      refreshPremiumStatus: () async {
-        if (profileCubit.state.user.id.isEmpty && user.id.isNotEmpty) {
-          profileCubit.setUser(user);
-        }
-        await profileCubit.loadUserIapSubscriptions();
-        if (profileCubit.state.status == ProfileStatus.failure) return null;
-        return profileCubit.state.user.isPremium;
-      },
-    );
-    if (!mounted || !didPrepare) return false;
-    await const PaywallRoute().push(context);
-    return true;
   }
 }
 
@@ -444,7 +401,7 @@ class _RecommendedHeader extends StatelessWidget {
             // Same 15.5/700/-0.1 as every other heading on the page — see
             // [HomeSectionTitle], which this row can't use because it carries
             // a "see all" action beside the title.
-            style: _poppins(15.5, FontWeight.w700, letterSpacing: -0.1, color: studyThemeOnBg(context, AppCustomColor.textPrimary)),
+            style: _poppins(15.5, FontWeight.w700, letterSpacing: -0.1, color: AppCustomColor.textPrimary),
           ),
           Semantics(
             button: true,
@@ -466,7 +423,7 @@ class _RecommendedHeader extends StatelessWidget {
                   // unreadable. `studyThemeAccentOnBg` rather than
                   // `studyThemeOnBg` — this has to stay recognisably a link,
                   // not turn into the same white as the title next to it.
-                  color: studyThemeAccentOnBg(context, AppCustomColor.brandPrimary),
+                  color: AppCustomColor.brandPrimary,
                 ),
               ),
             ),
@@ -899,7 +856,7 @@ class _RecommendedCard extends StatelessWidget {
                   style: AppStyle.text12.copyWith(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w600,
-                    color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                    color: AppCustomColor.textPrimary,
                     height: 1.35,
                   ),
                 ),
@@ -910,7 +867,7 @@ class _RecommendedCard extends StatelessWidget {
                   width: 132.r,
                   child: CourseAuthorLine(
                     author: course.author!.trim(),
-                    color: studyThemeOnBg(context, kCourseMetaAuthorColor),
+                    color: kCourseMetaAuthorColor,
                   ),
                 ),
               ],

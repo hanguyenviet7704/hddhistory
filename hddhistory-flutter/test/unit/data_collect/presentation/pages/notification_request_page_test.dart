@@ -113,7 +113,6 @@ void main() {
     await tester.pump();
 
     expect(userCubit.state.hasCompletedCourseEntryNotificationGate, isFalse);
-    expect(userCubit.state.hasPendingFirstTimePaywallAfterAuth, isFalse);
     expect(find.byType(OnboardV2ProgressHeader), findsNothing);
     expect(find.text('Keep your'), findsOneWidget);
     expect(find.text('momentum'), findsOneWidget);

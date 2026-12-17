@@ -11,7 +11,6 @@ cancel: Huỷ
 readingProgress: Hoàn thành ${percent}%
 minutesRead: ${minutes} phút
 quotaRemaining: Còn ${remaining}/${limit} lượt
-quotaResets: Có lại vào ${date}
 
 # Import sheet — step 1, source
 sourceStepTitle: Bạn muốn học từ đâu?
@@ -96,10 +95,6 @@ ticketNoteBalance(param=count):
   zero: Hết lượt tuần này. Có lại ${limit} lượt vào ${date}.
   one: Còn 1 lượt tuần này.
   other: Còn ${count} lượt tuần này.
-ticketNoteFree(param=count):
-  zero: Hết lượt tuần này. Premium cho bạn ${premiumLimit} lượt mỗi tuần.
-  one: Còn 1 lượt tuần này. Premium cho bạn ${premiumLimit} lượt mỗi tuần.
-  other: Còn ${count} lượt tuần này. Premium cho bạn ${premiumLimit} lượt mỗi tuần.
 ticketInfoTitle(param=count):
   zero: Còn 0 lượt
   one: Còn 1 lượt
@@ -109,10 +104,6 @@ ticketInfoReset(param=days):
   one: ${count} lượt sẽ có lại sau 1 ngày.
   other: ${count} lượt sẽ có lại sau ${days} ngày.
 ticketInfoCta: Đã hiểu
-noTicketTitle: Bạn đã hết lượt
-noTicketBody: Premium cho bạn ${premiumLimit} lượt mỗi tuần để tiếp tục tự tạo bài học.
-noTicketCta: Nâng cấp Premium
-noTicketDismiss: Để sau
 
 # Explore focus guide — shown once, over the import button
 guideBody: Biến một video YouTube hoặc file PDF thành bài học của riêng bạn.

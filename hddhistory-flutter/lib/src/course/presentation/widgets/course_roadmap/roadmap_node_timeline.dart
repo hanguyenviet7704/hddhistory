@@ -1,43 +1,9 @@
 part of '../../../course.dart';
 
-enum LessonLockAction {
-  proceed,
-  ignoreTap,
-  showPaywall,
-}
-
 class RoadmapNodeActionHelper {
   const RoadmapNodeActionHelper._();
 
   static bool _canTapLesson(LessonEntity lesson) => lesson.roadmapProgress != ProcessEnum.notStarted || kDebugMode;
-
-  @visibleForTesting
-  static LessonLockAction resolveLessonLockAction({
-    required bool isLocked,
-    required ProcessEnum progress,
-  }) {
-    if (!isLocked) return LessonLockAction.proceed;
-    if (progress == ProcessEnum.notStarted) return LessonLockAction.ignoreTap;
-    // Locked + started OR completed → gate behind the paywall (premium users
-    // pass through in _handlePaywall). Previously a locked lesson whose progress
-    // was `done` fell through to `proceed`, so a paywall-locked lesson could
-    // still be opened once completed — the "locked but still openable" bug.
-    return LessonLockAction.showPaywall;
-  }
-
-  static bool _handlePaywall(BuildContext context, LessonEntity lesson, bool isLocked) {
-    if (!isLocked) return true;
-    final isUserPremium = context.read<ProfileCubit>().state.user.iapSubscriptions.isNotEmpty;
-    if (isUserPremium) return true;
-
-    final trackingData = CourseTrackingData.fromCourseId(context, lesson.courseId);
-    AppDI.injector.get<IapCubit>().setPaywallEntryPoint(
-      PaywallEntryPoint.courseRoadmap,
-      trackingData: trackingData,
-    );
-    PaywallRoute().push(context);
-    return false;
-  }
 
   static void _startRoleplay(BuildContext context, LessonEntity lesson) {
     AppDI.injector.get<RoleplayCubit>()
@@ -46,44 +12,6 @@ class RoadmapNodeActionHelper {
       ..loadLearningItem(lesson.learningItemId, estimateCompleTime: lesson.estimateCompleTime);
     context.read<RoleplayPointCubit>().reset();
     RoleplayIntroRoute().go(context);
-  }
-
-  static void _startOutputPractice(BuildContext context, LessonEntity lesson) {
-    final roadmap = context.read<CourseRoadmapCubit>().state.roadmap;
-    final sectionId = resolveOutputPracticeSectionId(roadmap, lesson);
-    if (sectionId.isEmpty) return;
-    final trackingData = CourseLessonTrackingData.fromLesson(context, lesson);
-    final isPremium = context.read<ProfileCubit>().state.user.isPremium;
-
-    OutputPracticeIntroSheet.show(
-      context,
-      lesson: lesson,
-      sectionId: sectionId,
-      isPremium: isPremium,
-      trackingData: trackingData,
-      onStart: () {
-        AppDI.injector.get<OutputPracticeCubit>()
-          ..reset()
-          ..preloadEntry(
-            lesson: lesson,
-            sectionId: sectionId,
-          );
-
-        OutputPracticeRoute(sectionId: sectionId).push(context);
-      },
-    );
-  }
-
-  @visibleForTesting
-  static String resolveOutputPracticeSectionId(RoadmapEntity roadmap, LessonEntity lesson) {
-    for (final level in roadmap.levels) {
-      for (final node in level.nodes) {
-        if (node.output.id == lesson.id || node.outputId == lesson.id) {
-          return node.id;
-        }
-      }
-    }
-    return '';
   }
 
   @visibleForTesting
@@ -170,31 +98,16 @@ class RoadmapNodeActionHelper {
   static void _startLessonAction(
     BuildContext context,
     LessonEntity lesson,
-    CourseRoadmapState state, {
-    bool? isLocked,
-  }) {
+    CourseRoadmapState state,
+  ) {
     if (lesson.id.isEmpty) return;
     context.read<CourseRoadmapCubit>().setCurrentLesson(lesson);
 
-    // Same source the paywall itself reads (API -> cache -> Remote Config ->
-    // bundled defaults) so lesson-lock and the paywall never disagree about
-    // `enableLessonLock`/`lessonLock`. See IapCubit.resolvedPaywallConfig.
-    final paywallConfig = AppDI.injector.get<IapCubit>().resolvedPaywallConfig;
-    final isPremium = context.read<ProfileCubit>().state.user.isPremium;
-    final lessonIsLocked = isLocked ?? state.roadmap.isLessonLocked(lesson, paywallConfig, isPremium: isPremium);
-    final lockAction = resolveLessonLockAction(
-      isLocked: lessonIsLocked,
-      progress: lesson.roadmapProgress,
-    );
-    if (lockAction == LessonLockAction.ignoreTap) return;
     if (!_canTapLesson(lesson)) return;
-    if (lockAction == LessonLockAction.showPaywall && !_handlePaywall(context, lesson, lessonIsLocked)) return;
 
     final trackingData = CourseLessonTrackingData.fromLesson(context, lesson);
     if (trackingData != null) {
-      final itemState = lessonIsLocked
-          ? 'locked'
-          : lesson.roadmapProgress == ProcessEnum.done
+      final itemState = lesson.roadmapProgress == ProcessEnum.done
           ? 'done'
           : 'current';
       AppService.instance.appTrackingService.trackRoadmapItemClick(
@@ -217,7 +130,6 @@ class RoadmapNodeActionHelper {
         );
         return;
       case LessonType.output:
-        _startOutputPractice(context, lesson);
         return;
       case LessonType.video:
         _startVideoLesson(context, lesson);
@@ -227,9 +139,9 @@ class RoadmapNodeActionHelper {
     }
   }
 
-  static void startLessonAction(BuildContext context, LessonEntity lesson, {bool? isLocked}) {
+  static void startLessonAction(BuildContext context, LessonEntity lesson) {
     final state = context.read<CourseRoadmapCubit>().state;
-    _startLessonAction(context, lesson, state, isLocked: isLocked);
+    _startLessonAction(context, lesson, state);
   }
 
   static void startLastInProgressAction(BuildContext context) {
@@ -243,13 +155,11 @@ class RoadmapNodeActionHelper {
 class RoadmapNodeTimeline extends StatelessWidget {
   final List<LessonEntity> items;
   final bool enableSequentialUnlock;
-  final Set<String> lockedLessonKeys;
 
   const RoadmapNodeTimeline({
     super.key,
     required this.items,
     this.enableSequentialUnlock = true,
-    this.lockedLessonKeys = const {},
   });
 
   @override
@@ -258,12 +168,10 @@ class RoadmapNodeTimeline extends StatelessWidget {
     return Column(
       children: List.generate(displayItems.length, (index) {
         final lesson = displayItems[index];
-        final isLocked = lockedLessonKeys.contains(lesson.roadmapKey);
         return RoadmapTimelineItem(
           lesson: lesson,
           isFirst: index == 0,
           isLast: index == displayItems.length - 1,
-          isLocked: isLocked,
         );
       }),
     );
@@ -274,14 +182,12 @@ class RoadmapTimelineItem extends StatelessWidget {
   final LessonEntity lesson;
   final bool isFirst;
   final bool isLast;
-  final bool isLocked;
 
   const RoadmapTimelineItem({
     super.key,
     required this.lesson,
     required this.isFirst,
     required this.isLast,
-    required this.isLocked,
   });
 
   @override
@@ -314,7 +220,6 @@ class RoadmapTimelineItem extends StatelessWidget {
         padding: EdgeInsets.only(left: 16.w, top: 10.h, bottom: 10.h),
         child: RoadmapNodeContent(
           lesson: lesson,
-          isLocked: isLocked,
         ),
       ),
     );

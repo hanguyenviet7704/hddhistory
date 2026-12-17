@@ -35,14 +35,6 @@ AuthSuccessRouteDestination resolveAuthSuccessRouteDestination({
 }
 
 @visibleForTesting
-bool shouldConsumeFirstTimePaywallIntentAfterAuth({
-  required bool showPaywallAfterAuth,
-  bool hasPendingFirstTimePaywallAfterAuth = false,
-}) {
-  return showPaywallAfterAuth || hasPendingFirstTimePaywallAfterAuth;
-}
-
-@visibleForTesting
 RegisterGuestContinueAction resolveRegisterGuestContinueAction({
   required bool hasBootstrappedGuestSession,
 }) {
@@ -117,7 +109,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with BlocUseCaseHandlerMixin<A
   /// so a later bootstrap can retry.
   Future<void>? _courseEntryHomeInitFuture;
   final LocaleCubit _localeCubit;
-  final IapCubit _iapCubit;
 
   static Completer<bool>? _refreshCompleter;
   Completer<bool>? _anonymousAuthCompleter;
@@ -150,7 +141,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with BlocUseCaseHandlerMixin<A
     this._pageCubit,
     this._courseRoadmapCubit,
     this._localeCubit,
-    this._iapCubit,
   ) : super(AuthState.initial()) {
     on<_LoginAnonymous>(_onLoginAnonymous);
     on<_LoginAnonymousGuest>(_onLoginAnonymousGuest);
@@ -253,7 +243,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with BlocUseCaseHandlerMixin<A
 
   Future<void> _navigateAfterAuth({
     bool forceChooseCourseAfterLogin = false,
-    bool showPaywallAfterAuth = false,
     bool resetToFirstCourseCategory = false,
     bool isSameSessionContinue = false,
   }) async {
@@ -268,14 +257,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with BlocUseCaseHandlerMixin<A
     // just be thrown-away network work.
     if (!isSameSessionContinue) {
       _resetAppCubits();
-    }
-
-    final hasPendingFirstTimePaywallAfterAuth = _userCubit.state.hasPendingFirstTimePaywallAfterAuth;
-    if (shouldConsumeFirstTimePaywallIntentAfterAuth(
-      showPaywallAfterAuth: showPaywallAfterAuth,
-      hasPendingFirstTimePaywallAfterAuth: hasPendingFirstTimePaywallAfterAuth,
-    )) {
-      _userCubit.consumeFirstTimePaywallAfterAuthIntent();
     }
 
     final bool hasCourseData;
@@ -333,9 +314,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with BlocUseCaseHandlerMixin<A
   void _resetAppCubits() {
     _courseRoadmapCubit.reset();
     _progressCubit.reset();
-    // IapCubit cố ý KHÔNG reset ở đây: state của nó chỉ là cấu hình sản phẩm /
-    // paywall ở mức ứng dụng — quyền premium nằm trên người dùng qua
-    // ProfileCubit, thứ đã được reset ở cùng những lần chuyển này.
     // Community is the same shape of problem: a lazySingleton holding the
     // previous session's feed, the reader's posting rights and the unread
     // badge. It bites hardest on guest → login, because that is the transition
@@ -453,7 +431,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with BlocUseCaseHandlerMixin<A
   // awaitable method.
   Future<void> continueWithCurrentGuestSession({
     bool forceChooseCourseAfterLogin = false,
-    bool showPaywallAfterAuth = false,
   }) async {
     // Captured before any fresh login below: true here means no login POST
     // is about to happen in this call — an earlier bootstrap (e.g.
@@ -475,7 +452,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with BlocUseCaseHandlerMixin<A
 
     await _navigateAfterAuth(
       forceChooseCourseAfterLogin: forceChooseCourseAfterLogin,
-      showPaywallAfterAuth: showPaywallAfterAuth,
       resetToFirstCourseCategory: true,
       isSameSessionContinue: isSameSessionContinue,
     );
@@ -485,14 +461,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with BlocUseCaseHandlerMixin<A
     Map<String, dynamic> data, {
     bool navigateAfterSuccess = false,
     bool forceChooseCourseAfterLogin = false,
-    bool showPaywallAfterAuth = false,
   }) {
     unawaited(
       _authenticateAnonymousSession(
         data,
         navigateAfterSuccess: navigateAfterSuccess,
         forceChooseCourseAfterLogin: forceChooseCourseAfterLogin,
-        showPaywallAfterAuth: showPaywallAfterAuth,
       ),
     );
   }
@@ -501,7 +475,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with BlocUseCaseHandlerMixin<A
     Map<String, dynamic> data, {
     bool navigateAfterSuccess = false,
     bool forceChooseCourseAfterLogin = false,
-    bool showPaywallAfterAuth = false,
   }) async {
     final inFlight = _anonymousAuthCompleter;
     if (inFlight != null) {
@@ -509,7 +482,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with BlocUseCaseHandlerMixin<A
       if (success && navigateAfterSuccess) {
         await _navigateAfterAuth(
           forceChooseCourseAfterLogin: forceChooseCourseAfterLogin,
-          showPaywallAfterAuth: showPaywallAfterAuth,
         );
       }
       return success;
@@ -544,7 +516,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with BlocUseCaseHandlerMixin<A
                   unawaited(
                     _navigateAfterAuth(
                       forceChooseCourseAfterLogin: forceChooseCourseAfterLogin,
-                      showPaywallAfterAuth: showPaywallAfterAuth,
                     ),
                   );
                 }
@@ -589,7 +560,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with BlocUseCaseHandlerMixin<A
   Future<void> _onLoginAnonymousGuest(_LoginAnonymousGuest event, Emitter<AuthState> emit) async {
     await continueWithCurrentGuestSession(
       forceChooseCourseAfterLogin: event.forceChooseCourseAfterLogin,
-      showPaywallAfterAuth: event.showPaywallAfterAuth,
     );
   }
 
@@ -609,7 +579,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with BlocUseCaseHandlerMixin<A
         _onAuthSuccess(data);
         _navigateAfterAuth(
           forceChooseCourseAfterLogin: event.forceChooseCourseAfterLogin,
-          showPaywallAfterAuth: event.showPaywallAfterAuth,
         );
       },
       onFailure: (error) {
@@ -630,7 +599,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with BlocUseCaseHandlerMixin<A
         _onAuthSuccess(data);
         _navigateAfterAuth(
           forceChooseCourseAfterLogin: event.forceChooseCourseAfterLogin,
-          showPaywallAfterAuth: event.showPaywallAfterAuth,
         );
       },
       onFailure: (error) {

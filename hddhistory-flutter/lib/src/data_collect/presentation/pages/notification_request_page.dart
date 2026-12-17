@@ -18,14 +18,9 @@ class NotificationRequestPage extends StatefulWidget {
   const NotificationRequestPage({
     super.key,
     this.courseEntryMode = false,
-    this.showPaywallAfterAuth = false,
-  }) : assert(
-         !(courseEntryMode && showPaywallAfterAuth),
-         'NotificationRequestPage cannot enter course mode and show paywall after auth at the same time.',
-       );
+  });
 
   final bool courseEntryMode;
-  final bool showPaywallAfterAuth;
 
   @override
   State<NotificationRequestPage> createState() => _NotificationRequestPageState();
@@ -135,7 +130,6 @@ class _NotificationRequestPageState extends State<NotificationRequestPage> {
 
   void _goToRegister() {
     RegisterRoute(
-      showPaywallAfterAuth: widget.showPaywallAfterAuth,
     ).go(context);
   }
 

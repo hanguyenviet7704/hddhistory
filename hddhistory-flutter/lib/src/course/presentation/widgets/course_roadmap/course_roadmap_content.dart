@@ -227,12 +227,6 @@ class _CourseRoadmapContentState extends State<CourseRoadmapContent> {
                   ),
                 );
               }
-              // Same source the paywall itself reads (API -> cache -> Remote
-              // Config -> bundled defaults) so lesson-lock and the paywall
-              // never disagree. See IapCubit.resolvedPaywallConfig.
-              final paywallConfig = AppDI.injector.get<IapCubit>().resolvedPaywallConfig;
-              final isPremium = context.read<ProfileCubit>().state.user.isPremium;
-              final lockedLessonKeys = roadmap.lockedLessonKeys(paywallConfig, isPremium: isPremium);
               return BlocBuilder<ProgressCubit, ProgressState>(
                 // The roadmap list only reads userCourseProgress + the
                 // additional-content submit flag. Without buildWhen the whole
@@ -271,7 +265,6 @@ class _CourseRoadmapContentState extends State<CourseRoadmapContent> {
                           currentLesson: roadmap.lastInProgressLesson,
                           currentLessonKey: _currentLessonKey,
                           enableSequentialUnlock: roadmap.levelSequentialUnlockFlags.elementAt(index),
-                          lockedLessonKeys: lockedLessonKeys,
                           additionalContentRequestStatus: roadmap.additionalContentRequestStateFor(
                             level: level.level,
                             userProgress: progressState.userCourseProgress,

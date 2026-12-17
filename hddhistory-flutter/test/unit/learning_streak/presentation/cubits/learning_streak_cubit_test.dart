@@ -26,10 +26,6 @@ class _FakeLearningStreakRepository implements ILearningStreakRepository {
     return handler(userId).map((fetch) => fetch.streak);
   }
 
-  @override
-  TaskEither<AppException, StreakPopupConfigEntity> getStreakPopupConfig() {
-    return TaskEither.right(const StreakPopupConfigEntity());
-  }
 }
 
 void main() {

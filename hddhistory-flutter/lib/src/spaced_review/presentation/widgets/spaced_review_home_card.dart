@@ -30,7 +30,7 @@ class SpacedReviewHomeCard extends StatelessWidget {
                 context.read<SpacedReviewCubit>().start();
                 SpacedReviewQuestionRoute().push(context);
               },
-              child: ThemedGlassCard(
+              child: SolidCard(
                 padding: EdgeInsets.all(16.w),
                 radius: 20,
                 shadow: [BoxShadow(color: const Color(0x0D252525), offset: Offset(0, 6.h), blurRadius: 18.r)],

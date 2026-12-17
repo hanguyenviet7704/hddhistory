@@ -196,7 +196,7 @@ class ExamCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(16.r);
     final card = Material(
-      color: studyThemeCardColor(context),
+      color: AppCustomColor.backgroundWhite,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
         side: const BorderSide(color: AppCustomColor.borderSecondary),

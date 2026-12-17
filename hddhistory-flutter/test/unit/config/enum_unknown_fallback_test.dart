@@ -46,30 +46,12 @@ void main() {
       );
     });
 
-    test('falls back for monetization and profile enums', () {
-      final product = IapProductModel.fromJson({
-        'platform': 'future_store',
-        'type': 'future_type',
-      });
-      final subscription = IapSubscriptionModel.fromJson({
-        'platform': 'future_store',
-        'status': 'future_status',
-      });
-      final verify = IapVerifyModel.fromJson({
-        'platform': 'future_store',
-        'status': 'future_status',
-      });
+    test('falls back for profile enums', () {
       final user = UserModel.fromJson({
         'status': 'FUTURE_STATUS',
         'role': 'FUTURE_ROLE',
       });
 
-      expect(product.platform, PaymentPlatform.unknown);
-      expect(product.type, ProductType.subscriptionAutoRenew);
-      expect(subscription.platform, PaymentPlatform.unknown);
-      expect(subscription.status, SubscriptionStatus.unknown);
-      expect(verify.platform, PaymentPlatform.unknown);
-      expect(verify.status, IapPurchaseStatus.unknown);
       expect(user.status, UserAccountStatus.unknown);
       expect(user.role, UserRole.unknown);
     });

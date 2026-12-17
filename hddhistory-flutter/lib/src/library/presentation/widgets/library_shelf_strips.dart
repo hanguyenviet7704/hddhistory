@@ -116,7 +116,7 @@ class LibraryMyCreationsStrip extends StatelessWidget {
                   },
                   child: Container(
                     decoration: BoxDecoration(
-                      color: studyThemeCardColor(context),
+                      color: AppCustomColor.backgroundWhite,
                       borderRadius: BorderRadius.circular(18.r),
                       border: Border.all(color: _kStripCardBorder, width: 1.5),
                     ),
@@ -298,7 +298,7 @@ class _SavedCardTile extends StatelessWidget {
     return Container(
       padding: EdgeInsets.fromLTRB(12.w, 13.h, 12.w, 34.h),
       decoration: BoxDecoration(
-        color: studyThemeCardColor(context),
+        color: AppCustomColor.backgroundWhite,
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: _kStripCardBorder),
       ),
@@ -409,7 +409,7 @@ class LibraryNotebookStrip extends StatelessWidget {
                   },
                   child: Container(
                     decoration: BoxDecoration(
-                      color: studyThemeCardColor(context),
+                      color: AppCustomColor.backgroundWhite,
                       borderRadius: BorderRadius.circular(16.r),
                       border: Border.all(color: _kStripCardBorder, width: 1.5),
                     ),
@@ -552,7 +552,7 @@ class LibraryCoverCard extends StatelessWidget {
                   fontSize: 12.5.sp,
                   fontWeight: FontWeight.w600,
                   height: 1.35,
-                  color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                  color: AppCustomColor.textPrimary,
                 ),
               ),
             ),
@@ -560,7 +560,7 @@ class LibraryCoverCard extends StatelessWidget {
             if (author.isNotEmpty)
               CourseAuthorLine(
                 author: author,
-                color: studyThemeOnBg(context, kCourseMetaAuthorColor),
+                color: kCourseMetaAuthorColor,
               ),
           ],
         ),

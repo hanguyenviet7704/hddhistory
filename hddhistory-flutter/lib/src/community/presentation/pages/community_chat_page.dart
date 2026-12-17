@@ -162,7 +162,7 @@ class _CommunityChatPageState extends State<CommunityChatPage> {
           backgroundColor: Colors.transparent,
           body: Container(
             decoration: BoxDecoration(
-              color: studyThemeScaffoldColor(context, AppCustomColor.backgroundGray),
+              color: AppCustomColor.backgroundGray,
               borderRadius: BorderRadius.vertical(top: Radius.circular(26.r)),
             ),
             clipBehavior: Clip.antiAlias,
@@ -248,7 +248,7 @@ class _ChatHeader extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 12.h),
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: studyThemeOnBg(context, AppCustomColor.communityRule)),
+          bottom: BorderSide(color: AppCustomColor.communityRule),
         ),
       ),
       child: SafeArea(
@@ -272,7 +272,7 @@ class _ChatHeader extends StatelessWidget {
                   child: CommunityGlyph(
                     AppAsset.svg.app.icCommunityClose,
                     size: 21,
-                    color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                    color: AppCustomColor.textPrimary,
                   ),
                 ),
                 SizedBox(width: 11.w),
@@ -286,7 +286,7 @@ class _ChatHeader extends StatelessWidget {
                         room?.name ?? l10n.chatTitle,
                         style: AppStyle.textBold14.copyWith(
                           fontSize: 14.5.sp,
-                          color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                          color: AppCustomColor.textPrimary,
                           height: 1.25,
                         ),
                         maxLines: 1,
@@ -308,7 +308,7 @@ class _ChatHeader extends StatelessWidget {
                             style: AppStyle.text12.copyWith(
                               fontSize: 11.5.sp,
                               fontWeight: FontWeight.w600,
-                              color: studyThemeOnBg(context, AppCustomColor.streakTextMuted),
+                              color: AppCustomColor.streakTextMuted,
                             ),
                           ),
                         ],
@@ -531,7 +531,7 @@ class _ChatDayChip extends StatelessWidget {
           context.l10n.community.chatToday,
           style: AppStyle.textBold10.copyWith(
             fontSize: 10.5.sp,
-            color: studyThemeOnBg(context, AppCustomColor.streakTextMuted),
+            color: AppCustomColor.streakTextMuted,
           ),
         ),
       ),
@@ -600,7 +600,7 @@ class _OtherChatBubble extends StatelessWidget {
                   constraints: BoxConstraints(maxWidth: 268.w),
                   padding: EdgeInsets.fromLTRB(14.w, 9.h, 14.w, 11.h),
                   decoration: BoxDecoration(
-                    color: studyThemeCardColor(context, opacity: 0.86),
+                    color: AppCustomColor.backgroundWhite,
                     borderRadius: BorderRadius.only(
                       topLeft: Radius.circular(18.r),
                       topRight: Radius.circular(18.r),
@@ -634,7 +634,7 @@ class _OtherChatBubble extends StatelessWidget {
                             style: AppStyle.text12.copyWith(
                               fontSize: 10.5.sp,
                               fontWeight: FontWeight.w600,
-                              color: studyThemeCardMuted(context, AppCustomColor.communityMuted),
+                              color: AppCustomColor.communityMuted,
                             ),
                           ),
                           // Last in the meta row, after the time — where the
@@ -823,7 +823,7 @@ class _MyChatBubble extends StatelessWidget {
               style: AppStyle.text12.copyWith(
                 fontSize: 10.5.sp,
                 fontWeight: FontWeight.w600,
-                color: studyThemeOnBg(context, AppCustomColor.communityMuted),
+                color: AppCustomColor.communityMuted,
               ),
             ),
           ],
@@ -869,7 +869,7 @@ class _ChatComposer extends StatelessWidget {
       decoration: BoxDecoration(
         // Near-opaque, like the thread composer: it holds an input under the
         // keyboard, and legibility wins on this one strip.
-        color: studyThemeCardColor(context, opacity: 0.94),
+        color: AppCustomColor.backgroundWhite,
         border: Border(top: BorderSide(color: AppCustomColor.communityRule)),
       ),
       child: SafeArea(

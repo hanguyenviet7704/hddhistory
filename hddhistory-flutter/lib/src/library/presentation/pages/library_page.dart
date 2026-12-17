@@ -133,7 +133,7 @@ class _LibraryPageState extends State<LibraryPage> {
       },
       child: Scaffold(
         // Transparent only when a custom study background is active.
-        backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundWhite),
+        backgroundColor: AppCustomColor.backgroundWhite,
         body: RefreshIndicator(
           onRefresh: _onRefresh,
           child: CustomScrollView(
@@ -194,7 +194,7 @@ class _LibraryHeader extends StatelessWidget {
           fontSize: 26.sp,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.3,
-          color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+          color: AppCustomColor.textPrimary,
         ),
       ),
     );
@@ -236,7 +236,7 @@ class _LibrarySectionHeader extends StatelessWidget {
                 fontSize: 15.5.sp,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.1,
-                color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                color: AppCustomColor.textPrimary,
               ),
             ),
           ),
@@ -263,7 +263,7 @@ class _LibrarySectionHeader extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     // Brand link sits directly on the (possibly dark) study
                     // background — lift it there so it stays legible.
-                    color: studyThemeAccentOnBg(context, AppCustomColor.brandPrimary),
+                    color: AppCustomColor.brandPrimary,
                   ),
                 ),
               ),
@@ -371,7 +371,7 @@ class _LibraryInProgressEmpty extends StatelessWidget {
         width: double.infinity,
         padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 22.h),
         decoration: BoxDecoration(
-          color: studyThemeCardColor(context),
+          color: AppCustomColor.backgroundWhite,
           border: Border.all(color: _kLibraryCardBorder, width: 1.5),
           borderRadius: BorderRadius.circular(20.r),
         ),
@@ -394,7 +394,7 @@ class _LibraryInProgressEmpty extends StatelessWidget {
               l10n.emptyInProgressBody,
               style: AppStyle.text13.copyWith(
                 fontWeight: FontWeight.w500,
-                color: studyThemeCardMuted(context, _kLibraryMutedText),
+                color: _kLibraryMutedText,
               ),
             ),
             12.verticalSpace,

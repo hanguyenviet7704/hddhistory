@@ -41,7 +41,7 @@ class _ExamListPageState extends State<ExamListPage> {
       listener: (context, _) => unawaited(context.read<ExamListCubit>().refreshHistory()),
       child: Scaffold(
         key: const Key('exam-list-page'),
-        backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundWhite),
+        backgroundColor: AppCustomColor.backgroundWhite,
         body: Column(
           children: [
             ExamTopBar(title: l10n.title, onBack: () => context.back(), showBack: false),

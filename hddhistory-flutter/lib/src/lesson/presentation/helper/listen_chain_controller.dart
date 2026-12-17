@@ -12,12 +12,6 @@ enum ChainStopReason {
   /// so reading past one narrates content the app itself has locked.
   nonReadableStop,
 
-  /// The next keypoint is behind the in-lesson paywall.
-  paywall,
-
-  /// The next keypoint's roadmap tile is behind lesson lock.
-  lessonLocked,
-
   /// The next keypoint has no usable merged dub. Stops rather than skips: a
   /// keypoint the voice jumped over is one the reader believes they heard, and
   /// it would never be marked complete.
@@ -85,8 +79,6 @@ ChainStep resolveChainStep({
   required List<LessonEntity> roadmapStops,
   required LessonEntity openLesson,
   required String currentKeypointId,
-  required bool Function(KeypointEntity keypoint) isPaywallGated,
-  required bool Function(LessonEntity roadmapStop) isLessonLocked,
 }) {
   if (currentKeypointId.isEmpty) return const ChainStepEnd(ChainStopReason.unknownPosition);
 
@@ -95,7 +87,6 @@ ChainStep resolveChainStep({
     return _stepWithinLesson(
       lesson: openLesson,
       currentKeypointId: currentKeypointId,
-      isPaywallGated: isPaywallGated,
     );
   }
   if (index + 1 >= roadmapStops.length) return const ChainStepEnd(ChainStopReason.endOfRoadmap);
@@ -104,10 +95,6 @@ ChainStep resolveChainStep({
   final nextKeypointId = next.roadmapKey;
   if (next.id.isEmpty || nextKeypointId.isEmpty) return const ChainStepEnd(ChainStopReason.unknownPosition);
   if (next.type != LessonType.lesson) return const ChainStepEnd(ChainStopReason.nonReadableStop);
-  if (isLessonLocked(next)) return const ChainStepEnd(ChainStopReason.lessonLocked);
-  // The roadmap's own stub keypoint is enough for the paywall check, which
-  // places a keypoint by id. Its dub, however, is only in the lesson detail.
-  if (isPaywallGated(next.firstKeypoint)) return const ChainStepEnd(ChainStopReason.paywall);
 
   if (next.id != openLesson.id) {
     return ChainStepNextLesson(lessonId: next.id, keypointId: nextKeypointId);
@@ -126,7 +113,6 @@ ChainStep resolveChainStep({
 ChainStep _stepWithinLesson({
   required LessonEntity lesson,
   required String currentKeypointId,
-  required bool Function(KeypointEntity keypoint) isPaywallGated,
 }) {
   final keypoints = lesson.keypoints;
   final index = keypoints.indexWhere((keypoint) => keypoint.id == currentKeypointId);
@@ -136,7 +122,6 @@ ChainStep _stepWithinLesson({
   final next = keypoints[index + 1];
   if (next.id.isEmpty) return const ChainStepEnd(ChainStopReason.unknownPosition);
   if (!hasChainableDub(next)) return const ChainStepEnd(ChainStopReason.noMergedDub);
-  if (isPaywallGated(next)) return const ChainStepEnd(ChainStopReason.paywall);
   return ChainStepInLesson(next);
 }
 
@@ -150,11 +135,11 @@ bool hasChainableDub(KeypointEntity keypoint) {
 /// boundaries: queues the next keypoint's narration while the current one plays,
 /// and moves the app onto the keypoint (and, when it changed, the lesson) the
 /// voice walked into. Started on the first tile of a course, it plays to the end
-/// of what the reader is entitled to hear.
+/// of what can be read aloud.
 ///
 /// The one place that knows WHICH keypoint may come next. [LessonAudioCubit]
-/// owns the playlist and reports hops; this owns the policy — when to arm, what
-/// the two paywalls say, and what a finished keypoint means for progress.
+/// owns the playlist and reports hops; this owns the policy — when to arm and
+/// what a finished keypoint means for progress.
 ///
 /// Not a Cubit: it publishes no UI state. Owned by [LessonPage], which creates
 /// it in `initState` and disposes it — the same route scope as the
@@ -250,14 +235,12 @@ class ListenChainController with WidgetsBindingObserver {
       roadmapStops: _roadmapCubit.state.roadmap.displayLessons,
       openLesson: _courseLessonCubit.state.selectedLesson,
       currentKeypointId: _audioCubit.state.keypointId,
-      isPaywallGated: _isPaywallGated,
-      isLessonLocked: _isLessonLocked,
     );
 
     _armInFlight = true;
     try {
       switch (step) {
-        // The chain ending is a normal outcome (end of the roadmap, paywall, no
+        // The chain ending is a normal outcome (end of the roadmap, no
         // dub) but it is also what a BROKEN chain looks like from the outside —
         // and it happens off screen, where nothing else is observable. Hence the
         // reason, always logged.
@@ -381,7 +364,7 @@ class ListenChainController with WidgetsBindingObserver {
       ..loadAllLearningItems(keypointId: hop.to, isInit: true);
 
     // 3. Stay exactly one keypoint ahead, so the next hop is queued in time and
-    //    every step re-checks the paywall.
+    //    every step re-checks the chain.
     unawaited(_arm());
   }
 
@@ -405,60 +388,5 @@ class ListenChainController with WidgetsBindingObserver {
       }
     }
     _roadmapCubit.setCurrentLesson(stop);
-  }
-
-  /// Whether the in-lesson paywall would gate [keypoint].
-  ///
-  /// Mirrors `KeypointCardShell._inLessonPaywallCap` (config → premium →
-  /// keypoint ordinal across the roadmap), with one deliberate difference: it
-  /// fails **CLOSED**. That shell fails open because a paywall it cannot evaluate
-  /// must not make a lesson unreadable; here the cost of being wrong is only that
-  /// the chain stops, against the cost of reading a paid keypoint out loud.
-  ///
-  /// Everything comes from `AppDI.injector` for the same reason it does there:
-  /// the lesson route provides neither `ProfileCubit` nor `CourseRoadmapCubit`.
-  bool _isPaywallGated(KeypointEntity keypoint) {
-    try {
-      final config = AppDI.injector.get<IapCubit>().resolvedPaywallConfig.inLessonPaywall;
-      if (!config.enabled) return false;
-      if (AppDI.injector.get<ProfileCubit>().state.user.isPremium) return false;
-      // Same convention as the shell: a non-positive ordinal gates every keypoint.
-      if (config.keypointOrdinal <= 0) return true;
-
-      final lessons = _roadmapCubit.state.roadmap.flatLessons;
-      var ordinal = 0;
-      for (final lesson in lessons) {
-        for (final candidate in lesson.keypoints) {
-          ordinal++;
-          if (candidate.id == keypoint.id) return ordinal >= config.keypointOrdinal;
-        }
-      }
-      // Not in the roadmap at all (an entry flow that never populated it, e.g. a
-      // Live Activity resume): the keypoint's ordinal is unknowable, so the chain
-      // stops rather than guesses. Logged because from the outside this is
-      // indistinguishable from the feature simply not working.
-      LogDev.warning('listen chain: ${keypoint.id} not found in the roadmap — ending the chain');
-      return true;
-    } catch (error, stackTrace) {
-      LogDev.error('listen chain paywall check failed; ending the chain: $error\n$stackTrace');
-      return true;
-    }
-  }
-
-  /// Whether lesson lock covers [roadmapStop] — the SECOND paywall on the
-  /// roadmap, independent of the in-lesson one: it hides whole tiles from
-  /// `lessonLock` onwards (see `RoadmapEntityExtension.lockedLessonKeys`), which
-  /// is what the padlocks on the roadmap are.
-  ///
-  /// Fails CLOSED, for the same reason [_isPaywallGated] does.
-  bool _isLessonLocked(LessonEntity roadmapStop) {
-    try {
-      final config = AppDI.injector.get<IapCubit>().resolvedPaywallConfig;
-      final isPremium = AppDI.injector.get<ProfileCubit>().state.user.isPremium;
-      return _roadmapCubit.state.roadmap.isLessonLocked(roadmapStop, config, isPremium: isPremium);
-    } catch (error, stackTrace) {
-      LogDev.error('listen chain lesson-lock check failed; ending the chain: $error\n$stackTrace');
-      return true;
-    }
   }
 }

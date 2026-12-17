@@ -140,7 +140,7 @@ class ExamOptionTile extends StatelessWidget {
       label: '$letter. $text',
       excludeSemantics: true,
       child: Material(
-        color: selected ? AppCustomColor.brandPrimary50 : studyThemeCardColor(context),
+        color: selected ? AppCustomColor.brandPrimary50 : AppCustomColor.backgroundWhite,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: BorderSide(color: selected ? AppCustomColor.brandPrimary : AppCustomColor.borderSecondary, width: selected ? 2 : 1),

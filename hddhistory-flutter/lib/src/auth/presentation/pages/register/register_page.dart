@@ -26,11 +26,9 @@ bool shouldBlockRegisterAuthButtons({
 @visibleForTesting
 AuthEvent buildGuestRegisterAuthEvent({
   required bool forceChooseCourseAfterLogin,
-  required bool showPaywallAfterAuth,
 }) {
   return AuthEvent.loginAnonymousGuest(
     forceChooseCourseAfterLogin: forceChooseCourseAfterLogin,
-    showPaywallAfterAuth: showPaywallAfterAuth,
   );
 }
 
@@ -38,16 +36,11 @@ enum _AuthMethod { guest, google, apple }
 
 class RegisterPage extends StatefulWidget {
   final bool forceChooseCourseAfterLogin;
-  final bool showPaywallAfterAuth;
 
   const RegisterPage({
     super.key,
     this.forceChooseCourseAfterLogin = false,
-    this.showPaywallAfterAuth = false,
-  }) : assert(
-         !(forceChooseCourseAfterLogin && showPaywallAfterAuth),
-         'RegisterPage cannot force course selection and show paywall after auth at the same time.',
-       );
+  });
 
   @override
   State<RegisterPage> createState() => _RegisterPageState();
@@ -64,18 +57,10 @@ class _RegisterPageState extends State<RegisterPage> {
   // AuthBloc listener below reacting to `state.status` leaving `.loading`.
   final ValueNotifier<_AuthMethod?> _activeAuthMethod = ValueNotifier(null);
 
-  bool get _showPaywallAfterAuth => widget.showPaywallAfterAuth && !widget.forceChooseCourseAfterLogin;
-
   @override
   void initState() {
     super.initState();
-    // Spec signin_scr_view [source]. RegisterRoute is a codegen'd go_route and
-    // threading a new `source` field would require rerunning build_runner, so
-    // source is derived from the existing `showPaywallAfterAuth` intent instead:
-    // arriving here to then show the paywall = 'premium', otherwise 'setting'
-    // (both known entry points — profile guest avatar & setting profile card —
-    // are the plain login path).
-    AppService.instance.appTrackingService.trackSigninScrView(_showPaywallAfterAuth ? 'premium' : 'setting');
+    AppService.instance.appTrackingService.trackSigninScrView('setting');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       unawaited(_ensureGuestBootstrapStarted());
@@ -141,7 +126,6 @@ class _RegisterPageState extends State<RegisterPage> {
       // the busy state for the whole span.
       await authBloc.continueWithCurrentGuestSession(
         forceChooseCourseAfterLogin: widget.forceChooseCourseAfterLogin,
-        showPaywallAfterAuth: _showPaywallAfterAuth,
       );
     } finally {
       if (mounted) _activeAuthMethod.value = null;
@@ -155,7 +139,6 @@ class _RegisterPageState extends State<RegisterPage> {
         _AuthMethod.google,
         AuthEvent.loginSSOGoogle(
           forceChooseCourseAfterLogin: widget.forceChooseCourseAfterLogin,
-          showPaywallAfterAuth: _showPaywallAfterAuth,
         ),
       ),
     );
@@ -168,7 +151,6 @@ class _RegisterPageState extends State<RegisterPage> {
         _AuthMethod.apple,
         AuthEvent.loginSSOApple(
           forceChooseCourseAfterLogin: widget.forceChooseCourseAfterLogin,
-          showPaywallAfterAuth: _showPaywallAfterAuth,
         ),
       ),
     );

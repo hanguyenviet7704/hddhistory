@@ -7,12 +7,6 @@ import 'package:hddhistory/hddhistory.dart';
 
 import '../../../support/test_di.dart';
 
-class _FakeStudyThemeRepository extends Fake implements IStudyThemeRepository {
-  @override
-  TaskEither<AppException, List<StudyThemePreset>> getStudyThemes() =>
-      TaskEither.right(const []);
-}
-
 /// Trả về đúng dữ liệu mà Neo4j đang giữ cho `ngo_quyen`, để test dựng màn hình
 /// trên nội dung thật chứ không phải chuỗi "lorem ipsum" — chiều dài tên tiếng
 /// Việt có dấu và mô tả nhiều dòng là thứ làm vỡ bố cục.
@@ -102,12 +96,6 @@ void main() {
   setUpAll(() async => setupLocaleCubitForTests(locale: AppLocale.vi));
 
   setUp(() {
-    if (AppDI.injector.isRegistered<StudyThemeCubit>()) {
-      AppDI.injector.unregister<StudyThemeCubit>();
-    }
-    AppDI.injector.registerSingleton<StudyThemeCubit>(
-      StudyThemeCubit(GetStudyThemesUseCase(_FakeStudyThemeRepository())),
-    );
 
     final repository = _FakeKgRepository();
     cubit = KnowledgeGraphCubit(
@@ -131,7 +119,6 @@ void main() {
     child: MultiBlocProvider(
       providers: [
         BlocProvider.value(value: cubit),
-        BlocProvider.value(value: AppDI.injector.get<StudyThemeCubit>()),
       ],
       child: page,
     ),

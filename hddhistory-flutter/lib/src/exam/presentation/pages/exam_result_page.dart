@@ -33,7 +33,7 @@ class _ExamResultPageState extends State<ExamResultPage> {
 
     return Scaffold(
       key: const Key('exam-result-page'),
-      backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundWhite),
+      backgroundColor: AppCustomColor.backgroundWhite,
       body: Column(
         children: [
           ExamTopBar(title: l10n.resultTitle, onBack: () => context.back()),

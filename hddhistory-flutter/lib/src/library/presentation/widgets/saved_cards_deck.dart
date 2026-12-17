@@ -310,7 +310,7 @@ class _SavedCardsDeckState extends State<SavedCardsDeck> with TickerProviderStat
               fontFamily: AppFont.mulish,
               fontSize: 12.5.sp,
               fontWeight: FontWeight.w600,
-              color: studyThemeOnBg(context, AppCustomColor.textTertiary),
+              color: AppCustomColor.textTertiary,
             ),
           ),
           14.verticalSpace,
@@ -502,7 +502,7 @@ class _DeckPips extends StatelessWidget {
           fontFamily: AppFont.mulish,
           fontSize: 12.5.sp,
           fontWeight: FontWeight.w700,
-          color: studyThemeOnBg(context, AppCustomColor.textTertiary),
+          color: AppCustomColor.textTertiary,
         ),
       );
     }

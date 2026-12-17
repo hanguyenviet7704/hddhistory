@@ -75,7 +75,7 @@ class _SavedCoursesPageState extends State<SavedCoursesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundWhite),
+      backgroundColor: AppCustomColor.backgroundWhite,
       body: BlocBuilder<SavedCubit, SavedState>(
         builder: (context, state) {
           return Column(
@@ -155,7 +155,7 @@ class _SavedCoursesHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n.library;
-    final ink = studyThemeOnBg(context, AppCustomColor.textPrimary);
+    final ink = AppCustomColor.textPrimary;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(0, MediaQuery.paddingOf(context).top + 14.h, 0, 14.h),

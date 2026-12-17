@@ -16,7 +16,6 @@ mixin RoutePath {
   static const String noAuth = '/no-auth';
 
   //* Monetization
-  static const String paywall = '/paywall';
 
   //* Onboard
   static const String onboard = '/onboard';
@@ -40,7 +39,6 @@ mixin RoutePath {
   //* Home
   static const String home = '/';
   static const String homeLearningStreak = 'learning-streak';
-  static const String dailyWarmUp = 'daily-warm-up';
   static const String spacedReviewQuestion = 'spaced-review';
   static const String spacedReviewCompletion = 'spaced-review-completion';
 
@@ -53,10 +51,6 @@ mixin RoutePath {
   static const String lessonExplainPopup = 'lesson-explain-popup';
   static const String courseLessonEmptyNotiPopup = 'course-lesson-empty-noti-popup';
 
-  //? Course - Warm Up (return-refresher)
-  static const String warmUpIntro = 'warm-up-intro';
-  static const String warmUpQuestion = 'warm-up-question';
-  static const String warmUpCompletion = 'warm-up-completion';
 
   //? Course - Lesson
   static const String lesson = 'lesson';
@@ -72,7 +66,6 @@ mixin RoutePath {
   static const String roleplay = 'roleplay';
   static const String roleplayFeedback = 'roleplay-feedback';
   static const String roleplayComplete = 'roleplay-complete';
-  static const String outputPractice = 'output-practice/:sectionId';
   static const String videoLesson = 'video-lesson/:courseId/:nodeId/:lessonId';
 
   //* Setting - Profile
@@ -80,7 +73,6 @@ mixin RoutePath {
   static const String setting = 'setting';
   static const String profileInfo = 'profile-info';
   static const String notification = 'notification';
-  static const String manageSubscription = 'manage-subscription';
   static const String profileDeleteDialog = 'profile-delete-dialog';
   static const String userAchievementBottomSheet = 'user-achievement-bottom-sheet';
   static const String reportIssueSheet = 'report-issue-sheet';
@@ -153,7 +145,6 @@ mixin RouteNamed {
   static const String noAuth = 'No Auth Page';
 
   //* Monetization
-  static const String paywall = 'Paywall Page';
 
   //* Onboard
   static const String onboard = 'Onboard Page';
@@ -177,7 +168,6 @@ mixin RouteNamed {
   //* Home - Road Map
   static const String home = 'Home';
   static const String homeLearningStreak = 'Home Learning Streak';
-  static const String dailyWarmUp = 'Daily Warm Up';
   static const String spacedReviewQuestion = 'Spaced Review Question';
   static const String spacedReviewCompletion = 'Spaced Review Completion';
 
@@ -191,10 +181,6 @@ mixin RouteNamed {
   static const String roadmapDetailPopup = 'Roadmap Detail Popup';
   static const String courseLessonEmptyNotiPopup = 'Course Lesson Empty Noti Popup';
 
-  //? Course - Warm Up (return-refresher)
-  static const String warmUpIntro = 'Warm Up Intro';
-  static const String warmUpQuestion = 'Warm Up Question';
-  static const String warmUpCompletion = 'Warm Up Completion';
 
   //? Course - Lesson
   static const String lesson = 'Lesson';
@@ -210,7 +196,6 @@ mixin RouteNamed {
   static const String roleplayIntro = 'Roleplay Intro';
   static const String roleplayFeedback = 'Roleplay Feedback';
   static const String roleplayComplete = 'Roleplay Complete';
-  static const String outputPractice = 'Output Practice';
   static const String videoLesson = 'Video Lesson';
 
   //? Feedback
@@ -223,7 +208,6 @@ mixin RouteNamed {
   static const String profile = 'Profile';
   static const String profileInfo = 'Profile Info';
   static const String notification = 'Notification';
-  static const String manageSubscription = 'Manage Subscription';
   static const String profileDeleteDialog = 'Profile Delete Dialog';
   static const String userAchievementBottomSheet = 'User Achievement Bottom Sheet';
   static const String reportIssueSheet = 'Report Issue Sheet';

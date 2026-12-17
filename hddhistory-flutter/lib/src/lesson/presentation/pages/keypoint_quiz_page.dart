@@ -149,9 +149,8 @@ class _KeypointQuizPageState extends State<KeypointQuizPage> {
     }
 
     return Scaffold(
-      backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundBrandSoft),
-      body: ThemedBackground(
-        child: SafePage(
+      backgroundColor: AppCustomColor.backgroundBrandSoft,
+      body: SafePage(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -182,7 +181,6 @@ class _KeypointQuizPageState extends State<KeypointQuizPage> {
             ],
           ),
         ),
-      ),
     );
   }
 

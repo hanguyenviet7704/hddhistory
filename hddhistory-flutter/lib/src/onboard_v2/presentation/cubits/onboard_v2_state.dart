@@ -1,7 +1,7 @@
 part of '../../onboard_v2.dart';
 
 /// Onboarding v3 — 11 bước (design.md §6.1). Thanh tiến độ 7 nấc chạy từ
-/// p2Name (1) tới p8Reminder (7); p1Intro/p9Loading/p10Result/p11Theme không
+/// p2Name (1) tới p8Reminder (7); p1Intro/p9Loading/p10Result/p11Finish không
 /// có header.
 enum OnboardV2PageStep {
   p1Intro,
@@ -14,7 +14,7 @@ enum OnboardV2PageStep {
   p8Reminder,
   p9Loading,
   p10Result,
-  p11Theme,
+  p11Finish,
 }
 
 enum OnboardV2AsyncStatus { initial, loading, success, failure }
@@ -35,9 +35,6 @@ abstract class OnboardV2State with _$OnboardV2State {
     @Default(OnboardV2AsyncStatus.initial) OnboardV2AsyncStatus p3SubmitStatus,
     @Default(OnboardEntity()) OnboardEntity onboardData,
 
-    /// Admin Onboarding Config toggle: open the FULL paywall right after the
-    /// onboarding handoff routes into the app.
-    @Default(false) bool showPaywallAfterOnboarding,
     @Default('') String name,
     OnboardOptionEntity? selectedAge,
 

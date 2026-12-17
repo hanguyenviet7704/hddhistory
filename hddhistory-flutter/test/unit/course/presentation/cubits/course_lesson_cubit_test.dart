@@ -30,8 +30,6 @@ class _FakeRemoteConfigService implements IRemoteConfigService {
   @override
   OnboardingConfigEntity get onboardingConfig => const OnboardingConfigEntity();
   @override
-  PaywallConfigEntity get paywallConfig => const PaywallConfigEntity();
-  @override
   Future<void> initialize() async {}
   @override
   Future<bool> shouldForceUpdate() async => false;

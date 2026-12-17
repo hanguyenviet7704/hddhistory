@@ -11,8 +11,6 @@ abstract class OnboardingContentConfigModel with _$OnboardingContentConfigModel 
     @Default(OnboardingHabitConfigModel()) OnboardingHabitConfigModel habit,
     @Default(OnboardingNotifConfigModel()) OnboardingNotifConfigModel notif,
     @Default(OnboardingPickConfigModel()) OnboardingPickConfigModel pick,
-    @Default(OnboardingThemeConfigModel()) OnboardingThemeConfigModel theme,
-    @Default(false) bool showPaywallAfterOnboarding,
 
     //* Onboarding v3 sections (taxonomy-driven flow)
     @Default(OnboardingDesireConfigModel()) OnboardingDesireConfigModel desire,
@@ -34,8 +32,6 @@ extension OnboardingContentConfigModelExtension on OnboardingContentConfigModel 
     habit: habit.toEntity(),
     notif: notif.toEntity(),
     pick: pick.toEntity(),
-    theme: theme.toEntity(),
-    showPaywallAfterOnboarding: showPaywallAfterOnboarding,
     desire: desire.toEntity(),
     how: how.toEntity(),
     reminder: reminder.toEntity(),

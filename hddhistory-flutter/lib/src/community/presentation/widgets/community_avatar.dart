@@ -219,7 +219,7 @@ class CommunityAuthorLine extends StatelessWidget {
             // This line only ever renders inside a card or the thread sheet, so
             // it takes the card ink: over glass on a photo the design's pale
             // slate washes out.
-            color: studyThemeCardMuted(context, AppCustomColor.communityMuted),
+            color: AppCustomColor.communityMuted,
           ),
         ),
       ],

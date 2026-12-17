@@ -31,7 +31,6 @@ class ProfileRoute extends BaseTransitionRouteData with $ProfileRoute {
     providers: [
       BlocProvider.value(value: AppDI.injector.get<AuthBloc>()),
       BlocProvider.value(value: AppDI.injector.get<ProfileCubit>()),
-      BlocProvider.value(value: AppDI.injector.get<IapCubit>()),
       BlocProvider.value(value: AppDI.injector.get<NotificationCubit>()),
     ],
     child: const SettingPage(),
@@ -49,7 +48,6 @@ class ProfileInfoRoute extends BaseTransitionRouteData with $ProfileInfoRoute {
     providers: [
       BlocProvider.value(value: AppDI.injector.get<AuthBloc>()),
       BlocProvider.value(value: AppDI.injector.get<ProfileCubit>()),
-      BlocProvider.value(value: AppDI.injector.get<IapCubit>()),
     ],
     child: const ProfileInfoPage(),
   );
@@ -63,21 +61,6 @@ class NotificationRoute extends BaseTransitionRouteData with $NotificationRoute 
 
   @override
   Widget buildPageWidget(BuildContext context, GoRouterState state) => const SizedBox();
-}
-
-class ManageSubscriptionRoute extends BaseTransitionRouteData with $ManageSubscriptionRoute {
-  const ManageSubscriptionRoute();
-
-  @override
-  RouteTransitionConfig get transitionConfig => RouteTransitionConfig.scale;
-
-  @override
-  Widget buildPageWidget(BuildContext context, GoRouterState state) => MultiBlocProvider(
-    providers: [
-      BlocProvider.value(value: AppDI.injector.get<ProfileCubit>()),
-    ],
-    child: const UserSubcriptionPage(),
-  );
 }
 
 /// "Make your own lesson" — reached from the Import pill on Explore.

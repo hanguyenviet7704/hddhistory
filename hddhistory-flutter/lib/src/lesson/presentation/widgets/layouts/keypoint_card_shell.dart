@@ -39,12 +39,6 @@ class _KeypointCardShellState extends State<KeypointCardShell> {
   double _dragDy = 0;
   bool _isDragging = false;
 
-  /// Set only when the gate itself failed, to stop it retrying (and re-logging)
-  /// on every card change. Whether the paywall is currently up is derived from
-  /// [IapCubit.paywallEntryPoint], not tracked here — see
-  /// [_maybeOpenInLessonPaywall].
-  bool _inLessonPaywallGateBroken = false;
-
   /// What the current gesture was claimed for, decided once it passes
   /// [_dragSlop]: `null` = undecided, `_DragMode.content` = the card's own
   /// content scroller owns it (we keep out of the way), `_DragMode.page` = drag
@@ -111,17 +105,6 @@ class _KeypointCardShellState extends State<KeypointCardShell> {
       initialPage: context.read<KeypointCardCubit>().state.viewedCardIndex,
       viewportFraction: _peekViewportFraction,
     );
-    // Post-frame, not here: the wall is read off `CourseRoadmapCubit` /
-    // `CourseLessonCubit` / `ProfileCubit`, and it races the narration that
-    // starts reading the moment this page mounts.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _syncPaywallCap();
-      // And ask the server what the daily quota says. Deliberately after the
-      // config-driven sync above rather than instead of it: the reader gets a
-      // wall-free first frame either way, and if this call fails the old rule
-      // still answers.
-      unawaited(_loadKeypointAccess());
-    });
   }
 
   @override
@@ -133,30 +116,7 @@ class _KeypointCardShellState extends State<KeypointCardShell> {
 
   @override
   Widget build(BuildContext context) {
-    // The keypoint can change under this widget without the route changing — the
-    // listening chain hops keypoints in place, and the lesson's own re-entry does
-    // too. The quota answer belongs to ONE keypoint, so it has to be re-asked.
-    return BlocListener<CourseLessonCubit, CourseLessonState>(
-      listenWhen: (previous, current) => previous.currentKeypointId != current.currentKeypointId,
-      listener: (context, state) {
-        // Drop the previous keypoint's cap immediately rather than waiting for the
-        // new answer: carrying it over would bound the new deck by the old
-        // keypoint's wall, and the reader would hit a lock nobody set for it.
-        //
-        // A plain assignment, NOT setState: nothing in this widget's build reads
-        // the cap — it travels through `KeypointCardCubit.setPaywallCardCap`. A
-        // rebuild here re-runs the LayoutBuilder the PageView lives in, which
-        // re-maps `page` from pixels and makes `_followViewedCardIndex` see a
-        // large gap; that is a silent jumpToPage, i.e. the deck lurching
-        // ("khựng nhảy", 2026-08-12).
-        _accessKeypointId = '';
-        _serverCardCap = null;
-        _accessReason = KeypointAccessReason.unknown;
-        _syncPaywallCap();
-        unawaited(_loadKeypointAccess());
-      },
-      child: _buildDeck(context),
-    );
+    return _buildDeck(context);
   }
 
   Widget _buildDeck(BuildContext context) {
@@ -164,25 +124,6 @@ class _KeypointCardShellState extends State<KeypointCardShell> {
       listenWhen: (previous, current) => previous.viewedCardIndex != current.viewedCardIndex,
       listener: (context, state) {
         _followViewedCardIndex(state);
-        // Backstop. The wall itself lives in `_settleDrag`, which covers the two
-        // ways the reader moves the deck; this catches the paths that move it
-        // for them — narration following the voice, a tap on the progress pips —
-        // landing beyond the wall. It only raises the paywall and deliberately
-        // does NOT drag the view back: correcting the index from inside this
-        // listener is what read as a stutter.
-        //
-        // NOT on the locked card, and this is the one condition the other two
-        // gates could not express: the locked card sits at `cap + 1` by design
-        // (both quota paths call `viewCard(cap + 1)` to land on it), so "past the
-        // cap" is TRUE the moment the reader arrives at the wall. That raised the
-        // 34%-off paywall on top of the card whose whole job is to explain the
-        // wall and offer Premium itself — two answers to one gesture, stacked.
-        // Asking the descriptor rather than `_quotaLockedCardWanted` keeps it
-        // true for any other path that lands there.
-        final cap = _syncPaywallCap();
-        if (cap != null && state.viewedCardIndex > cap && !state.viewedCard.isLocked) {
-          unawaited(_openInLessonPaywall());
-        }
       },
       builder: (context, state) {
         if (state.cards.isEmpty) return const SizedBox.shrink();
@@ -303,7 +244,6 @@ class _KeypointCardShellState extends State<KeypointCardShell> {
                                       isPreview: index > state.furthestCardIndex,
                                       bodyFactory: widget.bodyFactory,
                                       onAnswerChecked: widget.onAnswerChecked,
-                                      onGoPremium: _openInLessonPaywall,
                                     ),
                                   ),
                                 ),
@@ -359,382 +299,6 @@ class _KeypointCardShellState extends State<KeypointCardShell> {
 
   /// Claims the gesture on the first meaningful movement, then drags the card
   /// stack with the finger for the rest of it.
-  /// Fires the `inLessonPaywall` gate: the reader has just moved off card
-  /// `afterCards - 1` onto the next one, which is the moment the config asks for.
-  ///
-  /// Deliberately does NOT block the deck — the paywall is pushed over the
-  /// keypoint and closing it leaves the reader exactly where they were. Once per
-  /// Highest card index the reader may reach right now, or `null` when nothing
-  /// gates this keypoint.
-  ///
-  /// `afterCards` counts the cards they are allowed to PASS, so the last
-  /// readable index is one less: `afterCards: 1` leaves only card 1 (index 0)
-  /// readable, and the wall stands between it and card 2.
-  ///
-  /// Fails OPEN — any error here returns `null` and the keypoint reads normally.
-  /// A paywall that cannot be evaluated must not be able to lock content away.
-  ///
-  /// Everything comes from `AppDI.injector`, never `context.read`: the lesson
-  /// flow's route (`_buildLessonFlowPage`) provides neither `ProfileCubit` nor
-  /// `HomeCubit`, so reading either off this context throws
-  /// `ProviderNotFoundException`. Both are `@lazySingleton`, so the injector
-  /// hands back the very same instances the other routes wrap.
-  /// Recomputes the wall and hands it to the deck, which enforces it across
-  /// every path that moves the view — not just the reader's swipe.
-  ///
-  /// Must run before the voice can turn the first card: the reader can start
-  /// narration from the header at any moment (entry autoplay is gone, but the
-  /// play tap can land immediately), so a cap installed only on the first swipe
-  /// would arrive after the deck has already been walked past the wall.
-  int? _syncPaywallCap() {
-    final cap = _inLessonPaywallCap();
-    if (mounted) {
-      context.read<KeypointCardCubit>().setPaywallCardCap(cap, quotaLockedCard: _quotaLockedCardWanted);
-    }
-    return cap;
-  }
-
-  /// Whether the wall should render as the "free lesson done for today" card
-  /// (design `3 · Learning` → Keypoint — locked card) instead of a snap-back.
-  ///
-  /// Only for a USED-UP day: while the day has room the keypoint arrives
-  /// uncapped and there is no wall to render, and the legacy position rule keeps
-  /// its paywall-on-swipe. `quotaSpent` is also what a lost optimistic
-  /// race resolves to, so the wall the reader is pulled back behind is this
-  /// same card.
-  bool get _quotaLockedCardWanted => _serverQuotaApplies && _accessReason == KeypointAccessReason.quotaSpent;
-
-  /// The cap the SERVER decided for this keypoint, or null for no limit.
-  ///
-  /// Null until [_loadKeypointAccess] answers, which is also the safe direction: a
-  /// wall that has not been established yet must not lock anything away.
-  int? _serverCardCap;
-
-  /// Keypoint [_serverCardCap] belongs to — a stale cap from the keypoint before
-  /// would bound the wrong deck (the listening chain switches keypoints in place).
-  String _accessKeypointId = '';
-
-  /// Why the server capped (or didn't cap) this keypoint — what
-  /// [_loadKeypointAccess] was told, updated by each claim.
-  ///
-  /// `ticketAvailable` is the one that changes behaviour: it is the server saying
-  /// the day still has room, which is what lets the unlocking swipe go through as
-  /// ONE ordinary swipe instead of block → wait on the network → jump ("cú vuốt
-  /// không hoàn hảo", 2026-08-12).
-  KeypointAccessReason _accessReason = KeypointAccessReason.unknown;
-
-  /// Guards against two claims in flight from one impatient reader.
-  bool _claimInFlight = false;
-
-  int? _inLessonPaywallCap() {
-    if (_inLessonPaywallGateBroken) return null;
-
-    // NO paywall of any kind inside a lesson the reader made themselves. Both
-    // rules here meter the catalogue: the daily quota rations how much NEW
-    // published content a free reader gets, and the position rule counts a
-    // keypoint's place in an authored course. A lesson generated from a PDF the
-    // reader uploaded five minutes ago is neither — walling it off charges them
-    // for their own material.
-    //
-    // The fifth guard of this kind (see `keypoint_complete_page`, `lesson_cubit`,
-    // `keypoint_done_card`, `lesson_page`): a generated lesson is SHAPED like a
-    // catalogue one so the reader gets the real reading screen, which means every
-    // catalogue side effect has to be told apart deliberately.
-    if (_isImportedLesson) return null;
-
-    // The free tier's daily quota (server-owned) REPLACES the position-based
-    // in-lesson wall — the two ask different questions and running both leaves a
-    // lock nobody can explain (see plans/260812-daily-keypoint-quota). The old
-    // rule stays reachable via config for a rollback.
-    if (_serverQuotaApplies) return _serverCardCap;
-
-    try {
-      final config = AppDI.injector.get<IapCubit>().resolvedPaywallConfig.inLessonPaywall;
-      if (!config.enabled) return null;
-      if (AppDI.injector.get<ProfileCubit>().state.user.isPremium) return null;
-      if (!_isPaywallGatedKeypoint(config.keypointOrdinal)) return null;
-      return config.afterCards - 1;
-    } catch (error, stackTrace) {
-      _inLessonPaywallGateBroken = true;
-      LogDev.error('inLessonPaywall gate failed; leaving this keypoint ungated: $error\n$stackTrace');
-      return null;
-    }
-  }
-
-  /// Whether the daily quota has spoken for the keypoint on screen.
-  ///
-  /// Keyed on the keypoint id, not on a bool: the answer for the PREVIOUS keypoint
-  /// must never bound this one.
-  bool get _serverQuotaApplies => _accessKeypointId.isNotEmpty && _accessKeypointId == _currentKeypointId;
-
-  /// A lesson the reader generated from their own material — never metered.
-  bool get _isImportedLesson {
-    try {
-      return AppDI.injector.get<CourseLessonCubit>().state.selectedLesson.isImported;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  String get _currentKeypointId {
-    try {
-      return AppDI.injector.get<CourseLessonCubit>().state.currentKeypointId;
-    } catch (_) {
-      return '';
-    }
-  }
-
-  /// Asks the server how much of this keypoint the reader may read.
-  ///
-  /// Runs on entry and whenever the keypoint changes under us. A failure leaves
-  /// `_serverCardCap` null and `_accessKeypointId` unset, so the old config-driven
-  /// path answers instead — never a wall invented by the client.
-  Future<void> _loadKeypointAccess() async {
-    // Nothing to ask: the quota meters the catalogue, and this keypoint's id is a
-    // client-side synthesis that names no catalogue keypoint at all.
-    if (_isImportedLesson) return;
-    final keypointId = _currentKeypointId;
-    if (keypointId.isEmpty) return;
-
-    final result = await AppDI.injector.get<GetKeypointAccessUseCase>().call(keypointId).run();
-    if (!mounted) return;
-
-    final access = result.getRight().toNullable();
-    // `unknown` is what a failed call and an older API both produce; neither is a
-    // decision, so leave the quota out of it.
-    if (access == null || access.reason == KeypointAccessReason.unknown) return;
-    // The keypoint may have changed while this was in flight.
-    if (_currentKeypointId != keypointId) return;
-
-    // No setState — see the keypoint-change listener: the cap is cubit state, and
-    // rebuilding this subtree lurches the PageView.
-    _accessKeypointId = keypointId;
-    _serverCardCap = access.cardCap;
-    _accessReason = access.reason;
-    _syncPaywallCap();
-  }
-
-  /// Asks the server whether the reader may move past the lock, then lets them
-  /// through.
-  ///
-  /// Spends nothing: since 2026-08-21 the day is charged by FINISHING a keypoint,
-  /// which the progress write records, so opening one and leaving costs nothing
-  /// and neither does reading it. Granted lifts the cap and completes the move
-  /// they asked for, so it takes ONE swipe rather than making them swipe again
-  /// into a wall that has just been removed.
-  Future<void> _claimThenAdvance(int target) async {
-    if (_claimInFlight) return;
-    final keypointId = _currentKeypointId;
-    if (keypointId.isEmpty) return;
-
-    _claimInFlight = true;
-    try {
-      final result = await AppDI.injector.get<ClaimKeypointAccessUseCase>().call(keypointId).run();
-      if (!mounted) return;
-      final claim = result.getRight().toNullable();
-
-      if (claim == null || !claim.granted) {
-        if (claim != null && _currentKeypointId == keypointId) {
-          _accessReason = claim.reason;
-          // A denied claim usually resolves the reason to quotaSpent, and the
-          // wall then stands as the locked card: sync so it appears, land on
-          // it, and let its own Go Premium do the selling.
-          final cap = _syncPaywallCap();
-          if (_quotaLockedCardWanted) {
-            if (cap != null && mounted) context.read<KeypointCardCubit>().viewCard(cap + 1);
-            return;
-          }
-        }
-        await _openInLessonPaywall();
-        return;
-      }
-      if (_currentKeypointId != keypointId) return;
-
-      _accessKeypointId = keypointId;
-      _serverCardCap = claim.cardCap;
-      _accessReason = claim.reason;
-      _syncPaywallCap();
-      // Finish the move they asked for. `viewCard` re-clamps against the cap we
-      // just lifted, so this cannot overshoot.
-      if (mounted) context.read<KeypointCardCubit>().viewCard(target);
-    } finally {
-      _claimInFlight = false;
-    }
-  }
-
-  /// Confirms a swipe that was already let through on the strength of
-  /// `ticket_available`.
-  ///
-  /// Reached only by a stale cap now — a reader with room is sent `cardCap: null`
-  /// and has no wall to cross — but kept: the deny race below is the one thing
-  /// that still has to be handled if a cap outlives the day it was read in.
-  ///
-  /// The gesture is long finished when this answers, so the happy path changes
-  /// nothing visible. Only a lost race — another device spent the ticket between
-  /// our read and this claim — puts the wall back, pulls the reader behind it,
-  /// and says why. A claim that ERRORS leaves the keypoint open: this feature
-  /// fails open everywhere (a wall that cannot be evaluated must not lock
-  /// content away), and yanking a card the reader is already looking at over a
-  /// timeout would be the worst of both.
-  Future<void> _settleOptimisticClaim() async {
-    if (_claimInFlight) return;
-    final keypointId = _currentKeypointId;
-    if (keypointId.isEmpty) return;
-
-    _claimInFlight = true;
-    try {
-      final result = await AppDI.injector.get<ClaimKeypointAccessUseCase>().call(keypointId).run();
-      if (!mounted) return;
-      final claim = result.getRight().toNullable();
-      if (claim == null) return;
-      if (_currentKeypointId != keypointId) return;
-
-      _accessKeypointId = keypointId;
-      _serverCardCap = claim.cardCap;
-      _accessReason = claim.reason;
-      final cap = _syncPaywallCap();
-
-      if (claim.granted) return;
-      // Pulled back BEHIND the wall — onto the locked card itself when it
-      // renders (viewCard clamps to it), so the reader is told why instead of
-      // being yanked to a content card with no explanation.
-      if (cap != null && mounted) {
-        context.read<KeypointCardCubit>().viewCard(cap + 1);
-      }
-      // The locked card carries its own Go Premium — raising the paywall over
-      // it would stack two answers to one gesture.
-      if (!_quotaLockedCardWanted) await _openInLessonPaywall();
-    } finally {
-      _claimInFlight = false;
-    }
-  }
-
-  /// Whether moving the view to [target] would cross the wall — and if so,
-  /// raises the paywall.
-  ///
-  /// The caller must then leave the deck where it is. Correcting the move
-  /// afterwards instead (advance, then snap back) is what made the swipe read
-  /// as a stutter: the deck animates forward before anything can pull it back.
-  bool _blockedByInLessonPaywall(int target, KeypointCardState state) {
-    // Going back is never gated, and neither is staying put.
-    if (target <= state.viewedCardIndex) return false;
-    final cap = _syncPaywallCap();
-    if (cap == null || target <= cap) return false;
-
-    // Under the daily quota the wall is not final until the server has been asked:
-    // the cap in hand may predate a keypoint the reader has since finished (or
-    // un-finished on another device).
-    if (_serverQuotaApplies) {
-      // The server already said this keypoint reads in full (`ticket_available`,
-      // read on entry) — so trust it and let the gesture COMPLETE as an ordinary
-      // swipe, confirming behind it. Blocking first and jumping after
-      // the network answered was the visible stutter on the unlocking swipe
-      // ("cú vuốt không hoàn hảo mà lại bị nhảy", 2026-08-12); the deny race
-      // (another device spent the ticket since we read) is rare enough to pay
-      // for with a snap-back when it actually happens.
-      //
-      // One shot: the reason is consumed here and re-established only by the
-      // claim's answer, so a claim that errors out cannot re-arm free passage
-      // on every later swipe.
-      if (_accessReason == KeypointAccessReason.ticketAvailable && !_claimInFlight) {
-        _accessReason = KeypointAccessReason.unknown;
-        _serverCardCap = null;
-        _syncPaywallCap();
-        unawaited(_settleOptimisticClaim());
-        return false;
-      }
-      // Quota spent: the wall renders as its own card (the "free lesson done
-      // for today" screen) sitting right where this swipe is headed, so nothing
-      // here blocks or claims — landing on the wall IS the gesture completing.
-      // The deck's own clamp keeps anything past it unreachable.
-      if (_quotaLockedCardWanted) return false;
-      // No decision on record (stale or never read): claim first, then either
-      // complete the move or raise the paywall — one gesture either way. Still
-      // blocked for THIS frame: the answer is a network call away, and letting
-      // the deck move now would show the card before we know they may have it.
-      unawaited(_claimThenAdvance(target));
-      return true;
-    }
-
-    unawaited(_openInLessonPaywall());
-    return true;
-  }
-
-  /// Raises the in-lesson paywall. The decision to raise it belongs to
-  /// [_blockedByInLessonPaywall]; this only performs it.
-  Future<void> _openInLessonPaywall() async {
-    // Derived, not latched: the gate is closed exactly while an in-lesson
-    // paywall is on screen. `PaywallPage.dispose` resets the entry point, so
-    // this re-arms the moment the reader dismisses it and the next attempt to
-    // move past the walled card raises it again — no bool to get out of step
-    // with what is actually displayed.
-    final iapCubit = AppDI.injector.get<IapCubit>();
-    if (iapCubit.paywallEntryPoint == PaywallEntryPoint.inLesson) return;
-
-    try {
-      final courseId = AppDI.injector.get<CourseRoadmapCubit>().state.roadmap.courseId;
-      iapCubit.setPaywallEntryPoint(
-        PaywallEntryPoint.inLesson,
-        trackingData: CourseTrackingData.fromHomeState(
-          AppDI.injector.get<HomeCubit>().state,
-          courseId,
-        ),
-      );
-
-      // Deliberately NOT awaited to decide anything. `PaywallRoute().push`'s
-      // future completes as soon as the route is pushed here, not when the
-      // reader dismisses it (verified in the route-observer trail: the deck
-      // moved back before `didPop` was ever logged), so treating it as "the
-      // paywall closed" snapped the deck mid-animation and read as a stutter.
-      //
-      // Re-arming instead rides on `PaywallEntryPoint`, which `PaywallPage`
-      // resets in its own `dispose` — a signal tied to the paywall actually
-      // going away.
-      unawaited(PaywallRoute().push(context));
-    } catch (error, stackTrace) {
-      // Raising the paywall runs off a gesture callback. Letting anything escape
-      // from here put an exception through the deck's own gesture/listener path,
-      // and the deck stopped following the reader — enabling the gate made the
-      // lesson unreadable instead of gated. Losing the paywall for this keypoint
-      // is an acceptable failure; losing the lesson is not.
-      _inLessonPaywallGateBroken = true;
-      LogDev.error('inLessonPaywall gate failed; skipping it for this keypoint: $error\n$stackTrace');
-    }
-  }
-
-  /// Whether the keypoint on screen is at or past the position the config
-  /// arms. Position is 1-based over the course's KEYPOINTS in roadmap order —
-  /// lesson by lesson, keypoints within each lesson in order — and an ordinal
-  /// of 0 arms every keypoint.
-  ///
-  /// A THRESHOLD (>=), not an exact match (user call, 2026-08-04): a reader
-  /// who is already past the configured keypoint — a lapsed premium, or
-  /// content resequenced under them — opens keypoint #5 and must still meet
-  /// the wall; comparing for equality armed exactly one keypoint of the whole
-  /// course and let everyone past it read on free forever.
-  ///
-  /// This counted LESSONS until the entry-point-variants change: it returned as
-  /// soon as it found the lesson containing the current keypoint and compared
-  /// that lesson's position, so `keypointOrdinal: 2` armed every keypoint of the
-  /// second lesson and none of the first lesson's later keypoints. The admin
-  /// panel has always called this field a keypoint position.
-  bool _isPaywallGatedKeypoint(int keypointOrdinal) {
-    if (keypointOrdinal <= 0) return true;
-
-    final keypointId = AppDI.injector.get<CourseLessonCubit>().state.currentKeypointId;
-    if (keypointId.isEmpty) return false;
-
-    final lessons = AppDI.injector.get<CourseRoadmapCubit>().state.roadmap.flatLessons;
-    var ordinal = 0;
-    for (final lesson in lessons) {
-      for (final keypoint in lesson.keypoints) {
-        ordinal++;
-        if (keypoint.id == keypointId) return ordinal >= keypointOrdinal;
-      }
-    }
-    return false;
-  }
-
   void _handleDragUpdate(double delta, KeypointCardState state, KeypointCardDescriptor liveDescriptor) {
     if (!_isDragging) return;
     // A gap-fill chip owns this gesture. The deck reads raw pointer moves
@@ -824,9 +388,7 @@ class _KeypointCardShellState extends State<KeypointCardShell> {
       // A move the paywall refuses is treated exactly like a drag that never
       // reached the threshold — the deck stays put and snaps back, a path this
       // widget already handles — so there is no forward animation to undo.
-      final blocked = _blockedByInLessonPaywall(target, state);
-      final resolved = blocked ? state.viewedCardIndex : target;
-      final clamped = resolved.clamp(0, state.furthestCardIndex);
+      final clamped = target.clamp(0, state.furthestCardIndex);
 
       // The mode was chosen when the drag BEGAN, with a revealed card ahead. By
       // the time it settles the deck can have caught up to the live edge — the
@@ -839,12 +401,12 @@ class _KeypointCardShellState extends State<KeypointCardShell> {
       // Hand it to the live-edge path instead, which is the mode this drag would
       // have been given had it started a moment later. The quiz condition mirrors
       // `_resolveDragMode`: an unanswered question still must not budge.
-      if (!blocked && committed && dy < 0 && clamped == state.viewedCardIndex) {
+      if (committed && dy < 0 && clamped == state.viewedCardIndex) {
         _advanceAtLiveEdge(context, state, liveDescriptor);
         return;
       }
 
-      if (committed && !blocked) AppHaptic.select();
+      if (committed) AppHaptic.select();
       context.read<KeypointCardCubit>().viewCard(clamped);
       return;
     }
@@ -854,12 +416,6 @@ class _KeypointCardShellState extends State<KeypointCardShell> {
     // card has nothing behind it, so it just springs back (the elastic offset
     // was already reset above).
     if (!committed || dy >= 0) return;
-    // The live edge is the other way forward: it does not move the view, it
-    // reveals a NEW card (`nextDocument()` / `nextQuestion()`). Walling only the
-    // page drag above would leave this wide open — and this is the path that
-    // grows `furthestCardIndex`, so letting it through is what makes cards 4, 5,
-    // 6 reachable at all.
-    if (_blockedByInLessonPaywall(state.viewedCardIndex + 1, state)) return;
     _advanceAtLiveEdge(context, state, liveDescriptor);
   }
 
@@ -1064,7 +620,6 @@ class _KeypointCardPage extends StatelessWidget {
     required this.isPreview,
     required this.bodyFactory,
     required this.onAnswerChecked,
-    required this.onGoPremium,
   });
 
   final int cardIndex;
@@ -1078,10 +633,6 @@ class _KeypointCardPage extends StatelessWidget {
   final LessonBodyFactory bodyFactory;
   final ValueChanged<bool> onAnswerChecked;
 
-  /// The locked card's CTA — the shell's own in-lesson paywall opener, so the
-  /// card sells through exactly the flow the old snap-back paywall used.
-  final VoidCallback onGoPremium;
-
   @override
   Widget build(BuildContext context) {
     // Padding is small on purpose: it doubles as the gap to the next card, and
@@ -1090,8 +641,6 @@ class _KeypointCardPage extends StatelessWidget {
     final padding = EdgeInsets.symmetric(horizontal: 20.w, vertical: 6.h);
     final Widget card = descriptor.isDone
         ? const KeypointDoneCard()
-        : descriptor.isLocked
-        ? KeypointLockedCard(onGoPremium: onGoPremium)
         : descriptor.isTheory
         ? TheoryCardBody(
             cardIndex: cardIndex,

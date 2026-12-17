@@ -17,12 +17,5 @@ void main() {
       expect(route.location, contains(RoutePath.register));
       expect(route.location, contains('force-choose-course-after-login=true'));
     });
-
-    test('Given first-time paywall handoff, When location is built, Then it carries the paywall query flag', () {
-      const route = RegisterRoute(showPaywallAfterAuth: true);
-
-      expect(route.location, contains(RoutePath.register));
-      expect(route.location, contains('show-paywall-after-auth=true'));
-    });
   });
 }

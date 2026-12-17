@@ -23,9 +23,8 @@ class LessonShellLayout extends StatelessWidget {
     return Scaffold(
       // Transparent only when a custom study background is active (so it
       // shows through); otherwise the stock brand-tinted background is kept.
-      backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.brandPrimary50),
-      body: ThemedBackground(
-        child: SafePage(
+      backgroundColor: AppCustomColor.brandPrimary50,
+      body: SafePage(
           child: Unfocused(
             child: Column(
               children: [
@@ -54,7 +53,6 @@ class LessonShellLayout extends StatelessWidget {
             ),
           ),
         ),
-      ),
     );
   }
 }

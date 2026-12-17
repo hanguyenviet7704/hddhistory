@@ -270,8 +270,7 @@ class QuizDeckCardSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ThemedGlassCard(
-      frosted: true,
+    return SolidCard(
       radius: 22,
       padding: EdgeInsets.all(22.w),
       shadow: [

@@ -14,10 +14,6 @@ abstract class NetworkModule {
   @lazySingleton
   String get apiBaseUrl => EnvConstant.apiBaseUrl;
 
-  @Named(DIKey.socketBaseUrl)
-  @lazySingleton
-  String get socketBaseUrl => EnvConstant.socketBaseUrl;
-
   @Named(DIKey.aiServiceBaseUrl)
   @lazySingleton
   String get aiServiceBaseUrl => EnvConstant.aiServiceBaseUrl;

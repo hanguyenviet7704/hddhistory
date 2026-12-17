@@ -3,7 +3,6 @@ part of '../../../course.dart';
 class CourseLevelContent extends StatelessWidget {
   final RoadmapLevelEntity roadmapLevel;
   final bool enableSequentialUnlock;
-  final Set<String> lockedLessonKeys;
   final CompletedLevelAdditionalContentRequestPromptStatus additionalContentRequestStatus;
   final bool isSubmittingAdditionalContentRequest;
   final Future<bool> Function()? onNoAdditionalContentRequest;
@@ -28,7 +27,6 @@ class CourseLevelContent extends StatelessWidget {
     this.isFirstLevel = false,
     this.courseTitleKey,
     this.enableSequentialUnlock = true,
-    this.lockedLessonKeys = const {},
     this.additionalContentRequestStatus = CompletedLevelAdditionalContentRequestPromptStatus.hidden,
     this.isSubmittingAdditionalContentRequest = false,
     this.onNoAdditionalContentRequest,
@@ -60,7 +58,6 @@ class CourseLevelContent extends StatelessWidget {
             key: isCurrentNode ? currentLessonKey : null,
             node: node,
             enableSequentialUnlock: _sequentialUnlockFlags.elementAt(entry.key),
-            lockedLessonKeys: lockedLessonKeys,
           );
         }),
         if (additionalContentRequestStatus.isVisible)

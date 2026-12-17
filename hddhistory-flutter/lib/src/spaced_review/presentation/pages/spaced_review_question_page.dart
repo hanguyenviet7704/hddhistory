@@ -1,8 +1,7 @@
 part of '../../spaced_review.dart';
 
-/// "Ôn tập hôm nay" question player. Like `WarmUpQuestionPage`, all rendering
-/// is delegated to the daily-warm-up player widgets, driven by
-/// [SpacedReviewState] projected into the [DailyWarmUpState] shape they expect.
+/// "Ôn tập hôm nay" question player. All rendering is delegated to the review
+/// player widgets, driven by [SpacedReviewState].
 class SpacedReviewQuestionPage extends StatefulWidget {
   const SpacedReviewQuestionPage({super.key});
 
@@ -37,9 +36,8 @@ class _SpacedReviewQuestionPageState extends State<SpacedReviewQuestionPage> {
       },
       builder: (context, state) {
         final cubit = context.read<SpacedReviewCubit>();
-        return DailyWarmUpQuestionStep(
-          state: state.asDailyWarmUpState,
-          applyStudyTheme: true,
+        return ReviewPlayerQuestionStep(
+          state: state,
           onClose: () {
             unawaited(cubit.closeFlow());
             if (context.canPop()) context.pop();
@@ -65,7 +63,7 @@ class _SpacedReviewQuestionPageState extends State<SpacedReviewQuestionPage> {
       isDismissible: false,
       enableDrag: false,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) => DailyWarmUpResultBottomSheet(
+      builder: (sheetContext) => ReviewPlayerResultBottomSheet(
         result: result,
         question: state.currentQuestion,
         explanationText: state.currentQuestion?.explanationText ?? '',

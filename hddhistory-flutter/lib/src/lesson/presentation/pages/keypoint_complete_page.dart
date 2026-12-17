@@ -323,9 +323,8 @@ class _KeypointCompletePageState extends State<KeypointCompletePage> {
       // through [BadgeProgressRoute] the moment the course badge finishes.
       child: Scaffold(
         key: const Key('keypoint-complete-page'),
-        backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundBrandSoft),
-        body: ThemedBackground(
-          child: Stack(
+        backgroundColor: AppCustomColor.backgroundBrandSoft,
+        body: Stack(
             children: [
               SafeArea(
                 child: Padding(
@@ -385,7 +384,6 @@ class _KeypointCompletePageState extends State<KeypointCompletePage> {
               ),
             ],
           ),
-        ),
       ),
     );
   }
@@ -407,7 +405,7 @@ class _KeypointCoachInvite extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final onBg = studyThemeOnBg(context, AppCustomColor.textPrimary);
+    final onBg = AppCustomColor.textPrimary;
 
     return Column(
       children: [
@@ -434,7 +432,7 @@ class _KeypointCoachInvite extends StatelessWidget {
                   context.l10n.coach.keypointInviteBody,
                   textAlign: TextAlign.center,
                   maxLines: 100,
-                  style: AppStyle.text14.copyWith(color: studyThemeOnBg(context, AppCustomColor.textSecondary), height: 1.5),
+                  style: AppStyle.text14.copyWith(color: AppCustomColor.textSecondary, height: 1.5),
                 ),
               ],
             ),
@@ -463,7 +461,7 @@ class _KeypointCoachInvite extends StatelessWidget {
                     )
                   : AppText(
                       context.l10n.common.kContinue,
-                      style: AppStyle.textBold16.copyWith(color: studyThemeOnBg(context, AppCustomColor.brandPrimary700)),
+                      style: AppStyle.textBold16.copyWith(color: AppCustomColor.brandPrimary700),
                     ),
             ),
           ),

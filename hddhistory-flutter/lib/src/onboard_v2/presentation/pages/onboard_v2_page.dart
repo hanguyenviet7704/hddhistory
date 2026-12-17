@@ -64,7 +64,7 @@ class _OnboardV2PageState extends State<OnboardV2Page> {
               OnboardV2ReminderPage(),
               OnboardV2LoadingPage(),
               OnboardV2ResultPage(),
-              OnboardV2PickThemePage(),
+              OnboardV2FinishPage(),
             ],
           ),
         );

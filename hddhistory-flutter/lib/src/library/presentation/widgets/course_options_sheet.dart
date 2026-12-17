@@ -1,19 +1,7 @@
 part of '../../library.dart';
 
-/// The theme glyph, inlined from the design's own markup for this sheet — the
-/// same picture the floating Change-background button draws, at this sheet's
-/// 1.7 stroke.
-const String _kCourseThemeSvg =
-    '''<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="4" width="13" height="6" rx="1.6" stroke="#554FF0" stroke-width="1.7"/><path d="M16 7h3.2a1.5 1.5 0 0 1 1.5 1.5v2A1.5 1.5 0 0 1 19.2 12H12a1.5 1.5 0 0 0-1.5 1.5V15" stroke="#554FF0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><rect x="8.4" y="15" width="4.2" height="5" rx="1.3" stroke="#554FF0" stroke-width="1.7"/></svg>''';
-
 /// The roadmap's `(...)` menu (design `3 · Learning` → Course detail, and
-/// `_HDDhistory App` → COURSE OPTIONS SHEET): save the course, share it, or change
-/// the study background.
-///
-/// Change theme moved in here from the header's own circular button: the design
-/// gives the course header one trailing control, and two affordances for the
-/// background — one of them a floating disc over the artwork — was the older
-/// layout, not this one.
+/// `_HDDhistory App` → COURSE OPTIONS SHEET): save the course or share it.
 class CourseOptionsSheet extends StatelessWidget {
   const CourseOptionsSheet({
     super.key,
@@ -121,19 +109,6 @@ class CourseOptionsSheet extends StatelessWidget {
                 courseDescription: _shareDescription(course),
                 coverUrl: course.image,
               );
-            },
-          ),
-          _CourseOptionRow(
-            key: const Key('course-options-theme'),
-            label: context.l10n.studyTheme.changeBackground,
-            svg: _kCourseThemeSvg,
-            onTap: () {
-              Navigator.of(context).maybePop();
-              StudyThemeTracking.track(
-                TrackingKey.themeChangeClick,
-                parameters: {'source': 'roadmap'},
-              );
-              ChangeBackgroundSheet.show(context, source: 'roadmap');
             },
           ),
         ],

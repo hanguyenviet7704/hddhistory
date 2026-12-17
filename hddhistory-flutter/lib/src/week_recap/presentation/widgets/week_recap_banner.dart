@@ -198,7 +198,7 @@ class WeekRecapNotebookRow extends StatelessWidget {
                 // Theme-aware like the Library rows above it: solid white here
                 // read as an opaque patch over a study background while its
                 // neighbours let the photo through.
-                color: studyThemeCardColor(context),
+                color: AppCustomColor.backgroundWhite,
                 borderRadius: BorderRadius.circular(20.r),
                 border: Border.all(color: AppCustomColor.weekRecapRowBorder, width: 1.5),
               ),

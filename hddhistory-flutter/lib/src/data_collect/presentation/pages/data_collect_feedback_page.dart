@@ -8,7 +8,6 @@ class DataCollectFeedbackPage extends StatefulWidget {
 }
 
 class _DataCollectFeedbackPageState extends State<DataCollectFeedbackPage> {
-  bool _didTrackSwipe = false;
 
   @override
   void initState() {
@@ -22,16 +21,6 @@ class _DataCollectFeedbackPageState extends State<DataCollectFeedbackPage> {
     AppService.instance.appTrackingService.trackObdFeedbackContinue();
     context.read<DataCollectCubit>().goToNextStep();
     context.back();
-  }
-
-  bool _onScrollNotification(ScrollNotification notification) {
-    if (_didTrackSwipe) return false;
-    if (notification.metrics.axis != Axis.horizontal) return false;
-    if (notification is ScrollStartNotification) {
-      _didTrackSwipe = true;
-      AppService.instance.appTrackingService.trackObdFeedbackSwipe();
-    }
-    return false;
   }
 
   @override
@@ -82,10 +71,6 @@ class _DataCollectFeedbackPageState extends State<DataCollectFeedbackPage> {
                   ),
                 ),
                 Spacer(),
-                NotificationListener<ScrollNotification>(
-                  onNotification: _onScrollNotification,
-                  child: const PaywallFeedbackList(),
-                ),
                 Spacer(),
                 _FeedbackContinueButton(
                   onPressed: () => _onPressed(context),

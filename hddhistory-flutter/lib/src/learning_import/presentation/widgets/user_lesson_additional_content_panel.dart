@@ -56,7 +56,7 @@ class _UserLessonAdditionalContentPanelState extends State<UserLessonAdditionalC
         // Solid, not the catalogue's translucent brand tint: this panel can sit
         // over a custom study background, where a tinted card lets a photo bleed
         // through the question.
-        color: studyThemeCardColor(context),
+        color: AppCustomColor.backgroundWhite,
         borderRadius: BorderRadius.circular(16.r),
       ),
       child: Column(

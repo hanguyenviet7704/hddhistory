@@ -52,16 +52,12 @@ class LessonTracking {
     track(eventName, parameters: {...params, ...?parameters});
   }
 
-  //* Keypoint read mode — recap card + locked card
+  //* Keypoint read mode — recap card
   static void readScrView({required String source, required String cardType}) {
     _trackWithKeypoint(TrackingKey.keypointReadScrView, parameters: {'source': source, 'card_type': cardType});
   }
 
   static void recapTap() => _trackWithKeypoint(TrackingKey.keypointRecapTap);
-
-  static void lockedScrView() => _trackWithKeypoint(TrackingKey.keypointLockedScrView);
-
-  static void lockedPremiumClick() => _trackWithKeypoint(TrackingKey.keypointLockedPremiumClick);
 
   //* Keypoint complete screen
   static void practiceClick() => _trackWithKeypoint(TrackingKey.keypointPracticeClick);

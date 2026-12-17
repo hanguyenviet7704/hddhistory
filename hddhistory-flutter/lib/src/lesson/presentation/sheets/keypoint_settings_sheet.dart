@@ -72,27 +72,11 @@ class KeypointSettingsSheet extends StatelessWidget {
             ),
           ),
           18.verticalSpace,
-          // Design: ONE row of three equal action cards, then the
-          // background-music toggle row.
+          // ONE row of two equal action cards.
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: _KeypointSettingsCard(
-                    key: const ValueKey('keypoint-settings-change-theme'),
-                    iconAsset: AppAsset.svg.app.icChangeTheme,
-                    label: context.l10n.studyTheme.changeBackground,
-                    onTap: () {
-                      onOptionSelected();
-                      context.back();
-                      AppService.instance.appTrackingService.trackEvent(TrackingKey.keypointMenuThemeClick);
-                      StudyThemeTracking.track(TrackingKey.themeChangeClick, parameters: {'source': 'keypoint'});
-                      ChangeBackgroundSheet.show(context, source: 'keypoint');
-                    },
-                  ),
-                ),
-                10.horizontalSpace,
                 Expanded(
                   child: _KeypointSettingsCard(
                     key: const ValueKey('keypoint-settings-text-display'),
@@ -123,8 +107,6 @@ class KeypointSettingsSheet extends StatelessWidget {
               ],
             ),
           ),
-          14.verticalSpace,
-          const _BackgroundMusicRow(),
         ],
       ),
     );
@@ -181,109 +163,6 @@ class _KeypointSettingsCard extends StatelessWidget {
                 style: AppStyle.textBold12.copyWith(color: AppCustomColor.textPrimary),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Ambient background-audio toggle, always shown now (previously Listen-mode
-/// only). Wired to [StudyThemeCubit]'s sound state — the study background's own
-/// ambient sound layer already plays behind the lesson shell ([ThemedBackground]
-/// wraps [LessonShellLayout]'s body), so "Background music" in the keypoint
-/// sheet controls that same toggle rather than introducing a second,
-/// competing audio layer.
-///
-/// Opening a keypoint silences that ambience so it doesn't talk over the
-/// narration, which is why this reads [StudyThemeStateX.soundAudible] and not the
-/// stored preference: inside a lesson the switch shows OFF, and flipping it on
-/// here is the reader overriding that for the rest of the lesson.
-class _BackgroundMusicRow extends StatelessWidget {
-  const _BackgroundMusicRow();
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<StudyThemeCubit, StudyThemeState>(
-      builder: (context, state) {
-        // Design renders this as a plain row on the sheet surface — no card
-        // fill — so only the three action tiles read as tappable cards.
-        return Padding(
-          key: const ValueKey('keypoint-settings-background-music'),
-          padding: EdgeInsets.symmetric(vertical: 4.h),
-          child: Row(
-            children: [
-              SvgPicture.asset(
-                AppAsset.svg.app.icBackgroundMusic,
-                width: 22.w,
-                height: 22.w,
-                colorFilter: const ColorFilter.mode(AppCustomColor.textSecondary, BlendMode.srcIn),
-              ),
-              14.horizontalSpace,
-              Expanded(
-                child: AppText(
-                  context.l10n.lesson.backgroundMusicLabel,
-                  style: AppStyle.textBold14.copyWith(color: AppCustomColor.textPrimary),
-                ),
-              ),
-              _KeypointToggleSwitch(
-                key: const ValueKey('keypoint-settings-background-music-toggle'),
-                value: state.soundAudible,
-                onChanged: (value) {
-                  AppService.instance.appTrackingService.trackEvent(
-                    TrackingKey.keypointMenuBgmusicToggle,
-                    parameters: {'state': value ? 'on' : 'off'},
-                  );
-                  context.read<StudyThemeCubit>().setSound(value);
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// Small pill switch matching the design's 50×30 track / 24 knob spec (the
-/// existing `HabitSwitch` is sized 40×24 for its own feature and isn't
-/// reachable from here as a `part of` file, so this is a local equivalent).
-class _KeypointToggleSwitch extends StatelessWidget {
-  const _KeypointToggleSwitch({super.key, required this.value, required this.onChanged});
-
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      toggled: value,
-      button: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () {
-          AppHaptic.select();
-          onChanged(!value);
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-          width: 50.w,
-          height: 30.h,
-          padding: EdgeInsets.all(3.w),
-          decoration: BoxDecoration(
-            color: value ? AppCustomColor.brandPrimary : AppCustomColor.borderDefault,
-            borderRadius: BorderRadius.circular(999.r),
-          ),
-          child: AnimatedAlign(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
-            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-            child: Container(
-              width: 24.w,
-              height: 24.w,
-              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-            ),
           ),
         ),
       ),

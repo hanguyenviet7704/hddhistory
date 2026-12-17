@@ -20,11 +20,7 @@ class UserCubit extends HydratedCubit<UserState> with CubitUseCaseHandlerMixin<U
   Map<String, dynamic> toJson(UserState state) => state.toJson();
 
   void setIsUserPassOnboarding(bool isUserPassOnboarding) {
-    final shouldMarkDailyWarmUpOnboardingDate = state.isUserPassOnboarding && !isUserPassOnboarding;
     emit(state.copyWith(isUserPassOnboarding: isUserPassOnboarding));
-    if (shouldMarkDailyWarmUpOnboardingDate) {
-      unawaited(_markDailyWarmUpOnboardingCompletedDate());
-    }
     // Completing onboarding must OUTLIVE this install. Google/Apple accounts
     // already do (their login paths mark the server), but a guest completed
     // onboarding with only this local flag — a reinstall wiped it and re-ran
@@ -110,21 +106,11 @@ class UserCubit extends HydratedCubit<UserState> with CubitUseCaseHandlerMixin<U
   }
 
   void startFirstTimeRegisterFlow() {
-    final shouldMarkDailyWarmUpOnboardingDate = state.isUserPassOnboarding;
     emit(
       state.copyWith(
         isUserPassOnboarding: false,
-        hasPendingFirstTimePaywallAfterAuth: true,
       ),
     );
-    if (shouldMarkDailyWarmUpOnboardingDate) {
-      unawaited(_markDailyWarmUpOnboardingCompletedDate());
-    }
-  }
-
-  void consumeFirstTimePaywallAfterAuthIntent() {
-    if (!state.hasPendingFirstTimePaywallAfterAuth) return;
-    emit(state.copyWith(hasPendingFirstTimePaywallAfterAuth: false));
   }
 
   void setAccessToken(String accessToken) {
@@ -147,9 +133,6 @@ class UserCubit extends HydratedCubit<UserState> with CubitUseCaseHandlerMixin<U
       auth: auth,
       isUserPassOnboarding: auth.user.isOnboarded ? false : state.isUserPassOnboarding,
     ));
-    if (!state.isUserPassOnboarding && nextUserId.isNotEmpty) {
-      unawaited(_markDailyWarmUpOnboardingCompletedDate());
-    }
 
     if (isUserChanged && previousUserId.isNotEmpty) {
       unawaited(_clearLearningStreakCacheForUser(previousUserId));
@@ -293,20 +276,4 @@ class UserCubit extends HydratedCubit<UserState> with CubitUseCaseHandlerMixin<U
     await AppDI.injector.get<LearningStreakLocalDataSource>().clearCache(userId: userId);
   }
 
-  Future<void> _markDailyWarmUpOnboardingCompletedDate() async {
-    final userId = state.user.id.trim();
-    if (userId.isEmpty || !AppDI.injector.isRegistered<DailyWarmUpLocalDataSource>()) return;
-
-    try {
-      await AppDI.injector.get<DailyWarmUpLocalDataSource>().markOnboardingCompletedDateIfAbsent(userId, _localDateKey(DateTime.now()));
-    } catch (error) {
-      LogDev.warning('[UserCubit] daily warm-up onboarding completion mark failed: $error');
-    }
-  }
-
-  String _localDateKey(DateTime date) {
-    final month = date.month.toString().padLeft(2, '0');
-    final day = date.day.toString().padLeft(2, '0');
-    return '${date.year}-$month-$day';
-  }
 }

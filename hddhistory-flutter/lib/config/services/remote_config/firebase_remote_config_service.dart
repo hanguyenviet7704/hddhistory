@@ -41,10 +41,6 @@ class FirebaseRemoteConfigService implements IRemoteConfigService {
           'enable': true,
           'flowType': OnboardingFlowType.normal.name,
         }),
-        RemoteConfigKey.paywallConfig: jsonEncode({
-          'enableLessonLock': false,
-          'lessonLock': 5,
-        }),
       });
 
       // Set config settings
@@ -131,17 +127,6 @@ class FirebaseRemoteConfigService implements IRemoteConfigService {
     } catch (e) {
       LogDev.error('Error parsing AppVersionConfigEntity from Remote Config: $e');
       return AppVersionConfigEntity();
-    }
-  }
-
-  @override
-  PaywallConfigEntity get paywallConfig {
-    try {
-      final jsonString = _remoteConfig.getString(RemoteConfigKey.paywallConfig);
-      return PaywallConfigEntity.fromRawConfig(jsonString);
-    } catch (e) {
-      LogDev.error('Error parsing PaywallConfigEntity from Remote Config: $e');
-      return PaywallConfigEntity();
     }
   }
 

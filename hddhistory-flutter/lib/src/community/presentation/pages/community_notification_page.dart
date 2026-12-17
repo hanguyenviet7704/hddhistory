@@ -42,7 +42,7 @@ class _CommunityNotificationPageState extends State<CommunityNotificationPage> {
     final l10n = context.l10n.community;
 
     return Scaffold(
-      backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundGray),
+      backgroundColor: AppCustomColor.backgroundGray,
       appBar: _CommunityAppBar(title: l10n.notificationsTitle),
       body: BlocBuilder<CommunityNotificationCubit, CommunityNotificationState>(
         builder: (context, state) {
@@ -176,7 +176,7 @@ class _NotificationRow extends StatelessWidget {
         // read/unread difference survives at 0.82 vs 0.94, and neither one
         // asks the reader to work for the words.
         decoration: BoxDecoration(
-          color: item.isRead ? studyThemeCardColor(context) : studyThemeCardColor(context, opacity: 0.94),
+          color: item.isRead ? AppCustomColor.backgroundWhite : AppCustomColor.backgroundWhite,
           // A hairline, because these rows are full-bleed with no gap between
           // them: once both states sit near white, one row runs into the next
           // and the list reads as a single block of text.

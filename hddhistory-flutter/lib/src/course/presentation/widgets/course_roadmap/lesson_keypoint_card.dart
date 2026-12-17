@@ -43,7 +43,7 @@ class LessonKeypointCard extends StatelessWidget {
             child: Container(
               padding: EdgeInsets.all(4.w),
               decoration: BoxDecoration(
-                color: isLockedVisual ? AppCustomColor.backgroundGray : studyThemeCardColor(context),
+                color: isLockedVisual ? AppCustomColor.backgroundGray : AppCustomColor.backgroundWhite,
                 borderRadius: BorderRadius.circular(16.r),
                 border: isLockedVisual
                     ? null

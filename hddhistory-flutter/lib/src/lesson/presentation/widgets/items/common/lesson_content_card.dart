@@ -40,15 +40,12 @@ class LessonContentCard extends StatelessWidget {
       width: double.infinity,
       child: ConstrainedBox(
         constraints: effectiveMinHeight == null ? const BoxConstraints() : BoxConstraints(minHeight: effectiveMinHeight),
-        child: ThemedGlassCard(
+        child: SolidCard(
           // Keypoint v2 card geometry: 22pt corners and a slightly deeper
           // bottom inset, so the Check/verdict block inside an exercise card
           // clears the card edge without an extra spacer.
           padding: padding ?? EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 18.h),
           radius: 22,
-          frosted: frosted,
-          // Uses the shared frosted-glass default (strong blur + ~0.7 white) so
-          // every themed card looks consistent across the app.
           shadow: [
             BoxShadow(
               color: AppCustomColor.neutral01.withValues(alpha: 0.06),

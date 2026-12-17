@@ -171,7 +171,7 @@ class _ExamTakePageState extends State<ExamTakePage> with WidgetsBindingObserver
           },
           child: Scaffold(
             key: const Key('exam-take-page'),
-            backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundWhite),
+            backgroundColor: AppCustomColor.backgroundWhite,
             body: switch (state.status) {
               ExamSessionStatus.initial || ExamSessionStatus.loading || ExamSessionStatus.result => Column(
                 children: [

@@ -22,13 +22,13 @@ class CourseRoadmapLoadFailureState extends StatelessWidget {
               context.l10n.common.errorOopsSomethingWentWrongWhileLoading,
               textAlign: TextAlign.center,
               style: AppStyle.text14.copyWith(
-                color: studyThemeOnBg(context, AppCustomColor.textTertiary),
+                color: AppCustomColor.textTertiary,
               ),
             ),
             12.verticalSpace,
             DButton(
               key: const Key('roadmap-load-failure-retry'),
-              text: context.l10n.monetization.retry,
+              text: context.l10n.common.retry,
               size: Size(140.w, 44.h),
               onPressed: onRetry,
             ),

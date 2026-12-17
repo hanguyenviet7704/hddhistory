@@ -4,11 +4,6 @@ import 'package:hddhistory/hddhistory.dart';
 
 import '../../../../support/test_di.dart';
 
-class _FakeStudyThemeRepository extends Fake implements IStudyThemeRepository {
-  @override
-  TaskEither<AppException, List<StudyThemePreset>> getStudyThemes() => TaskEither.right(const []);
-}
-
 /// Real period names and year ranges, not placeholders: the longest Vietnamese
 /// title ("Nam Bắc triều – Trịnh–Nguyễn phân tranh") is exactly what breaks a
 /// row layout, so the test must carry it.
@@ -22,15 +17,6 @@ CategoryEntity _period(String id, String name, String years, {int courses = 3}) 
 void main() {
   setUpAll(() async => setupLocaleCubitForTests(locale: AppLocale.vi));
 
-  setUp(() {
-    if (AppDI.injector.isRegistered<StudyThemeCubit>()) {
-      AppDI.injector.unregister<StudyThemeCubit>();
-    }
-    AppDI.injector.registerSingleton<StudyThemeCubit>(
-      StudyThemeCubit(GetStudyThemesUseCase(_FakeStudyThemeRepository())),
-    );
-  });
-
   Widget wrap(Widget child) => ScreenUtilInit(
     designSize: const Size(375, 812),
     minTextAdapt: true,
@@ -38,10 +24,7 @@ void main() {
     builder: (context, c) => TranslationProvider(
       child: MaterialApp(home: Scaffold(body: SingleChildScrollView(child: c))),
     ),
-    child: BlocProvider.value(
-      value: AppDI.injector.get<StudyThemeCubit>(),
-      child: child,
-    ),
+    child: child,
   );
 
   final periods = [

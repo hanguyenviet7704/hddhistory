@@ -100,7 +100,7 @@ class _AchievementsFullPageState extends State<AchievementsFullPage> {
                         context.read<AchievenmentProgressCubit>().loadAllAchievenmentResponses();
                       },
                       child: AppText(
-                        context.l10n.monetization.retry,
+                        context.l10n.common.retry,
                         style: AppStyle.text14.copyWith(color: AppCustomColor.brandPrimary),
                       ),
                     ),

@@ -70,7 +70,7 @@ class CourseRoadmapHeaderCard extends StatelessWidget {
                   fontSize: 23.sp,
                   fontWeight: FontWeight.w700,
                   height: 1.3,
-                  color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                  color: AppCustomColor.textPrimary,
                 ),
               ),
               10.verticalSpace,
@@ -114,7 +114,7 @@ class _RoadmapCourseBlurb extends StatelessWidget {
                 fontFamily: AppFont.mulish,
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w700,
-                color: studyThemeAccentOnBg(context, AppCustomColor.brandPrimary),
+                color: AppCustomColor.brandPrimary,
               ),
             ),
             6.verticalSpace,
@@ -128,7 +128,7 @@ class _RoadmapCourseBlurb extends StatelessWidget {
                   fontSize: 13.5.sp,
                   fontWeight: FontWeight.w500,
                   height: 1.55,
-                  color: studyThemeOnBg(context, _kRoadmapBlurbText),
+                  color: _kRoadmapBlurbText,
                 ),
               ),
             ),
@@ -160,7 +160,7 @@ class _RoadmapProgressRow extends StatelessWidget {
           fontSize: 11.sp,
           fontWeight: FontWeight.w700,
           letterSpacing: 11 * 0.04,
-          color: studyThemeOnBg(context, _kRoadmapMetaText),
+          color: _kRoadmapMetaText,
         );
 
         return Row(

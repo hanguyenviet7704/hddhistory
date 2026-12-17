@@ -23,7 +23,7 @@ class SpacedReviewCubit extends Cubit<SpacedReviewState> with CubitUseCaseHandle
         final questions = <QuestionEntity>[];
         final questionKeys = <String>[];
         for (final item in today.questions) {
-          if (item.questionKey.isEmpty || !isUsableDailyWarmUpQuestion(item.question)) continue;
+          if (item.questionKey.isEmpty || !isUsableReviewPlayerQuestion(item.question)) continue;
           questions.add(item.question);
           questionKeys.add(item.questionKey);
         }
@@ -105,11 +105,11 @@ class SpacedReviewCubit extends Cubit<SpacedReviewState> with CubitUseCaseHandle
     emit(state.copyWith(selectedWordIndices: selected));
   }
 
-  DailyWarmUpAnswerResultEntity? checkCurrentQuestion() {
+  ReviewPlayerAnswerResultEntity? checkCurrentQuestion() {
     final question = state.currentQuestion;
     if (question == null || !state.canCheckCurrentQuestion) return null;
 
-    final result = evaluateDailyWarmUpQuestion(
+    final result = evaluateReviewPlayerQuestion(
       question,
       questionIndex: state.currentQuestionIndex,
       selectedAnswerIndex: state.selectedAnswerIndex,

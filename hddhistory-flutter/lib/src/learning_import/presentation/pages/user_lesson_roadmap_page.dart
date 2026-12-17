@@ -105,12 +105,8 @@ class _UserLessonRoadmapPageState extends State<UserLessonRoadmapPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: studyThemeScaffoldColor(
-        context,
-        AppCustomColor.backgroundWhite,
-      ),
-      body: ThemedBackground(
-        child: BlocConsumer<UserLessonCubit, UserLessonState>(
+      backgroundColor: AppCustomColor.backgroundWhite,
+      body: BlocConsumer<UserLessonCubit, UserLessonState>(
           listenWhen: (previous, current) =>
               previous.selected != current.selected,
           listener: (context, state) => _syncRefreshTimer(state.selected),
@@ -136,7 +132,6 @@ class _UserLessonRoadmapPageState extends State<UserLessonRoadmapPage> {
             );
           },
         ),
-      ),
     );
   }
 }
@@ -155,7 +150,7 @@ class _RoadmapError extends StatelessWidget {
           message,
           textAlign: TextAlign.center,
           style: AppStyle.text14.copyWith(
-            color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+            color: AppCustomColor.textPrimary,
           ),
         ),
       ),
@@ -230,10 +225,7 @@ class _RoadmapBody extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: AppStyle.text20.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: studyThemeOnBg(
-                              context,
-                              AppCustomColor.textPrimary,
-                            ),
+                            color: AppCustomColor.textPrimary,
                           ),
                           maxLines: 3,
                         ),
@@ -351,9 +343,9 @@ class _RoadmapBody extends StatelessWidget {
 /// theme-aware scrim over a custom one. Mirrors `_roadmapFadeColor` in
 /// `course_roadmap_page`.
 Color _fadeColor(BuildContext context) {
-  if (!studyThemeHasCustomBg(context)) return AppCustomColor.backgroundWhite;
+  if (!false) return AppCustomColor.backgroundWhite;
 
-  return studyThemeIsDarkBg(context)
+  return false
       ? const Color(0xB3000000)
       : AppCustomColor.backgroundWhite.op(0.65);
 }
@@ -391,7 +383,7 @@ class _RoadmapHeader extends StatelessWidget {
               icon: Icon(
                 Icons.arrow_back_ios_new_rounded,
                 size: 20.w,
-                color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                color: AppCustomColor.textPrimary,
               ),
               // No route-name assert on the way out. This screen is arrived at
               // from four places, so the page underneath is My Creations only
@@ -405,17 +397,6 @@ class _RoadmapHeader extends StatelessWidget {
                 AppHaptic.select();
                 Navigator.of(context).maybePop();
               },
-            ),
-          ),
-        ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: Padding(
-            padding: EdgeInsets.only(right: 12.w),
-            child: const ChangeBackgroundButton(
-              key: Key('user-lesson-roadmap-change-theme'),
-              size: 40,
-              source: 'user_lesson_roadmap',
             ),
           ),
         ),
@@ -474,7 +455,7 @@ class _ProgressStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = studyThemeOnBg(context, AppCustomColor.textTertiary);
+    final muted = AppCustomColor.textTertiary;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 14.w),
@@ -791,7 +772,7 @@ class _NodeCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: isLocked
                 ? AppCustomColor.backgroundGray
-                : studyThemeCardColor(context),
+                : AppCustomColor.backgroundWhite,
             borderRadius: BorderRadius.circular(16.r),
             border: isLocked
                 ? null

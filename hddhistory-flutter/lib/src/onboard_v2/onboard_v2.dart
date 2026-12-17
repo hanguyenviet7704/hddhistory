@@ -35,7 +35,7 @@ part 'presentation/pages/onboard_v2_how_page.dart';
 part 'presentation/pages/onboard_v2_reminder_page.dart';
 part 'presentation/pages/onboard_v2_loading_page.dart';
 part 'presentation/pages/onboard_v2_result_page.dart';
-part 'presentation/pages/onboard_v2_pick_theme_page.dart';
+part 'presentation/pages/onboard_v2_finish_page.dart';
 part 'presentation/pages/onboard_v2_page.dart';
 
 //* Presentation Layer - Widgets

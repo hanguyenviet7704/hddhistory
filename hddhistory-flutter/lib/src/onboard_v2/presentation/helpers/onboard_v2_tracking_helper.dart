@@ -131,7 +131,7 @@ class OnboardV2Tracking {
       OnboardV2PageStep.p8Reminder => TrackingKey.onboardV2P4View,
       OnboardV2PageStep.p9Loading => TrackingKey.onboardV2PathLoadingView,
       OnboardV2PageStep.p10Result => TrackingKey.onboardV2P8View,
-      OnboardV2PageStep.p11Theme => TrackingKey.onboardV2P11View,
+      OnboardV2PageStep.p11Finish => TrackingKey.onboardV2P11View,
     };
   }
 
@@ -147,7 +147,7 @@ class OnboardV2Tracking {
       OnboardV2PageStep.p8Reminder => 'p8_reminder',
       OnboardV2PageStep.p9Loading => 'p9_loading',
       OnboardV2PageStep.p10Result => 'p10_result',
-      OnboardV2PageStep.p11Theme => 'p11_theme',
+      OnboardV2PageStep.p11Finish => 'p11_finish',
     };
   }
 }

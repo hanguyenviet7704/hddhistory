@@ -20,7 +20,7 @@ class CollectionCoursesPage extends StatelessWidget {
     );
 
     return Scaffold(
-      backgroundColor: studyThemeScaffoldColor(context, AppCustomColor.backgroundWhite),
+      backgroundColor: AppCustomColor.backgroundWhite,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,7 +66,7 @@ class _CollectionCoursesHeader extends StatelessWidget {
                 child: Icon(
                   Icons.chevron_left_rounded,
                   size: 28.w,
-                  color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                  color: AppCustomColor.textPrimary,
                 ),
               ),
             ),
@@ -81,7 +81,7 @@ class _CollectionCoursesHeader extends StatelessWidget {
                 fontSize: 18.sp,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.2,
-                color: studyThemeOnBg(context, AppCustomColor.textPrimary),
+                color: AppCustomColor.textPrimary,
               ),
             ),
           ),

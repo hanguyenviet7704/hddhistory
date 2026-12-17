@@ -159,14 +159,14 @@ class _HeroPanel extends StatelessWidget {
   }
 }
 
-/// Greeting + premium chip + settings gear, all on the purple.
+/// Greeting + settings gear, all on the purple.
 class _HeroGreetingRow extends StatelessWidget {
   const _HeroGreetingRow();
 
   @override
   Widget build(BuildContext context) {
-    return BlocSelector<ProfileCubit, ProfileState, ({String name, bool isPremium})>(
-      selector: (state) => (name: state.user.name, isPremium: state.user.isPremium),
+    return BlocSelector<ProfileCubit, ProfileState, ({String name})>(
+      selector: (state) => (name: state.user.name),
       builder: (context, profile) {
         final firstName = profile.name.trim().split(' ').first;
         final prefix = context.l10n.home.homeGreetingPrefix;
@@ -192,13 +192,6 @@ class _HeroGreetingRow extends StatelessWidget {
               ),
             ),
             12.horizontalSpace,
-            // Premium crown. Hidden once they subscribe — the same rule the
-            // Profile page's `_PremiumBanner` follows — so a paying reader is
-            // never sold to.
-            if (!profile.isPremium) ...[
-              const HomePremiumChip(),
-              7.horizontalSpace,
-            ],
             const _HeroSettingsButton(),
           ],
         );
@@ -284,7 +277,7 @@ class HomeQuote extends StatelessWidget {
         // has to lift the same way every other bare-on-background line on Home
         // does — at #8792A6 on a dark wallpaper it was barely legible
         // (simulator, 2026-09-04).
-        final ink = studyThemeOnBg(context, _ink);
+        final ink = _ink;
 
         // The marks are set bigger than the sentence and sit on the same line
         // as it (design: `line-height:0; vertical-align:-2px`).

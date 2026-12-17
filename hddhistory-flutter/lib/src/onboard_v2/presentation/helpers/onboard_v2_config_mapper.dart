@@ -100,7 +100,6 @@ abstract final class OnboardV2ConfigMapper {
     final age = config.age;
     final notif = config.notif;
     final pick = config.pick;
-    final theme = config.theme;
     return [
       OnboardCopyEntity(key: 'onboardingV2P1TitlePrefix', value: welcome.titlePrefix),
       OnboardCopyEntity(key: 'onboardingV2P1TitleBrand', value: _wrapPlainString(welcome.titleBrand)),
@@ -139,12 +138,6 @@ abstract final class OnboardV2ConfigMapper {
       // nothing reads it; the result page's CTA reads onboardingV3P10Cta,
       // mapped from the same pick.primaryCta below.
       OnboardCopyEntity(key: 'onboardingV2P8CatalogCta', value: pick.secondaryCta),
-      // P9 pick theme (from config.theme).
-      OnboardCopyEntity(key: 'onboardingV2P9TitlePrefix', value: theme.titlePrefix),
-      OnboardCopyEntity(key: 'onboardingV2P9TitleHighlight', value: theme.titleHighlight),
-      OnboardCopyEntity(key: 'onboardingV2P9Subtitle', value: theme.subtitle),
-      OnboardCopyEntity(key: 'onboardingV2P9Cta', value: theme.ctaLabel),
-      OnboardCopyEntity(key: 'onboardingV2P9Helper', value: theme.helper),
 
       //* --- Onboarding v3 (11 màn theo taxonomy) ---
       // S4/S5 KHÔNG map nữa: `paths`/`habit` là config của onboarding v2 (câu

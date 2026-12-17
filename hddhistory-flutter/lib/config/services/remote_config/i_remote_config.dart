@@ -5,7 +5,6 @@ abstract interface class IRemoteConfigService {
   AppFunctionEntity get appFunction;
   CourseConfigEntity get courseConfig;
   OnboardingConfigEntity get onboardingConfig;
-  PaywallConfigEntity get paywallConfig;
   Future<void> initialize();
 
   /// True when this build is older than the latest version for its platform AND

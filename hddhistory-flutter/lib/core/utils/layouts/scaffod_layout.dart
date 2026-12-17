@@ -93,18 +93,6 @@ class _ScaffoldLayoutState extends State<ScaffoldLayout> {
             children: [
               // Full-screen content — each page handles its own safe-area bottom
               // padding (or ignores it if it has a floating CTA of its own).
-              // Wrapped in ThemedBackground so the user's chosen study background
-              // (study_theme) paints behind every tab that opts in with a
-              // transparent Scaffold; seamless across tab switches (single host).
-              // StreakPopupHost wraps the shell (not Home) so the daily
-              // time counter keeps running across every tab. GiftPopupHost is on
-              // the shell for the same reason, plus one of its own: it watches for
-              // app RESUME, which is how the days 1-7 gift popup reaches a reader
-              // who left HDDhistory in the background rather than cold-starting it.
-              // ImportDonePopupHost joins them for both reasons at once: it must
-              // survive tab switches, AND it watches RESUME — an import keeps
-              // running server-side while the app is suspended, so coming back is
-              // the moment to check whether the lesson is ready.
               Positioned.fill(
                 // WeekRecapPopupHost is outermost, and is the only one of these
                 // that raises a full dialog on a cold start. It shares
@@ -112,17 +100,7 @@ class _ScaffoldLayoutState extends State<ScaffoldLayout> {
                 // stack into a card on a card.
                 child: WeekRecapPopupHost(
                   child: ImportDonePopupHost(
-                    // WinBackHost sits here for the same reason as its
-                    // neighbours: the paywall that arms it is gone before its
-                    // delay elapses, so the opener has to outlive it.
-                    child: WinBackHost(
-                      // GiftPopupHost ("Mở quà") was dropped from the shell on the
-                      // owner's request (2026-12-08); the host class stays for when
-                      // the campaign comes back.
-                      child: StreakPopupHost(
-                        child: ThemedBackground(child: widget.navigationShell),
-                      ),
-                    ),
+                    child: widget.navigationShell,
                   ),
                 ),
               ),

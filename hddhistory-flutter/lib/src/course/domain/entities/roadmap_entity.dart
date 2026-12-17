@@ -76,36 +76,6 @@ extension RoadmapEntityExtension on RoadmapEntity {
   /// — neither should render "0 min left", so the header drops the whole clause.
   bool get hasMinutesLeft => minutesLeft > 0;
 
-  int lockedLessonStartIndex(PaywallConfigEntity config) {
-    if (!config.enableLessonLock) return -1;
-    if (config.lessonLock < 0) return -1;
-    final totalLessons = flatLessons.length;
-    if (totalLessons == 0) return -1;
-    if (config.lessonLock >= totalLessons) return -1;
-    return config.lessonLock;
-  }
-
-  /// A premium user is never locked out of any lesson, regardless of the
-  /// remote-config lock index — this must be checked here, at the single
-  /// source both the roadmap list's lock badge and the tap-to-open gate read
-  /// from, so the two can't disagree (previously only the tap gate checked
-  /// premium, in RoadmapNodeActionHelper._handlePaywall, leaving the visual
-  /// badge showing "locked" on lessons a premium user could already open).
-  Set<String> lockedLessonKeys(PaywallConfigEntity config, {bool isPremium = false}) {
-    if (isPremium) return {};
-    final startIndex = lockedLessonStartIndex(config);
-    if (startIndex < 0) return {};
-    final lessons = flatLessons;
-    if (startIndex >= lessons.length) return {};
-    return lessons.skip(startIndex).map((lesson) => lesson.roadmapKey).where((key) => key.isNotEmpty).toSet();
-  }
-
-  bool isLessonLocked(LessonEntity lesson, PaywallConfigEntity config, {bool isPremium = false}) {
-    final key = lesson.roadmapKey;
-    if (key.isEmpty) return false;
-    return lockedLessonKeys(config, isPremium: isPremium).contains(key);
-  }
-
   List<LessonEntity> get displayLessons {
     if (levels.isEmpty) return [];
     final levelFlags = levelSequentialUnlockFlags;
@@ -201,25 +171,6 @@ extension RoadmapEntityExtension on RoadmapEntity {
   }
 
   int get totalLessons => levels.fold(0, (sum, level) => sum + level.totalLessons);
-
-  int lockedLessonStartIndexForLevel({
-    required PaywallConfigEntity paywallConfig,
-    required int levelIndex,
-  }) {
-    if (levelIndex < 0 || levelIndex >= levels.length) return -1;
-    if (!paywallConfig.enableLessonLock) return -1;
-    if (paywallConfig.lessonLock < 0) return -1;
-
-    final totalLessonsInLevel = levels[levelIndex].totalLessons;
-    int lessonOffset = 0;
-    for (int i = 0; i < levelIndex; i++) {
-      lessonOffset += levels[i].totalLessons;
-    }
-
-    if (paywallConfig.lessonLock <= lessonOffset) return 0;
-    if (paywallConfig.lessonLock >= lessonOffset + totalLessonsInLevel) return -1;
-    return paywallConfig.lessonLock - lessonOffset;
-  }
 }
 
 enum CompletedLevelAdditionalContentRequestPromptStatus {

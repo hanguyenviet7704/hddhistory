@@ -111,21 +111,21 @@ void main() {
   group('DeeplinkTarget.tryParse', () {
     test('parses the canonical /open/<key> web link', () {
       final target = DeeplinkTarget.tryParse(
-        Uri.parse('https://meup.training/open/paywall?variant=full&c=tet-2027'),
+        Uri.parse('https://meup.training/open/home?variant=full&c=tet-2027'),
       );
 
-      expect(target?.destination, DeeplinkDestination.paywall);
+      expect(target?.destination, DeeplinkDestination.home);
       expect(target?.params['variant'], 'full');
       expect(target?.campaign, 'tet-2027');
     });
 
     test('reads the campaign from utm_campaign when there is no short c=', () {
       final utmOnly = DeeplinkTarget.tryParse(
-        Uri.parse('https://meup.training/open/paywall?utm_source=zalo&utm_campaign=tet-2027'),
+        Uri.parse('https://meup.training/open/home?utm_source=zalo&utm_campaign=tet-2027'),
       );
       // `c=` thắng khi có cả hai: link dạng ngắn là link phát ra trước đó.
       final both = DeeplinkTarget.tryParse(
-        Uri.parse('https://meup.training/open/paywall?c=short&utm_campaign=tet-2027'),
+        Uri.parse('https://meup.training/open/home?c=short&utm_campaign=tet-2027'),
       );
 
       expect(utmOnly?.campaign, 'tet-2027');
@@ -141,7 +141,7 @@ void main() {
     });
 
     test('keeps the legacy prefix-less forms working', () {
-      expect(DeeplinkTarget.tryParse(Uri.parse('hddhistory://paywall'))?.destination, DeeplinkDestination.paywall);
+      expect(DeeplinkTarget.tryParse(Uri.parse('hddhistory://course-roadmap'))?.destination, DeeplinkDestination.courseRoadmap);
       expect(DeeplinkTarget.tryParse(Uri.parse('hddhistory://'))?.destination, DeeplinkDestination.home);
       expect(DeeplinkTarget.tryParse(Uri.parse('https://meup.training/'))?.destination, DeeplinkDestination.home);
       expect(DeeplinkTarget.tryParse(Uri.parse('hddhistory://open'))?.destination, DeeplinkDestination.home);

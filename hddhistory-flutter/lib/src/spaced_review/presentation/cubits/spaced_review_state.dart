@@ -17,11 +17,11 @@ abstract class SpacedReviewState with _$SpacedReviewState {
     @Default([]) List<QuestionEntity> usableQuestions,
     @Default([]) List<String> questionKeys,
     @Default(0) int currentQuestionIndex,
-    @Default([]) List<DailyWarmUpAnswerResultEntity> results,
+    @Default([]) List<ReviewPlayerAnswerResultEntity> results,
     // Index for index with [results]: ms from the question appearing to Check.
     @Default([]) List<int> responseTimesMs,
     DateTime? questionShownAt,
-    DailyWarmUpAnswerResultEntity? latestResult,
+    ReviewPlayerAnswerResultEntity? latestResult,
     @Default(-1) int selectedAnswerIndex,
     @Default({}) Set<int> selectedAnswersIndices,
     @Default([]) List<int> orderedOptionIds,
@@ -54,7 +54,7 @@ extension SpacedReviewStateX on SpacedReviewState {
 
   /// Neutral (no-correct-answer) questions count as remembered: there was
   /// nothing to get wrong.
-  int get correctCount => results.where((result) => result.type != DailyWarmUpAnswerResultType.incorrect).length;
+  int get correctCount => results.where((result) => result.type != ReviewPlayerAnswerResultType.incorrect).length;
 
   bool get canCheckCurrentQuestion {
     final question = currentQuestion;
@@ -78,27 +78,8 @@ extension SpacedReviewStateX on SpacedReviewState {
     for (var i = 0; i < results.length && i < questionKeys.length; i++)
       SpacedReviewResultEntity(
         questionKey: questionKeys[i],
-        correct: results[i].type != DailyWarmUpAnswerResultType.incorrect,
+        correct: results[i].type != ReviewPlayerAnswerResultType.incorrect,
         responseTimeMs: i < responseTimesMs.length ? responseTimesMs[i] : null,
       ),
   ];
-
-  /// Projects the session into a [DailyWarmUpState] so the daily-warm-up
-  /// player widgets (progress dots, answer bodies, result sheet) are reused
-  /// as-is — the same trick `WarmUpState.asDailyWarmUpState` uses.
-  DailyWarmUpState get asDailyWarmUpState => DailyWarmUpState(
-    status: switch (status) {
-      SpacedReviewStatus.result => DailyWarmUpStatus.result,
-      _ => DailyWarmUpStatus.question,
-    },
-    usableQuestions: usableQuestions,
-    currentQuestionIndex: currentQuestionIndex,
-    results: results,
-    latestResult: latestResult,
-    selectedAnswerIndex: selectedAnswerIndex,
-    selectedAnswersIndices: selectedAnswersIndices,
-    orderedOptionIds: orderedOptionIds,
-    placedOptionIds: placedOptionIds,
-    selectedWordIndices: selectedWordIndices,
-  );
 }

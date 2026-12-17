@@ -67,13 +67,6 @@ class _LessonPageState extends State<LessonPage> {
     );
     _trackingDelegate = const LessonTrackingDelegate();
 
-    // Narration and the study background's ambient music talking at once makes
-    // the voice hard to follow, so the lesson borrows the ears while it is open
-    // and hands them back in `dispose`. Suspending rather than toggling the
-    // reader's own preference is what lets that survive being killed mid-lesson
-    // (see `StudyThemeCubit.suspendSound`).
-    AppDI.injector.get<StudyThemeCubit>().suspendSound(true);
-
     final displayCubit = AppDI.injector.get<KeypointDisplayCubit>();
     var appliedSpeed = displayCubit.state.readingSpeed;
     _readingSpeedSubscription = displayCubit.stream.listen((state) {
@@ -99,9 +92,6 @@ class _LessonPageState extends State<LessonPage> {
     _listenChain.dispose();
     unawaited(_resumeGuard?.cancel());
     unawaited(_readingSpeedSubscription?.cancel());
-    // Leaving the lesson: the ambience comes back if the reader had it on, and
-    // stays off if they didn't — the preference was never touched.
-    AppDI.injector.get<StudyThemeCubit>().suspendSound(false);
     super.dispose();
   }
 

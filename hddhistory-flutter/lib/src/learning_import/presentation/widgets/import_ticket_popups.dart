@@ -1,22 +1,7 @@
 part of '../../learning_import.dart';
 
-/// The two things a ticket count can mean, each as its own popup (design
-/// `4 · Explore` → `import#ticketinfo` / `import#ticketinfofree`).
-///
-/// Both hang off the same affordance — the ticket pill on the import screen —
-/// and which one opens is decided by what the reader could do with a ticket:
-///
-/// - **Premium**: [showImportTicketInfoPopup] answers "what is a ticket, how
-///   many do I have, when do they come back". Nothing to sell, so nothing is
-///   sold.
-/// - **Not Premium**: [showImportTicketUpsellPopup] — the same count headline
-///   (the design titles this popup with the number too, "1 ticket left", and
-///   at zero it reads "0 tickets left"), but the one useful thing under it is
-///   what Premium would change.
-///
-/// A premium reader at zero gets the INFO popup rather than an upsell: they
-/// already bought the thing being advertised, and the only fact they need is
-/// when the tickets come back.
+/// The ticket-count popup on the import screen: what a ticket is, how many the
+/// reader has, and when they come back.
 
 /// Scrim shade from the design (#0B0B10 at 55%).
 const Color _kTicketScrim = Color(0x8C100F0B);
@@ -56,33 +41,6 @@ Future<void> showImportTicketInfoPopup(
             ),
       primaryLabel: l10n.ticketInfoCta,
       onPrimary: () => Navigator.of(dialogContext).pop(),
-    ),
-  );
-}
-
-/// The same count, and Premium as the way to raise it.
-Future<void> showImportTicketUpsellPopup(
-  BuildContext context, {
-  required ImportQuotaEntity quota,
-}) {
-  final l10n = context.l10n.learningImport;
-
-  return showDialog<void>(
-    context: context,
-    barrierColor: _kTicketScrim,
-    builder: (dialogContext) => _TicketPopupCard(
-      title: l10n.ticketInfoTitle(count: quota.remaining),
-      body: l10n.noTicketBody(premiumLimit: quota.premiumLimit),
-      primaryLabel: l10n.noTicketCta,
-      onPrimary: () {
-        Navigator.of(dialogContext).pop();
-        AppDI.injector.get<IapCubit>().setPaywallEntryPoint(
-          PaywallEntryPoint.learningImport,
-        );
-        const PaywallRoute().push(context);
-      },
-      dismissLabel: l10n.noTicketDismiss,
-      onDismiss: () => Navigator.of(dialogContext).pop(),
     ),
   );
 }
