@@ -23,7 +23,6 @@ import SettingsPage from "../pages/setting/Setting";
 import CategoryList from "../pages/categories/categoryList";
 import LearningImportList from "../pages/learning-imports/LearningImportList";
 import LearningImportDetail from "../pages/learning-imports/LearningImportDetail";
-import StreakConfigPage from "../pages/streak-config/StreakConfigPage";
 import SpacedReviewConfigPage from "../pages/spaced-review-config/SpacedReviewConfigPage";
 import GeneratedQuestionsPage from "../pages/generated-questions/GeneratedQuestionsPage";
 import CoachPage from "../pages/coach/CoachPage";
@@ -37,12 +36,10 @@ import CommunitySanctionList from "../pages/community/CommunitySanctionList";
 import CommunityOfficialProfilePage from "../pages/community/CommunityOfficialProfilePage";
 import CommunityTopicList from "../pages/community/CommunityTopicList";
 import CommunityWeeklyPage from "../pages/community/CommunityWeeklyPage";
-import ReanchorReasonList from "../pages/reanchor-reasons/ReanchorReasonList";
 import StatisticsPage from "../pages/statistics/Statistics";
 import DriveUploadPage from "../pages/drive-upload/DriveUploadPage";
 import CourseImportJobDetail from "../pages/imports/CourseImportJobDetail";
 import VoiceoverBatch from "../pages/voiceover/VoiceoverBatch";
-import StudyThemeList from "../pages/study-themes/StudyThemeList";
 import HistoryVideoList from "../pages/history-videos/HistoryVideoList";
 import NotificationsPage from "../pages/notifications/NotificationsPage";
 
@@ -70,14 +67,7 @@ export default function AppRouter() {
                 element={<LearningImportDetail />}
               />
 
-              <Route
-                path="reanchor-reasons"
-                element={<ReanchorReasonList />}
-              />
-
-              <Route path="study-themes" element={<StudyThemeList />} />
               <Route path="history-videos" element={<HistoryVideoList />} />
-              <Route path="streak-config" element={<StreakConfigPage />} />
               <Route path="spaced-review-config" element={<SpacedReviewConfigPage />} />
               <Route path="generated-questions" element={<GeneratedQuestionsPage />} />
               <Route path="coach" element={<CoachPage />} />

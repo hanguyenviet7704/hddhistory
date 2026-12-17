@@ -989,14 +989,6 @@ export default function ExerciseForm({
                           </div>
 
                           <div className="text-sm text-gray-600 space-y-1">
-                            {question.isDailyWarmUp && (
-                              <div>
-                                <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
-                                  Daily Warm-up
-                                </span>
-                              </div>
-                            )}
-
                             {question.tag && (
                               <div className="flex items-start">
                                 <span className="font-medium text-brand-400 flex-shrink-0 mr-2">
@@ -2429,22 +2421,6 @@ export default function ExerciseForm({
             />
           </div>
         )}
-
-        <div>
-          <label className="flex items-center">
-            <input
-              type="checkbox"
-              checked={!!localFormData.isDailyWarmUp}
-              onChange={(e) =>
-                handleChange("isDailyWarmUp", e.target.checked)
-              }
-              className="h-4 w-4 text-bronze-600 focus:ring-bronze-500 border-gray-300 rounded"
-            />
-            <span className="ml-2 text-sm font-medium text-gray-700">
-              Daily Warm-up
-            </span>
-          </label>
-        </div>
 
         {/* Documents Section */}
         <div className="border rounded-lg p-4 bg-gray-50">

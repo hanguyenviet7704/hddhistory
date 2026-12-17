@@ -14,9 +14,7 @@ import {
   PuzzlePieceIcon,
   BellAlertIcon,
   SpeakerWaveIcon,
-  SwatchIcon,
   ClockIcon,
-  FireIcon as StreakIcon,
   ChatBubbleOvalLeftEllipsisIcon,
   HashtagIcon,
   CalendarDaysIcon,
@@ -51,12 +49,6 @@ const menuGroups = [
       // "chưa có tư liệu" để bổ sung đồ thị tri thức — tức là việc nội dung.
       { name: "Coach lịch sử", icon: AcademicCapIcon, path: "/coach" },
       { name: "Đồ thị tri thức", icon: ShareIcon, path: "/knowledge-graph" },
-    ],
-  },
-  {
-    title: "Personalization",
-    items: [
-      { name: "Study Themes", icon: SwatchIcon, path: "/study-themes" },
     ],
   },
   {
@@ -104,7 +96,6 @@ const menuGroups = [
     title: "Operations",
     items: [
       { name: "Lồng tiếng", icon: SpeakerWaveIcon, path: "/voiceover" },
-      { name: "Popup streak", icon: StreakIcon, path: "/streak-config" },
       { name: "Lịch ôn", icon: CalendarDaysIcon, path: "/spaced-review-config" },
       // Cạnh "Lịch ôn": câu đã duyệt ở đây thành câu hỏi của phiên ôn.
       { name: "Câu hỏi sinh tự động", icon: SparklesIcon, path: "/generated-questions" },

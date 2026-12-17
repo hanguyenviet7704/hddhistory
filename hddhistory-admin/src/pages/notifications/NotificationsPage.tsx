@@ -15,8 +15,6 @@ import { Autocomplete, TextField } from "@mui/material";
 import NotificationCampaignSection from "./NotificationCampaignSection";
 import NotificationImageField from "../../components/notification/NotificationImageField";
 import ToggleSwitch from "../../components/common/ToggleSwitch";
-import { segmentService } from "../../services/segmentService";
-import { SegmentOption } from "../../types/interface/segment.interface";
 import {
   notificationService,
   NotificationLogQuery,
@@ -129,7 +127,6 @@ interface TemplateDraft {
   deeplink: NotificationDeeplink;
   /** Empty string = no image. One image per type, shared by every variant. */
   imageUrl: string;
-  segmentIds: string[];
   variants: VariantDraft[];
 }
 
@@ -244,7 +241,6 @@ const ContentSection: React.FC = () => {
               localMinute: String(template.localMinute ?? 0),
               deeplink: template.deeplink,
               imageUrl: template.imageUrl ?? "",
-              segmentIds: template.segmentIds ?? [],
               variants: toVariantDrafts(template),
             },
           ])
@@ -269,27 +265,6 @@ const ContentSection: React.FC = () => {
       ...prev,
       [type]: { ...prev[type], variants: change(prev[type]?.variants ?? []) },
     }));
-
-  // Loaded once for the whole page and shared by every type's picker — the same
-  // shape Home banner / Home popup use for their own targeting.
-  const [segments, setSegments] = useState<SegmentOption[]>([]);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const res = await segmentService.list();
-        setSegments(
-          (res.data ?? []).map((s: { _id: string; name: string }) => ({
-            _id: s._id,
-            name: s.name,
-          })),
-        );
-      } catch {
-        // Targeting is optional: a failed segment list must not block editing
-        // wording or send times, so the picker just stays empty.
-      }
-    })();
-  }, []);
 
   const save = async (template: NotificationTemplate, enabled?: boolean) => {
     const draft = drafts[template.type];
@@ -322,9 +297,6 @@ const ContentSection: React.FC = () => {
         // Always sent, including as "": the empty string is how the screen
         // removes the image, the same way [] clears targeting below.
         imageUrl: (draft?.imageUrl ?? template.imageUrl ?? "").trim(),
-        // Always sent, including as []: that empty array is how the screen
-        // clears targeting and goes back to everybody.
-        segmentIds: draft?.segmentIds ?? template.segmentIds ?? [],
         variants,
       });
       setMessage(
@@ -414,61 +386,6 @@ const ContentSection: React.FC = () => {
                     {TYPE_HINTS[template.type]}
                   </p>
                 )}
-                <label className="mt-1 flex items-center gap-2 text-xs text-slate-700">
-                  <span className="font-medium">Deep link</span>
-                  <select
-                    value={draft?.deeplink ?? template.deeplink}
-                    onChange={(e) =>
-                      setDrafts((prev) => ({
-                        ...prev,
-                        [template.type]: {
-                          ...prev[template.type],
-                          deeplink: e.target.value as NotificationDeeplink,
-                        },
-                      }))
-                    }
-                    className="rounded-lg border border-slate-200 px-2 py-1.5 text-sm"
-                    aria-label="Deep link"
-                  >
-                    {DEEPLINK_OPTIONS.map((value) => (
-                      <option key={value} value={value}>
-                        {DEEPLINK_LABELS[value]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <div className="mt-2 max-w-xl">
-                  <Autocomplete
-                    multiple
-                    size="small"
-                    options={segments}
-                    value={(draft?.segmentIds ?? template.segmentIds ?? []).map(
-                      (id) =>
-                        segments.find((s) => s._id === id) ?? {
-                          _id: id,
-                          name: id,
-                        },
-                    )}
-                    onChange={(_, selected) =>
-                      setDrafts((prev) => ({
-                        ...prev,
-                        [template.type]: {
-                          ...prev[template.type],
-                          segmentIds: selected.map((s) => s._id),
-                        },
-                      }))
-                    }
-                    isOptionEqualToValue={(a, b) => a._id === b._id}
-                    getOptionLabel={(s) => s.name}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        label="Chỉ gửi cho các phân khúc user"
-                        helperText="Bỏ trống = gửi cho mọi người. Khớp BẤT KỲ phân khúc nào được chọn. Nhớ bấm Lưu thay đổi."
-                      />
-                    )}
-                  />
-                </div>
               </div>
               <div className="flex items-center gap-4">
                 <label className="flex items-center gap-2 text-xs text-slate-700">

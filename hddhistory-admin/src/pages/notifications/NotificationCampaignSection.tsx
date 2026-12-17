@@ -9,17 +9,13 @@ import {
 } from "@heroicons/react/24/outline";
 
 import NotificationImageField from "../../components/notification/NotificationImageField";
-import { deeplinkService } from "../../services/deeplinkService";
 import { notificationService } from "../../services/notificationService";
-import { segmentService } from "../../services/segmentService";
-import { IDeeplinkDestination } from "../../types/interface/deeplink.interface";
 import {
   NotificationCampaign,
   NotificationCampaignSendMode,
   NotificationCampaignSendRow,
   NotificationCampaignStatus,
 } from "../../types/interface/notification.interface";
-import { SegmentOption } from "../../types/interface/segment.interface";
 import { useNotification } from "../../utils/hooks/useNotification";
 
 /** Locales the app ships. `en` is required — it is the server-side fallback. */
@@ -44,43 +40,6 @@ const STATUS_LABELS: Record<NotificationCampaignStatus, string> = {
 };
 
 /**
- * Nhãn tiếng Việt cho tham số của đích. Khoá lạ rơi về chính tên tham số, nên
- * thêm một tham số ở API vẫn hiện ra được ngay — chỉ là chưa có nhãn đẹp.
- */
-const DEEPLINK_PARAM_LABELS: Record<string, string> = {
-  variant: "Biến thể paywall",
-};
-
-/** Nhãn cho từng giá trị của một tham số select. Thiếu thì hiện giá trị thô. */
-const DEEPLINK_PARAM_VALUE_LABELS: Record<string, Record<string, string>> = {
-  variant: {
-    full: "Đầy đủ (full)",
-    compact: "Gọn (compact)",
-  },
-};
-
-/**
- * Đích của các loại noti CÓ LỊCH, không nằm trong danh mục deeplink.
- *
- * Chỉ `resume_lesson` được mời chọn: `new_course` và `week_recap` chỉ có nghĩa
- * khi bộ gửi bơm thêm dữ liệu vào payload (courseId, recapId) — campaign không
- * có gì để bơm, chọn là gửi ra một cú chạm rơi về Trang chủ. `coach` (Coach
- * lịch sử) đã có trong danh mục deeplink nên được mời chọn từ đó. Vẫn giữ nhãn
- * của chúng ở đây để một campaign cũ đang mang giá trị đó còn hiện đúng tên
- * thay vì hiện khoá trơ.
- */
-const LEGACY_DEEPLINK_LABELS: Record<string, string> = {
-  resume_lesson: "Roadmap khoá đang học dở",
-  habit_tracker: "Thói quen",
-  new_course: "Roadmap khoá mới",
-  week_recap: "Poster Hành trình tuần qua",
-  coach: "Sheet Coach lịch sử",
-};
-
-/** Đích cũ duy nhất còn mời chọn — xem ghi chú trên. */
-const OFFERED_LEGACY_KEYS = ["resume_lesson"];
-
-/**
  * Môi trường app dùng để đếm CLICK. Cùng danh sách và cùng mặc định với card
  * "Theo dõi gửi" — `prod` là con số người ta thật sự muốn xem, nhưng phải cho
  * đổi được, không thì test bản dev sẽ thấy 0 click và tưởng là hỏng.
@@ -90,28 +49,8 @@ const OFFERED_LEGACY_KEYS = ["resume_lesson"];
  */
 const CLICK_APP_ENVS = ["prod", "stg", "dev"] as const;
 
-/** Nhóm hiện trên dropdown cho các đích cũ. */
-const LEGACY_GROUP = "Học";
-
-/**
- * Bản app đầu tiên route được một cú CHẠM PUSH tới khoá của danh mục deeplink.
- *
- * KHÁC `minAppBuild` mà danh mục trả về: con số đó nói về LINK
- * (`meup.training/open/<key>`), đã chạy từ build 130. Đường push học danh mục
- * muộn hơn — trước bản này, một push trỏ tới `library` chỉ mở app rồi đứng im.
- * Sửa nếu bản ship thực tế muộn hơn 1.6.0+141.
- */
-const PUSH_CATALOG_MIN_BUILD = 141;
-
-/**
- * Bản app đầu tiên gắn `campaign_id` vào event `noti_tap` — dưới bản này một cú
- * chạm vẫn được đếm ở card "Theo dõi gửi" (gộp chung loại `campaign`) nhưng
- * không quy về được campaign nào, nên không hiện ở đây.
- *
- * Trùng [[PUSH_CATALOG_MIN_BUILD]] vì cùng một commit thêm cả hai; tách hằng
- * số ra để sau này một trong hai đổi thì cái kia không nói dối theo.
- */
-const CLICK_MIN_BUILD = PUSH_CATALOG_MIN_BUILD;
+/** Bản app đầu tiên gắn `campaign_id` vào event `noti_tap`. */
+const CLICK_MIN_BUILD = 141;
 
 const emptyCopies = () =>
   LOCALES.map((locale) => ({ locale, title: "", body: "" }));
@@ -170,7 +109,7 @@ function ClickStat({
 }
 
 /**
- * Manual campaigns: compose a push, aim it at segments, fire or schedule it.
+ * Manual campaigns: compose a push, fire or schedule it.
  *
  * Unlike the five scheduled types, these do NOT count toward the 4/day cap — a
  * deliberate product decision, so the warning below says so out loud rather than
@@ -180,25 +119,15 @@ export default function NotificationCampaignSection() {
   const { showError, showSuccess } = useNotification();
 
   const [campaigns, setCampaigns] = useState<NotificationCampaign[]>([]);
-  const [segments, setSegments] = useState<SegmentOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   // Composer state
   const [name, setName] = useState("");
-  const [deeplink, setDeeplink] = useState<string>("home");
-  /**
-   * Tham số tuỳ chọn của đích đang chọn — hiện chỉ `paywall` có một cái.
-   *
-   * Giữ theo TÊN tham số chứ không phải một state riêng cho `variant`: danh mục
-   * đến từ API, nên thêm một tham số select ở màn khác sau này không phải sửa
-   * lại chỗ này.
-   */
-  const [deeplinkParams, setDeeplinkParams] = useState<Record<string, string>>(
-    {},
-  );
-  const [destinations, setDestinations] = useState<IDeeplinkDestination[]>([]);
-  const [segmentIds, setSegmentIds] = useState<string[]>([]);
+  // Đích push cố định về Trang chủ (không còn catalog deeplink).
+  const deeplink = "home";
+  const deeplinkParams: Record<string, string> = {};
+  const segmentIds: string[] = [];
   const [sendMode, setSendMode] = useState<NotificationCampaignSendMode>("now");
   const [localHour, setLocalHour] = useState("20");
   const [localMinute, setLocalMinute] = useState("0");
@@ -242,32 +171,6 @@ export default function NotificationCampaignSection() {
     load();
   }, [load]);
 
-  // Segment và danh mục deeplink chỉ nạp một lần: đổi môi trường đọc click
-  // không được kéo theo hai request nữa.
-  useEffect(() => {
-    (async () => {
-      try {
-        const res = await segmentService.list();
-        setSegments(
-          (res.data ?? []).map((s: { _id: string; name: string }) => ({
-            _id: s._id,
-            name: s.name,
-          })),
-        );
-      } catch {
-        // Targeting is optional; an empty picker still lets you send to everyone.
-      }
-    })();
-    (async () => {
-      try {
-        setDestinations(await deeplinkService.getDestinations());
-      } catch {
-        // Danh mục không tải được thì dropdown còn đúng một lựa chọn đang chọn
-        // sẵn (`home`) — vẫn gửi được, chỉ là không đổi được đích.
-      }
-    })();
-  }, []);
-
   // Reach is re-asked whenever the targeting changes: an operator should never
   // press send without the number in front of them.
   useEffect(() => {
@@ -283,87 +186,7 @@ export default function NotificationCampaignSection() {
     return () => {
       cancelled = true;
     };
-  }, [segmentIds]);
-
-  /**
-   * Đích mời chọn: mọi màn trong danh mục deeplink KHÔNG cần tham số bắt buộc,
-   * cộng `resume_lesson`. Khoá cần tham số (`lesson`, `category-courses`) bị
-   * loại vì màn này không có picker chọn khoá học/bài — chọn là gửi ra một cú
-   * chạm chắc chắn rơi về Trang chủ.
-   *
-   * Danh mục đến từ API (`GET /deeplink/destinations`, cùng nguồn với trang Link
-   * vào màn), nên thêm một màn sau này chỉ cần deploy API.
-   */
-  const deeplinkGroups = useMemo<
-    [string, { key: string; label: string }[]][]
-  >(() => {
-    const byGroup = new Map<string, { key: string; label: string }[]>();
-    const add = (group: string, item: { key: string; label: string }) =>
-      byGroup.set(group, [...(byGroup.get(group) ?? []), item]);
-
-    destinations
-      .filter((destination) => !destination.params.some((p) => p.required))
-      .forEach((destination) =>
-        add(destination.group, {
-          key: destination.key,
-          label: destination.label,
-        }),
-      );
-    OFFERED_LEGACY_KEYS.forEach((key) =>
-      add(LEGACY_GROUP, { key, label: LEGACY_DEEPLINK_LABELS[key] ?? key }),
-    );
-
-    // Giá trị đang chọn phải luôn có mặt trong danh sách, kể cả khi danh mục
-    // chưa tải được — native select không khớp option nào thì hiện ô trống và
-    // operator không biết mình đang gửi đi đâu.
-    const hasSelected = Array.from(byGroup.values()).some((items) =>
-      items.some((item) => item.key === deeplink),
-    );
-    if (!hasSelected) {
-      add("Đang chọn", {
-        key: deeplink,
-        label: LEGACY_DEEPLINK_LABELS[deeplink] ?? deeplink,
-      });
-    }
-
-    // Array.from chứ không spread: tsconfig của CRA này chưa bật
-    // downlevelIteration nên spread một IterableIterator là lỗi biên dịch.
-    return Array.from(byGroup.entries());
-  }, [destinations, deeplink]);
-
-  const selectedDestination = useMemo(
-    () => destinations.find((destination) => destination.key === deeplink),
-    [destinations, deeplink],
-  );
-
-  /**
-   * Tham số của đích mà màn này render được: đúng những cái TUỲ CHỌN có picker
-   * `select`.
-   *
-   * Không phải sự lười: picker `course` / `keypoint` cần bộ chọn thực thể, và
-   * chính vì màn này không có chúng mà những đích cần tham số BẮT BUỘC đã bị lọc
-   * khỏi dropdown ở trên. Một `select` thì chỉ là mấy option do API khai sẵn.
-   */
-  const selectableParams = useMemo(
-    () =>
-      (selectedDestination?.params ?? []).filter(
-        (param) =>
-          !param.required &&
-          param.picker === "select" &&
-          (param.options?.length ?? 0) > 0,
-      ),
-    [selectedDestination],
-  );
-
-  /** Tên màn của một campaign đã tạo — danh mục trước, đích cũ sau, cuối cùng
-   * là khoá trơ (campaign mang khoá mà bản admin này chưa biết). */
-  const destinationLabel = useCallback(
-    (key: string) =>
-      destinations.find((destination) => destination.key === key)?.label ??
-      LEGACY_DEEPLINK_LABELS[key] ??
-      key,
-    [destinations],
-  );
+  }, []);
 
   const filledCopies = useMemo(
     () => copies.filter((copy) => copy.title.trim() && copy.body.trim()),
@@ -376,9 +199,6 @@ export default function NotificationCampaignSection() {
     setName("");
     setCopies(emptyCopies());
     setImageUrl("");
-    setSegmentIds([]);
-    setDeeplink("home");
-    setDeeplinkParams({});
     setSendMode("now");
     setLocalHour("20");
     setLocalMinute("0");
@@ -402,9 +222,6 @@ export default function NotificationCampaignSection() {
       })),
     );
     setImageUrl(campaign.imageUrl ?? "");
-    setDeeplink(campaign.deeplink);
-    setDeeplinkParams(campaign.deeplinkParams ?? {});
-    setSegmentIds(campaign.segmentIds ?? []);
     setSendMode(campaign.sendMode);
     setLocalHour(String(campaign.localHour ?? 20));
     setLocalMinute(String(campaign.localMinute ?? 0));
@@ -481,8 +298,7 @@ export default function NotificationCampaignSection() {
       // Ảnh KHÔNG được giữ lại như đích và giờ gửi: gửi lại ảnh cũ cho campaign
       // sau là cái sai người soạn không thấy cho tới khi push đã đi.
       setImageUrl("");
-      setSegmentIds([]);
-      await load();
+        await load();
     } catch (error: any) {
       showError(error?.response?.data?.message || "Không tạo được campaign");
     } finally {
@@ -549,108 +365,6 @@ export default function NotificationCampaignSection() {
             label="Tên campaign (chỉ admin thấy)"
             value={name}
             onChange={(e) => setName(e.target.value)}
-          />
-          {/* Đích và tham số của nó nằm trong CÙNG một ô của grid, xếp dọc:
-              grid lấp theo hàng, nên để rời ra thì ô tham số rơi xuống dưới
-              "Tên campaign" và đọc như một field của tên campaign. */}
-          <div className="flex flex-col gap-4">
-            <TextField
-              size="small"
-              select
-              SelectProps={{ native: true }}
-              label="Deep link"
-              value={deeplink}
-              onChange={(e) => {
-                setDeeplink(e.target.value);
-                // Đổi đích thì bỏ tham số cũ: `variant` của paywall còn sót lại
-                // sau khi chuyển sang Trang chủ là một khoá vô nghĩa đi thẳng vào
-                // payload push. API cũng lọc lại, đây chỉ là để ô chọn không hiện
-                // một giá trị không còn thuộc về đâu.
-                setDeeplinkParams({});
-              }}
-              helperText={
-                selectedDestination
-                  ? `Cần bản app build ≥ ${Math.max(
-                      selectedDestination.minAppBuild,
-                      PUSH_CATALOG_MIN_BUILD,
-                    )}; bản cũ hơn chạm vào chỉ mở app, không báo lỗi.${
-                      selectedDestination.note
-                        ? ` ${selectedDestination.note}`
-                        : ""
-                    }`
-                  : "Đích của noti có lịch — mọi bản app đang chạy đều hiểu."
-              }
-            >
-              {deeplinkGroups.map(([group, items]) => (
-                <optgroup key={group} label={group}>
-                  {items.map((item) => (
-                    <option key={item.key} value={item.key}>
-                      {`${item.label} (${item.key})`}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </TextField>
-
-            {selectableParams.map((param) => (
-              <TextField
-                key={param.name}
-                size="small"
-                select
-                SelectProps={{ native: true }}
-                label={DEEPLINK_PARAM_LABELS[param.name] ?? param.name}
-                // Native select LUÔN hiện một option, kể cả khi value là chuỗi
-                // rỗng — nên label phải luôn co lại, không thì nó nằm đè lên chữ
-                // của option. MUI v7 suy `notched` của khung viền ra từ đúng prop
-                // này (TextField.js:157), nên một dòng lo cả hai.
-                InputLabelProps={{ shrink: true }}
-                value={deeplinkParams[param.name] ?? ""}
-                onChange={(e) =>
-                  setDeeplinkParams((current) => {
-                    const next = { ...current };
-                    // Bỏ hẳn khoá thay vì để chuỗi rỗng: rỗng đi vào payload đọc
-                    // như "có truyền nhưng bỏ trống", còn vắng mặt mới đúng nghĩa
-                    // "không truyền" — cùng luật với buildDeeplinkUrl.
-                    if (e.target.value) next[param.name] = e.target.value;
-                    else delete next[param.name];
-                    return next;
-                  })
-                }
-                // Chi tiết riêng của từng đích đã nằm ở `note` trên ô Deep link;
-                // câu này phải đúng với mọi tham số select, không riêng paywall.
-                helperText="Bỏ trống = để app tự quyết theo cấu hình."
-              >
-                <option value="">Không chọn (theo cấu hình)</option>
-                {(param.options ?? []).map((option) => (
-                  <option key={option} value={option}>
-                    {DEEPLINK_PARAM_VALUE_LABELS[param.name]?.[option] ?? option}
-                  </option>
-                ))}
-              </TextField>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-4">
-          <Autocomplete
-            multiple
-            size="small"
-            options={segments}
-            value={segmentIds.map(
-              (id) => segments.find((s) => s._id === id) ?? { _id: id, name: id },
-            )}
-            onChange={(_, selected) =>
-              setSegmentIds(selected.map((s) => s._id))
-            }
-            isOptionEqualToValue={(a, b) => a._id === b._id}
-            getOptionLabel={(s) => s.name}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Gửi cho các phân khúc user"
-                helperText="Bỏ trống = gửi cho MỌI user còn nhận được push. Khớp BẤT KỲ phân khúc nào được chọn."
-              />
-            )}
           />
         </div>
 
@@ -899,9 +613,7 @@ export default function NotificationCampaignSection() {
                         ).padStart(2, "0")} giờ user · ${campaign.scheduledDate ?? "—"}`}
                   </span>
                   <span className="text-xs text-slate-500">
-                    {(campaign.segmentIds ?? []).length === 0
-                      ? "Mọi user"
-                      : `${campaign.segmentIds!.length} phân khúc`}
+                    Mọi user
                   </span>
                   <span className="ml-auto text-xs text-slate-600">
                     gửi <b className="text-slate-900">{campaign.sentCount}</b> ·
@@ -912,10 +624,6 @@ export default function NotificationCampaignSection() {
                 </div>
 
                 <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                  <span>
-                    Đích: {destinationLabel(campaign.deeplink)}{" "}
-                    <span className="text-slate-400">({campaign.deeplink})</span>
-                  </span>
                   <span>Tạo: {formatDateTime(campaign.createdAt)}</span>
                   {campaign.startedAt ? (
                     <span>Bắt đầu: {formatDateTime(campaign.startedAt)}</span>
@@ -1029,23 +737,6 @@ export default function NotificationCampaignSection() {
                     </div>
 
                     <div className="flex flex-wrap items-start gap-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                      <div>
-                        <div className="font-semibold text-slate-700">Đích</div>
-                        <div>
-                          {destinationLabel(campaign.deeplink)}{" "}
-                          <span className="text-slate-400">
-                            ({campaign.deeplink})
-                          </span>
-                        </div>
-                        {campaign.deeplinkParams &&
-                        Object.keys(campaign.deeplinkParams).length > 0 ? (
-                          <div className="font-mono text-[11px] text-slate-400">
-                            {Object.entries(campaign.deeplinkParams)
-                              .map(([key, value]) => `${key}=${value}`)
-                              .join(" · ")}
-                          </div>
-                        ) : null}
-                      </div>
                       <div>
                         <div className="font-semibold text-slate-700">Ảnh</div>
                         {campaign.imageUrl ? (

@@ -36,16 +36,10 @@ export const EVENT_PREFIX_PRESETS: { value: string; label: string }[] = [
   { value: "roadmap_", label: "Roadmap" },
   { value: "keypoint_", label: "Keypoint" },
   { value: "roleplay_", label: "Roleplay" },
-  { value: "output_", label: "Output practice" },
   { value: "video_", label: "Video" },
   { value: "audio_", label: "Audio" },
-  { value: "daily_", label: "Daily warm-up" },
-  { value: "habit_", label: "Habit" },
-  { value: "paywall_", label: "Paywall" },
-  { value: "subscription_", label: "Subscription" },
   { value: "profile_", label: "Profile" },
   { value: "setting_", label: "Setting" },
-  { value: "theme_", label: "Study theme" },
 ];
 
 export const APP_ENV_OPTIONS: { value: string; label: string }[] = [
